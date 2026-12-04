@@ -1,0 +1,57 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+
+public enum PlayerAction : byte { Reload }
+public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted }
+
+[Flags]
+public enum Buttons : byte
+{
+    None   = 0,
+    Jump   = 1 << 0,
+    Sprint = 1 << 1,
+    LeftHand = 1 << 2,
+    RightHand = 1 << 3
+}
+
+public static class ButtonsExt
+{
+    public static bool Has(this Buttons b, Buttons flag) => (b & flag) != 0;
+    public static Buttons Set(this Buttons b, Buttons flag, bool on) => on ? (b | flag) : (b & ~flag);
+}
+
+public struct InputPayload : INetworkSerializable
+{
+    public int seq;
+    public Vector2 move;
+    public float yaw;
+    public float pitch;
+    public Buttons buttons;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
+    {
+        s.SerializeValue(ref seq);
+        s.SerializeValue(ref move);
+        s.SerializeValue(ref yaw);
+        s.SerializeValue(ref pitch);
+
+        byte b = (byte)buttons;
+        s.SerializeValue(ref b);
+        buttons = (Buttons)b;
+    }
+}
+
+public struct StatePayload : INetworkSerializable
+{
+    public int lastProcessedSeq;
+    public Vector3 position;
+    public float verticalVelocity;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
+    {
+        s.SerializeValue(ref lastProcessedSeq);
+        s.SerializeValue(ref position);
+        s.SerializeValue(ref verticalVelocity);
+    }
+}
