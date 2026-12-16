@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
-  m_Name: TestPower
+  m_Name: Enlarge
   m_EditorClassIdentifier: Assembly-CSharp::Power
   id: 0
   displayName: Test

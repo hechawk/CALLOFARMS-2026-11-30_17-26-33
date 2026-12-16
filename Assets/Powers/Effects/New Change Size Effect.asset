@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: New Change Size Effect
   m_EditorClassIdentifier: Assembly-CSharp::ChangeSizeEffect
   sizeChangeAmount: 0.1
+  minScale: 0.1
+  maxScale: 2

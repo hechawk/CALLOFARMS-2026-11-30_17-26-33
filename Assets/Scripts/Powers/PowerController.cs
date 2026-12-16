@@ -2,28 +2,35 @@ using UnityEngine;
 
 public class PowerController : MonoBehaviour
 {
-    [Header("Starting powers (temporary: later these come from a replicated ID)")]
-    [SerializeField] Power leftPower;
-    [SerializeField] Power rightPower;
+    [Header("Left hand")]
+    [SerializeField] Power leftPowerL;
+    [SerializeField] Power leftPowerR;
+    [Header("Right hand")]
+    [SerializeField] Power rightPowerL;
+    [SerializeField] Power rightPowerR;
 
     [SerializeField] Transform eye;
     [SerializeField] bool autoReload = true;
+
+    const int Hands = 2, ButtonsPerHand = 2, Slots = Hands * ButtonsPerHand;
+    static int Slot(int hand, int button) => hand * ButtonsPerHand + button;
 
     PlayerNetwork net;
     InputSystem_Actions controls;
 
     // Owner only
-    readonly bool[] queued = new bool[2];          // latched clicks: 0 = left, 1 = right
+    readonly bool[] queued = new bool[2];   // 0 = left click, 1 = right click
+    int activeHand;                         // 0 or 1, ALWAYS a hand index
 
     // Server only
-    readonly Power[] equipped = new Power[2];
-    readonly bool[] reloading = new bool[2];
-    readonly float[] reloadEnd = new float[2];
-    readonly float[] nextUse = new float[2];
+    readonly Power[] equipped = new Power[Slots];
+    readonly bool[] reloading = new bool[Slots];
+    readonly float[] reloadEnd = new float[Slots];
+    readonly float[] nextUse = new float[Slots];
     float serverClock;
     Buttons prev;
 
-    static readonly Buttons[] HandBit = { Buttons.LeftHand, Buttons.RightHand };
+    static readonly Buttons[] ClickBit = { Buttons.LeftClick, Buttons.RightClick };
 
     void Awake()
     {
@@ -51,30 +58,27 @@ public class PowerController : MonoBehaviour
     void OnSpawned()
     {
         if (net.IsOwner) controls.Player.Enable();
-
         if (net.IsServer)
         {
-            ServerEquip(0, leftPower);
-            ServerEquip(1, rightPower);
+            ServerEquip(0, 0, leftPowerL);
+            ServerEquip(0, 1, leftPowerR);
+            ServerEquip(1, 0, rightPowerL);
+            ServerEquip(1, 1, rightPowerR);
         }
     }
-
-    void OnDespawned() => controls.Player.Disable();
-
-    // ---------------- Owner: input ----------------
 
     void Update()
     {
         if (!net.IsOwner) return;
 
-        // Latch clicks per frame so a quick tap between two ticks isn't lost.
+        if (controls.Player.EquipLeftHand.WasPressedThisFrame())  activeHand = 0;
+        if (controls.Player.EquipRightHand.WasPressedThisFrame()) activeHand = 1;
+
         if (controls.Player.AttackLeft.WasPressedThisFrame())  queued[0] = true;
         if (controls.Player.AttackRight.WasPressedThisFrame()) queued[1] = true;
 
-        // One reload key; the argument is a bitmask of hands (1 = left, 2 = right).
-        // The server decides which of them actually need a reload.
         if (controls.Player.Reload.WasPressedThisFrame())
-            net.SendAction(PlayerAction.Reload, 3);
+            net.SendAction(PlayerAction.Reload, 1 << activeHand);
     }
 
     void OnCollectInput(ref InputPayload input)
@@ -83,95 +87,107 @@ public class PowerController : MonoBehaviour
         bool right = queued[1] || controls.Player.AttackRight.IsPressed();
 
         input.buttons = input.buttons
-            .Set(Buttons.LeftHand, left)
-            .Set(Buttons.RightHand, right);
+            .Set(Buttons.LeftClick, left)
+            .Set(Buttons.RightClick, right)
+            .Set(Buttons.RightHandActive, activeHand == 1);   // NEW enum flag
 
         queued[0] = queued[1] = false;
     }
-
-    // ---------------- Server: the per-tick step ----------------
 
     void OnServerInput(InputPayload input)
     {
         serverClock += Time.fixedDeltaTime;
 
-        for (int hand = 0; hand < 2; hand++)
+        // Finish reloads on every slot, regardless of what's being fired.
+        for (int s = 0; s < Slots; s++)
         {
-            var power = equipped[hand];
-            if (power == null) continue;
-
-            // 1. Finish a reload whose time is up.
-            if (reloading[hand] && serverClock >= reloadEnd[hand])
+            if (reloading[s] && serverClock >= reloadEnd[s])
             {
-                reloading[hand] = false;
-                SetAmmo(hand, power.magazineSize);
+                reloading[s] = false;
+                if (equipped[s] != null) SetAmmo(s, equipped[s].magazineSize);
             }
-
-            // 2. Did this input trigger the power?
-            bool held = input.buttons.Has(HandBit[hand]);
-            bool edge = held && !prev.Has(HandBit[hand]);
-            if (!(power.trigger == TriggerMode.Hold ? held : edge)) continue;
-
-            // 3. May it fire right now?
-            if (reloading[hand]) continue;
-            if (serverClock < nextUse[hand]) continue;
-
-            int cost = Mathf.Max(1, power.cost);
-            if (power.usesAmmo && GetAmmo(hand) < cost)
-            {
-                if (autoReload) StartReload(hand);     // tried to fire on empty
-                continue;
-            }
-
-            // 4. Pay, start the cooldown, run the effects.
-            if (power.usesAmmo) SetAmmo(hand, GetAmmo(hand) - cost);
-            nextUse[hand] = serverClock + power.cooldown;
-
-            float pitch = Mathf.Clamp(input.pitch, -85f, 85f);   // the client controls this float
-            var ctx = new PowerContext
-            {
-                net = net,
-                ownerClientId = net.OwnerClientId,
-                origin = eye.position,
-                point = eye.position,
-                aim = Quaternion.Euler(pitch, input.yaw, 0f) * Vector3.forward
-            };
-            power.ServerUse(ctx);
         }
 
-        prev = input.buttons;
+        int hand = input.buttons.Has(Buttons.RightHandActive) ? 1 : 0;
+        Buttons before = prev;
+        prev = input.buttons;               // update first so early returns can't skip it
+
+        for (int button = 0; button < ButtonsPerHand; button++)
+        {
+            bool held = input.buttons.Has(ClickBit[button]);
+            bool edge = held && !before.Has(ClickBit[button]);
+            TryUse(Slot(hand, button), held, edge, input);
+        }
     }
 
-    // ---------------- Server: discrete requests ----------------
+    void TryUse(int slot, bool held, bool edge, InputPayload input)
+    {
+        var power = equipped[slot];
+        if (power == null) return;
+        if (!(power.trigger == TriggerMode.Hold ? held : edge)) return;
+        if (reloading[slot] || serverClock < nextUse[slot]) return;
+
+        int cost = Mathf.Max(1, power.cost);
+        if (power.usesAmmo && GetAmmo(slot) < cost)
+        {
+            if (autoReload) StartReload(slot);
+            return;
+        }
+
+        if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - cost);
+        nextUse[slot] = serverClock + power.cooldown;
+
+        float pitch = Mathf.Clamp(input.pitch, -85f, 85f);
+        power.ServerUse(new PowerContext
+        {
+            net = net,
+            ownerClientId = net.OwnerClientId,
+            origin = eye.position,
+            point = eye.position,
+            aim = Quaternion.Euler(pitch, input.yaw, 0f) * Vector3.forward
+        });
+    }
 
     void OnServerAction(PlayerAction action, int arg)
     {
         if (action != PlayerAction.Reload) return;
-
-        for (int hand = 0; hand < 2; hand++)
-            if ((arg & (1 << hand)) != 0) {
-                StartReload(hand);
-            }
+        for (int hand = 0; hand < Hands; hand++)
+            if ((arg & (1 << hand)) != 0)
+                for (int b = 0; b < ButtonsPerHand; b++)
+                    StartReload(Slot(hand, b));
     }
 
-    void StartReload(int hand)
+    void StartReload(int slot)
     {
-        var power = equipped[hand];
-        if (power == null || !power.usesAmmo || reloading[hand]) return;
-        if (GetAmmo(hand) >= power.magazineSize) return;           // already full
-        Debug.Log("RELOADING");
-        reloading[hand] = true;
-        reloadEnd[hand] = serverClock + power.reloadTime;
-        net.BroadcastEvent(PlayerEvent.ReloadStarted, new Vector3(hand, 0f, 0f));   // hand packed into x for now
+        var power = equipped[slot];
+        if (power == null || !power.usesAmmo || reloading[slot]) return;
+        if (GetAmmo(slot) >= power.magazineSize) return;
+        reloading[slot] = true;
+        reloadEnd[slot] = serverClock + power.reloadTime;
+        net.BroadcastEvent(PlayerEvent.ReloadStarted, new Vector3(slot, 0f, 0f)); // slot, not hand now
     }
 
-    // Call this to change a hand's power (pickup, swap request, etc.).
-    public void ServerEquip(int hand, Power power)
+    public void ServerEquip(int hand, int button, Power power)
     {
-        equipped[hand] = power;
-        reloading[hand] = false;                       // switching cancels a reload
-        nextUse[hand] = serverClock;
-        SetAmmo(hand, power != null && power.usesAmmo ? power.magazineSize : 0);
+        int slot = Slot(hand, button);
+        equipped[slot] = power;
+        nextUse[slot] = serverClock;
+        reloading[slot] = false;
+        SetAmmo(slot, power != null && power.usesAmmo ? power.magazineSize : 0);
+    }
+
+    void OnDespawned() => controls.Player.Disable();
+
+    // ---------------- Ammo storage (lives in the hub) ----------------
+
+    // Slots 0-1 are the left hand, 2-3 are the right hand.
+    // Both powers in a hand share that hand's magazine, using your existing two variables.
+    int GetAmmo(int slot) => slot / 2 == 0 ? net.AmmoLeft.Value : net.AmmoRight.Value;
+
+    void SetAmmo(int slot, int value)
+    {
+        if (slot / 2 == 0) net.AmmoLeft.Value = value;
+        else net.AmmoRight.Value = value;
     }
 
     // ---------------- Every client: cosmetics only ----------------
@@ -180,19 +196,9 @@ public class PowerController : MonoBehaviour
     {
         if (e == PlayerEvent.ReloadStarted)
         {
-            int hand = Mathf.RoundToInt(data.x);
+            int slot = Mathf.RoundToInt(data.x);
+            int hand = slot / 2;
             // Play the reload animation and sound for that hand's view prefab.
         }
-        // ShotFired etc. are handled here too, once you add their effects.
-    }
-
-    // ---------------- Ammo storage (lives in the hub) ----------------
-
-    int GetAmmo(int hand) => hand == 0 ? net.AmmoLeft.Value : net.AmmoRight.Value;
-
-    void SetAmmo(int hand, int value)
-    {
-        if (hand == 0) net.AmmoLeft.Value = value;
-        else net.AmmoRight.Value = value;
     }
 }

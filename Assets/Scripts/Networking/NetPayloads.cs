@@ -11,8 +11,10 @@ public enum Buttons : byte
     None   = 0,
     Jump   = 1 << 0,
     Sprint = 1 << 1,
-    LeftHand = 1 << 2,
-    RightHand = 1 << 3
+    LeftClick = 1 << 2,
+    RightClick = 1 << 3,
+    LeftHandActive = 1 << 4,
+    RightHandActive = 1 << 5
 }
 
 public static class ButtonsExt

@@ -60,13 +60,13 @@
         "*.asset": "yaml",
         "*.meta": "yaml",
         "*.prefab": "yaml",
-        "*.unity": "yaml",
+        "*.unity": "yaml"
     },
     "explorer.fileNesting.enabled": true,
     "explorer.fileNesting.patterns": {
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "CALLOFARMS.slnx",
+    "dotnet.defaultSolution": "CALLOFARMS-2026-11-30_17-26-33.slnx",
     "dotnet.enableWorkspaceBasedDevelopment": false
 }
