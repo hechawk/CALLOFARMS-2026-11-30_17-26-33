@@ -26,7 +26,7 @@ public class PlayerLoadout : MonoBehaviour
 
     public void Build()
     {
-        if (built) return; // AttachPart can't undo itself, so never build twice
+        if (built) return;
         built = true;
 
         Attach(head);
@@ -36,10 +36,7 @@ public class PlayerLoadout : MonoBehaviour
         Attach(legs);
     }
 
-    private void Attach(BodyPart part)
-    {
-        if (part != null) character.AttachPart(part.viewPrefab);
-    }
+    private void Attach(BodyPart part) => character.SetPart(part);
 
     // Sets which parts are chosen, without building anything
     public void SetParts(Loadout l, BodyPartLibrary library)

@@ -324,8 +324,10 @@ public class GameHUD : MonoBehaviour
 
     private void OnKill(ulong killer, ulong victim)
     {
-        if (victim == NetworkManager.Singleton.LocalClientId)
-            lastKiller = killer == ulong.MaxValue ? "the world" : NameOf(killer);
+        if (victim != NetworkManager.Singleton.LocalClientId) return;
+
+        lastKiller = killer == ulong.MaxValue ? "the world" : NameOf(killer);
+        lastDeathSecs = -1;   // redraw, in case the death text was already showing the previous killer
     }
 
     private void OnScoresChanged(NetworkListEvent<PlayerScore> e) => scoresDirty = true;

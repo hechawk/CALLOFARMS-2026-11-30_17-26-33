@@ -19,9 +19,13 @@ public class MatchmakingManager : MonoBehaviour
 
     private ISession currentSession;
     private bool isSearching;
+    private bool isStarting;
+    private bool isReturning;
+    private bool isQuitting;
 
     private readonly Dictionary<ulong, Loadout> loadouts = new();
     private const string LoadoutMsg = "SetLoadout";
+    private const string MainMenuScene = "MainMenu";
 
     private void Awake()
     {
@@ -30,9 +34,11 @@ public class MatchmakingManager : MonoBehaviour
         DontDestroyOnLoad(gameObject); // must be a root object
     }
 
+    private void OnApplicationQuit() => isQuitting = true;
+
     public async Task FindMatch()
     {
-        if (isSearching) return;
+        if (isSearching || isReturning) return;
 
         if (!GameServices.IsReady)
         {
@@ -40,7 +46,17 @@ public class MatchmakingManager : MonoBehaviour
             return;
         }
 
+        var nm = NetworkManager.Singleton;
+        if (nm == null)
+        {
+            Debug.LogError("No NetworkManager in the scene!");
+            return;
+        }
+
         isSearching = true;
+        isStarting = false;
+        nm.OnClientStopped -= OnNetworkStopped;
+        nm.OnClientStopped += OnNetworkStopped;
 
         try
         {
@@ -72,10 +88,72 @@ public class MatchmakingManager : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogException(e);
+
+            // The host can pull us into the lobby before joining finishes, then disappear
+            if (SceneManager.GetActiveScene().name != MainMenuScene) ReturnToMainMenu();
         }
         finally
         {
             isSearching = false;
+        }
+    }
+
+    // Runs when our connection ends, e.g. because the host left
+    private void OnNetworkStopped(bool wasHost)
+    {
+        if (isQuitting || isSearching) return;   // FindMatch handles its own failures
+        ReturnToMainMenu();
+    }
+
+    // For the pause menu. If the host does this, the match ends for everyone.
+    public void LeaveToMainMenu() => ReturnToMainMenu();
+
+    private async void ReturnToMainMenu()
+    {
+        if (isReturning) return;
+        isReturning = true;
+
+        var oldSession = currentSession;
+        var oldNetwork = NetworkManager.Singleton;
+        currentSession = null;
+        isStarting = false;
+        loadouts.Clear();
+
+        try
+        {
+            // Let Netcode and the session finish shutting down first
+            await Task.Delay(100);
+
+            // Leave, so matchmaking can't put us back in the dead session. Don't wait forever if we're offline.
+            if (oldSession != null) await Task.WhenAny(LeaveSession(oldSession), Task.Delay(3000));
+
+            if (isQuitting) return;
+
+            // The main menu scene has its own NetworkManager, but it only takes over if the old one is
+            // already gone. Destroy isn't instant, so wait for it before loading the scene.
+            if (oldNetwork != null) Destroy(oldNetwork.gameObject);
+            while (oldNetwork != null) await Task.Yield();
+            if (isQuitting) return;
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            SceneManager.LoadScene(MainMenuScene);
+        }
+        finally
+        {
+            isReturning = false;
+        }
+    }
+
+    private static async Task LeaveSession(ISession session)
+    {
+        try
+        {
+            await session.LeaveAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Couldn't leave the old session cleanly: {e.Message}");
         }
     }
 
@@ -108,21 +186,40 @@ public class MatchmakingManager : MonoBehaviour
 
     public async void StartGame()
     {
-        if (currentSession == null || !currentSession.IsHost) return;
+        if (isStarting || currentSession == null || !currentSession.IsHost) return;
+        isStarting = true;   // a second click would spawn everyone twice
 
-        var host = currentSession.AsHost();
-        host.IsLocked = true; // stop new players quick-joining mid-game
-        await host.SavePropertiesAsync();
+        try
+        {
+            var host = currentSession.AsHost();
+            host.IsLocked = true; // stop new players quick-joining mid-game
+            await host.SavePropertiesAsync();
 
-        var sm = NetworkManager.Singleton.SceneManager;
-        sm.OnLoadEventCompleted += OnGameSceneLoaded;
-        sm.LoadScene("GameScene", LoadSceneMode.Single);
+            var sm = NetworkManager.Singleton.SceneManager;
+            if (sm == null) return;   // disconnected while saving
+
+            sm.OnLoadEventCompleted += OnGameSceneLoaded;
+            var status = sm.LoadScene("GameScene", LoadSceneMode.Single);
+            if (status == SceneEventProgressStatus.Started) return;
+
+            sm.OnLoadEventCompleted -= OnGameSceneLoaded;
+            Debug.LogError($"Couldn't load GameScene: {status}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+
+        // Didn't start, so let the host try again
+        isStarting = false;
+        ReopenSession();
     }
 
     private void OnGameSceneLoaded(string sceneName, LoadSceneMode mode, List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
     {
         if (sceneName != "GameScene") return;
         NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnGameSceneLoaded;
+        isStarting = false;
 
         var points = FindObjectsByType<SpawnPoint>();
         int i = 0;
@@ -136,6 +233,7 @@ public class MatchmakingManager : MonoBehaviour
             var player = Instantiate(playerPrefab, pos, rot);
             var body = player.GetComponent<PlayerBody>();
 
+            loadout = body.FillMissing(loadout);   // random parts for any slot left empty in the lobby
             body.PrepareServer(loadout);
             player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId);
             body.loadout.Value = loadout;

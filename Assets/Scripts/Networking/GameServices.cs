@@ -9,8 +9,14 @@ public class GameServices : MonoBehaviour
 {
     public static bool IsReady { get; private set; }
 
+    private static GameServices instance;
+
     private async void Awake()
     {
+        // Coming back to the main menu loads a second copy
+        if (instance != null) { Destroy(gameObject); return; }
+        instance = this;
+
         DontDestroyOnLoad(gameObject);
 
         await Initialise();

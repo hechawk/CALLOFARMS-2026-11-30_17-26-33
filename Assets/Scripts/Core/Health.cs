@@ -28,14 +28,19 @@ public class Health : NetworkBehaviour, IDamageable {
         Changed?.Invoke(previous, current);
     }
 
-    public void ServerTakeDamage(in DamageInfo info) {
-        if (!IsServer || IsDead || info.amount <= 0) return;
+    public bool ServerTakeDamage(in DamageInfo info) {
+        if (!IsServer || IsDead || info.amount <= 0) return false;
+
+        // No damage before the match starts or after it ends
+        var match = MatchManager.Instance;
+        if (match != null && match.State.Value != MatchState.Running) return false;
 
         // extra rules here : friendly fire and stuff, match setting maybe?
 
         Current.Value = Mathf.Max(0, Current.Value - info.amount);
 
         if (Current.Value == 0) ServerDied?.Invoke(info.attackerClientId);
+        return true;
     }
 
     public void ServerResetHealth() {

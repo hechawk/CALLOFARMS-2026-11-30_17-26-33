@@ -9,17 +9,25 @@ public class DamageEffect : PowerEffect
     public override void ServerApply(PowerContext ctx)
     {
         var seen = new HashSet<IDamageable>();   // a player has many colliders, so only damage each once
+        bool hitSomeone = false;
         foreach (var go in ctx.targets)
         {
             var target = go.GetComponentInParent<IDamageable>();
             if (target == null || !seen.Add(target)) continue;
 
-            target.ServerTakeDamage(new DamageInfo
+            bool dealt = target.ServerTakeDamage(new DamageInfo
             {
                 amount = Mathf.RoundToInt(amount),
                 attackerClientId = ctx.ownerClientId,
                 hitPoint = ctx.point
             });
+
+            // Hurting yourself shouldn't show a hit marker
+            bool isSelf = ctx.net != null && target is Component c && c.gameObject == ctx.net.gameObject;
+            if (dealt && !isSelf) hitSomeone = true;
         }
+
+        // net is null if the attacker left while their projectile was in flight
+        if (hitSomeone && ctx.net != null) ctx.net.BroadcastEvent(PlayerEvent.Hit, ctx.point);
     }
 }

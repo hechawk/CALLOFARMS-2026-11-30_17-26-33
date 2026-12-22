@@ -81,7 +81,7 @@ public class PlayerLook : MonoBehaviour
         if (net.IsOwner)
         {
             // Mouse delta is already per frame, so don't multiply by deltaTime.
-            Vector2 look = controls.Player.Look.ReadValue<Vector2>() * sensitivity;
+            Vector2 look = PauseMenu.IsOpen ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>() * sensitivity;
             Yaw += look.x;
             Pitch = Mathf.Clamp(Pitch - look.y, minPitch, maxPitch);
 

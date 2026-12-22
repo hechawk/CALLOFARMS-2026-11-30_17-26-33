@@ -45,6 +45,8 @@ public class PlayerBody : NetworkBehaviour
         playerLoadout.Apply(loadout.Value, library);
     }
 
+    public Loadout FillMissing(Loadout l) => library.FillMissing(l);
+
     public void PrepareServer(Loadout l)
     {
         playerLoadout.SetParts(l, library);

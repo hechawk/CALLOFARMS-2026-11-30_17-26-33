@@ -77,7 +77,7 @@ public class PowerController : MonoBehaviour
 
     void Update()
     {
-        if (!net.IsOwner) return;
+        if (!net.IsOwner || PauseMenu.IsOpen) return;
 
         if (controls.Player.EquipLeftHand.WasPressedThisFrame())  activeHand = 0;
         if (controls.Player.EquipRightHand.WasPressedThisFrame()) activeHand = 1;
@@ -91,8 +91,9 @@ public class PowerController : MonoBehaviour
 
     void OnCollectInput(ref InputPayload input)
     {
-        bool left  = queued[0] || controls.Player.AttackLeft.IsPressed();
-        bool right = queued[1] || controls.Player.AttackRight.IsPressed();
+        bool open = PauseMenu.IsOpen;
+        bool left  = !open && (queued[0] || controls.Player.AttackLeft.IsPressed());
+        bool right = !open && (queued[1] || controls.Player.AttackRight.IsPressed());
 
         input.buttons = input.buttons
             .Set(Buttons.LeftClick, left)
@@ -185,7 +186,19 @@ public class PowerController : MonoBehaviour
         equipped[slot] = power;
         nextUse[slot] = serverClock;
         reloading[slot] = false;
-        SetAmmo(slot, power != null && power.usesAmmo ? power.magazineSize : 0);
+        RefillHand(hand);
+    }
+
+    // A hand's powers share one magazine, sized by its first ammo power (the HUD uses the same rule).
+    void RefillHand(int hand)
+    {
+        int ammo = 0;
+        for (int b = 0; b < ButtonsPerHand; b++)
+        {
+            var p = equipped[Slot(hand, b)];
+            if (p != null && p.usesAmmo) { ammo = p.magazineSize; break; }
+        }
+        SetAmmo(Slot(hand, 0), ammo);
     }
 
     void OnDespawned() => controls.Player.Disable();
@@ -219,11 +232,7 @@ public class PowerController : MonoBehaviour
     {
         if (!net.IsServer) return;
 
-        for (int s = 0; s < Slots; s++)
-        {
-            reloading[s] = false;
-            var p = equipped[s];
-            if (p != null && p.usesAmmo) SetAmmo(s, p.magazineSize);
-        }
+        for (int s = 0; s < Slots; s++) reloading[s] = false;
+        for (int hand = 0; hand < Hands; hand++) RefillHand(hand);
     }
 }

@@ -32,6 +32,7 @@ public class MatchManager : NetworkBehaviour
     [SerializeField] private int killLimit = 10;
     [SerializeField] private float timeLimitSeconds = 300f;   // 0 = no time limit
     [SerializeField] private float respawnDelay = 3f;
+    [SerializeField] private float killHeight = -20f;         // falling below this kills you
     [SerializeField] private float endScreenSeconds = 8f;
     [SerializeField] private string lobbySceneName = "LobbyScene";
 
@@ -121,6 +122,24 @@ public class MatchManager : NetworkBehaviour
         if (timeRemaining <= 0f) EndMatch(TopScorer());
     }
 
+    private void FixedUpdate()
+    {
+        if (!IsServer || State.Value != MatchState.Running) return;
+
+        foreach (var kv in players)
+        {
+            var h = kv.Value;
+            if (h == null || h.IsDead || h.transform.position.y >= killHeight) continue;
+
+            h.ServerTakeDamage(new DamageInfo
+            {
+                amount = h.Max,
+                attackerClientId = ulong.MaxValue,   // nobody gets the kill
+                hitPoint = h.transform.position
+            });
+        }
+    }
+
     private void OnPlayerDied(ulong victim, ulong attacker)
     {
         if (State.Value != MatchState.Running) return;
@@ -149,6 +168,10 @@ public class MatchManager : NetworkBehaviour
 
         if (State.Value != MatchState.Running) yield break;
         if (!players.TryGetValue(clientId, out var health) || health == null) yield break;
+
+        // Before the teleport, which also sends the scale
+        var size = health.GetComponent<SizeModifiable>();
+        if (size != null) size.ServerResetScale();
 
         var movement = health.GetComponent<Movement>();
         if (movement != null) movement.ServerTeleport(PickSpawn(clientId));

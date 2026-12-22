@@ -5,6 +5,7 @@ public class ModularCharacter : MonoBehaviour
 {
     [SerializeField] Transform skeletonRoot; // e.g. mixamorig:Hips
     Dictionary<string, Transform> boneMap = new();
+    readonly Dictionary<BodyComponent, GameObject> attached = new();
 
 
     void Awake()
@@ -13,7 +14,16 @@ public class ModularCharacter : MonoBehaviour
             boneMap[t.name] = t;
     }
 
-    public GameObject AttachPart(GameObject partPrefab)
+    // Puts a part in its slot, removing whatever was there before
+    public void SetPart(BodyPart part)
+    {
+        if (part == null || part.viewPrefab == null) return;
+
+        if (attached.TryGetValue(part.bodyComponent, out var old) && old != null) Destroy(old);
+        attached[part.bodyComponent] = AttachPart(part.viewPrefab);
+    }
+
+    GameObject AttachPart(GameObject partPrefab)
     {
         var part = Instantiate(partPrefab, transform);
         foreach (var smr in part.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -25,7 +35,8 @@ public class ModularCharacter : MonoBehaviour
 
             smr.bones = newBones;
             smr.rootBone = boneMap[smr.rootBone.name];
-            smr.transform.SetParent(transform, false); // move the mesh out of the part's own armature
+            // Move the mesh out of the part's own armature, but keep it under the part so both are removed together
+            if (smr.transform != part.transform) smr.transform.SetParent(part.transform, false);
         }
         // Remove the part's duplicate skeleton
         foreach (var armatureRoot in part.GetComponentsInChildren<Transform>())

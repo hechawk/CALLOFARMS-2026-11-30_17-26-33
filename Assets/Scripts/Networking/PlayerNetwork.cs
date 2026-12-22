@@ -31,7 +31,19 @@ public class PlayerNetwork : NetworkBehaviour
     readonly Queue<InputPayload> serverQueue = new();
     int nextSeq;
 
-    public override void OnNetworkSpawn() => Spawned?.Invoke();
+    // Server: each input costs one credit, and credits build up in real time.
+    // Players can catch up after a hitch, but can't move or fire faster by sending extra inputs.
+    const float MaxCredits = 20f;
+    const float CreditRate = 1.05f;   // slightly over 1 so a backlog can drain
+    float inputCredits = MaxCredits;
+    double lastCreditTime;
+
+    public override void OnNetworkSpawn()
+    {
+        lastCreditTime = Time.realtimeSinceStartupAsDouble;
+        Spawned?.Invoke();
+    }
+
     public override void OnNetworkDespawn() => Despawned?.Invoke();
 
     void FixedUpdate()
@@ -50,11 +62,19 @@ public class PlayerNetwork : NetworkBehaviour
     void ServerStep()
     {
         int steps = serverQueue.Count > 4 ? 2 : 1;   // catch up if inputs bunched up
-        for (int i = 0; i < steps && serverQueue.Count > 0; i++)
+        double now = Time.realtimeSinceStartupAsDouble;
+        float earned = (float)(now - lastCreditTime) / Time.fixedDeltaTime * CreditRate;
+        inputCredits = Mathf.Min(MaxCredits, inputCredits + earned);
+        lastCreditTime = now;
+
+        for (int i = 0; i < steps && serverQueue.Count > 0 && inputCredits >= 1f; i++)
+        {
+            inputCredits -= 1f;
             ServerInputProcessed?.Invoke(serverQueue.Dequeue());
+        }
     }
 
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     void InputRpc(InputPayload input)
     {
         if (serverQueue.Count < 20) serverQueue.Enqueue(input);   // flood cap
@@ -63,7 +83,7 @@ public class PlayerNetwork : NetworkBehaviour
     [Rpc(SendTo.Owner, Delivery = RpcDelivery.Unreliable)]
     void StateRpc(StatePayload s) => OwnerStateReceived?.Invoke(s);
 
-    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     void ActionRpc(PlayerAction action, int arg) => ServerActionReceived?.Invoke(action, arg);
 
     [Rpc(SendTo.ClientsAndHost)]

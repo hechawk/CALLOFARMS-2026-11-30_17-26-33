@@ -47,11 +47,12 @@ public class Movement : MonoBehaviour
         net.OwnerInputReady += OnOwnerInput;
         net.ServerInputProcessed += OnServerInput;
         net.OwnerStateReceived += OnOwnerState;
+        if (health != null) health.Changed += OnHealthChanged;
     }
 
     void Update()
     {
-        if (net.IsOwner && controls.Player.Jump.IsPressed()) jumpQueued = true;
+        if (net.IsOwner && !PauseMenu.IsOpen && controls.Player.Jump.IsPressed()) jumpQueued = true;
     }
 
     void OnDestroy()
@@ -62,6 +63,7 @@ public class Movement : MonoBehaviour
         net.OwnerInputReady -= OnOwnerInput;
         net.ServerInputProcessed -= OnServerInput;
         net.OwnerStateReceived -= OnOwnerState;
+        if (health != null) health.Changed -= OnHealthChanged;
 
         controls.Player.Disable();
         controls.Dispose();
@@ -69,9 +71,24 @@ public class Movement : MonoBehaviour
 
     void OnSpawned()
     {
-        cc.enabled = net.IsServer || net.IsOwner;
+        cc.enabled = CanCollide;
         if (net.IsOwner) controls.Player.Enable();
         if (net.IsOwner && !net.IsServer) netTransform.enabled = false;
+    }
+
+    bool IsDead => health != null && health.IsDead;
+
+    // Off while dead, so an invisible body can't block shots or other players
+    bool CanCollide => (net.IsServer || net.IsOwner) && !IsDead;
+
+    void OnHealthChanged(int previous, int current)
+    {
+        cc.enabled = CanCollide;
+        if (!IsDead) return;
+
+        verticalVelocity = 0f;
+        horizontalVelocity = Vector3.zero;
+        dashTimeLeft = 0f;
     }
 
     void OnDespawned() => controls.Player.Disable();
@@ -79,6 +96,8 @@ public class Movement : MonoBehaviour
     // Owner: contribute my part of this tick's input.
     void OnCollectInput(ref InputPayload input)
     {
+        if (PauseMenu.IsOpen) { jumpQueued = false; return; }   // stand still
+
         input.move = controls.Player.Move.ReadValue<Vector2>();
         input.buttons = input.buttons
             .Set(Buttons.Sprint, controls.Player.Sprint.IsPressed())
@@ -126,7 +145,7 @@ public class Movement : MonoBehaviour
 
         cc.enabled = false;
         transform.position = state.position;
-        cc.enabled = true;
+        cc.enabled = CanCollide;
         verticalVelocity = state.verticalVelocity;
         horizontalVelocity = state.horizontalVelocity;
 
@@ -146,7 +165,7 @@ public class Movement : MonoBehaviour
 
         cc.enabled = false;                      // a CharacterController overrides direct writes otherwise
         transform.position = position;
-        cc.enabled = true;
+        cc.enabled = CanCollide;
         verticalVelocity = 0f;
         horizontalVelocity = Vector3.zero;
 
@@ -169,10 +188,10 @@ public class Movement : MonoBehaviour
     {
         transform.rotation = Quaternion.Euler(0f, input.yaw, 0f);
 
-        bool dead = health != null && health.IsDead;
+        if (IsDead) return;   // the controller is off, so there is nothing to move
 
         float speedMult = input.buttons.Has(Buttons.Sprint) ? sprintModifier : 1f;
-        Vector2 move = dead ? Vector2.zero : Vector2.ClampMagnitude(input.move, 1f);
+        Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
 
         bool grounded = cc.isGrounded;
@@ -181,7 +200,7 @@ public class Movement : MonoBehaviour
         if (grounded)
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (input.buttons.Has(Buttons.Jump) && !dead)
+            if (input.buttons.Has(Buttons.Jump))
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
         }
 
@@ -205,6 +224,9 @@ public class Movement : MonoBehaviour
         }
 
         Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity + extra;
-        cc.Move(velocity * Time.fixedDeltaTime);
+        var hit = cc.Move(velocity * Time.fixedDeltaTime);
+
+        // Bumped a ceiling: start falling now instead of hovering
+        if ((hit & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
     }
 }

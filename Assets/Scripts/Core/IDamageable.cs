@@ -2,7 +2,8 @@ using UnityEngine;
 
 public interface IDamageable
 {
-    void ServerTakeDamage(in DamageInfo info);
+    // Returns true if damage was actually dealt
+    bool ServerTakeDamage(in DamageInfo info);
 }
 
 public struct DamageInfo

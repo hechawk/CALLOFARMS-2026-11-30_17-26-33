@@ -31,7 +31,10 @@ public class LobbyUI : MonoBehaviour
 
         // A client can reach this scene before its MatchmakeSessionAsync call has returned
         while (MatchmakingManager.Instance == null || MatchmakingManager.Instance.Session == null)
+        {
             await Task.Yield();
+            if (this == null) return;   // left the lobby while waiting
+        }
 
         session = MatchmakingManager.Instance.Session;
 
@@ -89,7 +92,7 @@ public class LobbyUI : MonoBehaviour
         if (part.viewPrefab == null) return;
 
         // 1. What you see in the lobby
-        character.AttachPart(part.viewPrefab);
+        character.SetPart(part);
 
         // 2. What gets sent to the host
         switch (part.bodyComponent)
