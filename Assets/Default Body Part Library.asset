@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfe34b726e0a49b8b9de7838bd850727, type: 3}
+  m_Name: Default Body Part Library
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPartLibrary
+  parts:
+  - {fileID: 11400000, guid: a853356f3050a0299aa93bf89f23c0e1, type: 2}
+  - {fileID: 11400000, guid: 2a99801799185ebdea96ec12a0b33404, type: 2}
+  - {fileID: 11400000, guid: 9bb41ae14ba82c02389e45bebe3faaa2, type: 2}
+  - {fileID: 11400000, guid: c6d2120a947b144dda53594f302bc159, type: 2}
+  - {fileID: 11400000, guid: dc6ebc42261010a7faa0bb8fc7d75b68, type: 2}

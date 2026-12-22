@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 public enum PlayerAction : byte { Reload }
-public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted }
+public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted, PowerUsed }
 
 [Flags]
 public enum Buttons : byte
@@ -49,11 +49,13 @@ public struct StatePayload : INetworkSerializable
     public int lastProcessedSeq;
     public Vector3 position;
     public float verticalVelocity;
+    public Vector3 horizontalVelocity;
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
         s.SerializeValue(ref lastProcessedSeq);
         s.SerializeValue(ref position);
         s.SerializeValue(ref verticalVelocity);
+        s.SerializeValue(ref horizontalVelocity);
     }
 }

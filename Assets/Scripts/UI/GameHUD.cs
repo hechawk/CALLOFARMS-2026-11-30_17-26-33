@@ -1,0 +1,511 @@
+using System.Text;
+using TMPro;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using System.Collections.Generic;
+
+public class GameHUD : MonoBehaviour
+{
+    [Header("Health (use the Slider or the Image, or both)")]
+    [SerializeField] private Slider healthSlider;
+    [SerializeField] private Image healthFill;      // Image Type = Filled
+    [SerializeField] private TMP_Text healthText;
+
+    [Header("Ammo")]
+    [SerializeField] private TMP_Text ammoLeftText;
+    [SerializeField] private TMP_Text ammoRightText;
+
+    [Header("Powers: LeftPower1, LeftPower2, RightPower1, RightPower2 (in that order)")]
+    [SerializeField] private Graphic[] powerSlots = new Graphic[4];
+    [SerializeField, Range(0f, 1f)] private float inactiveAlpha = 0.4f;
+
+    [Header("Cooldown overlay (created automatically on each power slot)")]
+    [SerializeField] private Color cooldownColor = new Color(0f, 0f, 0f, 0.65f);
+    [SerializeField] private bool showCooldownText = true;
+
+    [Header("Match")]
+    [SerializeField] private TMP_Text matchTimerText;
+    [SerializeField] private TMP_Text killCountText;
+    [SerializeField] private GameObject scoreboard;
+    [SerializeField] private TMP_Text scoreboardText;
+    [SerializeField] private GameObject endScreen;
+    [SerializeField] private TMP_Text endText;
+
+    [Header("Feedback")]
+    [SerializeField] private GameObject crosshair;
+    [SerializeField] private GameObject hitMarker;
+    [SerializeField] private float hitMarkerSeconds = 0.15f;
+    [SerializeField] private GameObject damageIndicator;
+    [SerializeField] private float damageFlashSeconds = 0.5f;
+    [SerializeField] private GameObject deathOverlay;
+    [SerializeField] private TMP_Text deathText;
+
+    // Local player
+    private Health health;
+    private PowerController powers;
+    private PlayerNetwork net;
+    private PlayerLoadout loadout;
+    private PlayerBody body;
+    private bool playerBound;
+    private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
+
+    // Match
+    private bool matchBound;
+    private bool scoresDirty = true;
+    private bool endShown;
+    private string lastKiller = "";
+
+    // Cooldowns
+    private Image[] cooldownFill;
+    private TMP_Text[] cooldownLabel;
+    private float[] cooldownEnd;
+    private float[] cooldownLength;
+
+    // Cached values, so text is only rewritten when something changed
+    private int lastSeconds = -1, lastKills = -1, lastHand = -1, lastDeathSecs = -1;
+    private float hitTimer, damageTimer, deathStart;
+    private bool wasDead;
+    private CanvasGroup damageGroup;
+    private readonly StringBuilder sb = new();
+
+    private readonly List<PlayerScore> sorted = new();
+
+    private void Awake()
+    {
+        // Everything that should only appear on demand starts hidden
+        Hide(crosshair); Hide(hitMarker); Hide(damageIndicator);
+        Hide(deathOverlay); Hide(scoreboard); Hide(endScreen);
+
+        if (damageIndicator != null)
+        {
+            damageGroup = damageIndicator.GetComponent<CanvasGroup>();
+            if (damageGroup == null) damageGroup = damageIndicator.AddComponent<CanvasGroup>();
+        }
+
+        BuildCooldownOverlays();
+    }
+
+    private void Update()
+    {
+        if (!playerBound) TryBindPlayer();
+        if (!matchBound) TryBindMatch();
+
+        UpdateMatchTexts();
+        UpdateScoreboardAndEnd();
+
+        if (playerBound)
+        {
+            if (!ammoReady && body != null && body.Applied)
+            {
+                ammoReady = true;
+                RefreshAmmo();
+            }
+
+            UpdatePowers();
+            UpdateCooldowns();
+            UpdateDeath();
+            UpdateCrosshair();
+        }
+
+        UpdateFades();
+    }
+
+    // ------------------------------------------------------------------
+    // Setup
+    // ------------------------------------------------------------------
+
+    // Builds a dark radial overlay (and a countdown number) on top of each power slot
+    private void BuildCooldownOverlays()
+    {
+        int count = powerSlots.Length;
+        cooldownFill = new Image[count];
+        cooldownLabel = new TMP_Text[count];
+        cooldownEnd = new float[count];
+        cooldownLength = new float[count];
+
+        // A filled Image needs a sprite, so make a plain white one
+        var tex = Texture2D.whiteTexture;
+        var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+
+        for (int i = 0; i < count; i++)
+        {
+            if (powerSlots[i] == null) continue;
+
+            var go = new GameObject("Cooldown", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(powerSlots[i].transform, false);
+            Stretch(rt);
+
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Radial360;
+            img.fillOrigin = (int)Image.Origin360.Top;
+            img.fillClockwise = true;     // flip this if you want the sweep the other way
+            img.color = cooldownColor;
+            img.raycastTarget = false;
+            img.fillAmount = 0f;
+            cooldownFill[i] = img;
+
+            if (showCooldownText)
+            {
+                var tgo = new GameObject("CooldownText", typeof(RectTransform), typeof(TextMeshProUGUI));
+                var trt = (RectTransform)tgo.transform;
+                trt.SetParent(rt, false);
+                Stretch(trt);
+
+                var label = tgo.GetComponent<TextMeshProUGUI>();
+                label.alignment = TextAlignmentOptions.Center;
+                label.fontSize = 24;
+                label.color = Color.white;
+                label.raycastTarget = false;
+                cooldownLabel[i] = label;
+            }
+
+            go.SetActive(false);   // only shown while a cooldown is running
+        }
+    }
+
+    private static void Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+    }
+
+    // ------------------------------------------------------------------
+    // Binding
+    // ------------------------------------------------------------------
+
+    private void TryBindPlayer()
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null || !nm.IsListening) return;
+
+        var obj = nm.LocalClient?.PlayerObject;
+        if (obj == null) return;
+
+        health = obj.GetComponent<Health>();
+        powers = obj.GetComponent<PowerController>();
+        net = obj.GetComponent<PlayerNetwork>();
+        loadout = obj.GetComponent<PlayerLoadout>();
+        body = obj.GetComponent<PlayerBody>();
+        if (health == null || net == null) return;
+
+        health.Changed += OnHealthChanged;
+        net.ClientEventReceived += OnPlayerEvent;
+        net.AmmoLeft.OnValueChanged += OnAmmoChanged;
+        net.AmmoRight.OnValueChanged += OnAmmoChanged;
+
+        playerBound = true;
+        RefreshHealth();
+        RefreshAmmo();   // hides both ammo texts until the loadout is applied
+    }
+
+    private void TryBindMatch()
+    {
+        var m = MatchManager.Instance;
+        if (m == null) return;
+
+        m.KillFeed += OnKill;
+        m.Scores.OnListChanged += OnScoresChanged;
+        matchBound = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (health != null) health.Changed -= OnHealthChanged;
+
+        if (net != null)
+        {
+            net.ClientEventReceived -= OnPlayerEvent;
+            net.AmmoLeft.OnValueChanged -= OnAmmoChanged;
+            net.AmmoRight.OnValueChanged -= OnAmmoChanged;
+        }
+
+        var m = MatchManager.Instance;
+        if (matchBound && m != null)
+        {
+            m.KillFeed -= OnKill;
+            m.Scores.OnListChanged -= OnScoresChanged;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Player events
+    // ------------------------------------------------------------------
+
+    private void OnHealthChanged(int previous, int current)
+    {
+        RefreshHealth();
+
+        if (current < previous && damageIndicator != null)
+        {
+            damageTimer = damageFlashSeconds;
+            damageGroup.alpha = 1f;
+            damageIndicator.SetActive(true);
+        }
+    }
+
+    private void RefreshHealth()
+    {
+        float t = health.Max > 0 ? (float)health.Current.Value / health.Max : 0f;
+        if (healthSlider != null) healthSlider.value = t;
+        if (healthFill != null) healthFill.fillAmount = t;
+        if (healthText != null) healthText.text = health.Current.Value.ToString();
+    }
+
+    private void OnAmmoChanged(int previous, int current) => RefreshAmmo();
+
+    private void RefreshAmmo()
+    {
+        SetAmmoText(ammoLeftText, 0, net.AmmoLeft.Value);
+        SetAmmoText(ammoRightText, 1, net.AmmoRight.Value);
+    }
+
+    // Shown only if a power in that hand uses ammo
+    private void SetAmmoText(TMP_Text text, int hand, int current)
+    {
+        if (text == null) return;
+
+        var p = ammoReady ? FirstAmmoPower(hand) : null;
+        bool uses = p != null;
+
+        if (text.gameObject.activeSelf != uses) text.gameObject.SetActive(uses);
+        if (uses) text.text = $"{current} / {p.magazineSize}";
+    }
+
+    // The two powers in a hand share one magazine, so the first ammo power decides its size
+    private Power FirstAmmoPower(int hand)
+    {
+        if (loadout == null) return null;
+
+        var part = hand == 0 ? loadout.leftArm : loadout.rightArm;
+        if (part == null || part.powers == null) return null;
+
+        foreach (var p in part.powers)
+            if (p != null && p.usesAmmo) return p;
+        return null;
+    }
+
+    private void OnPlayerEvent(PlayerEvent e, Vector3 data)
+    {
+        if (e == PlayerEvent.Hit && hitMarker != null)
+        {
+            hitTimer = hitMarkerSeconds;
+            hitMarker.SetActive(true);
+        }
+        else if (e == PlayerEvent.ReloadStarted)
+        {
+            int hand = Mathf.RoundToInt(data.x) / 2;   // the event sends a slot, 0-1 left hand and 2-3 right
+            var text = hand == 0 ? ammoLeftText : ammoRightText;
+            if (text != null && text.gameObject.activeSelf)
+                text.text = "RELOADING";               // replaced when the ammo value changes
+        }
+        else if (e == PlayerEvent.PowerUsed)
+        {
+            int slot = Mathf.RoundToInt(data.x);
+            float cooldown = data.y;
+
+            if (slot < 0 || slot >= cooldownEnd.Length || cooldownFill[slot] == null) return;
+
+            cooldownLength[slot] = cooldown;
+            cooldownEnd[slot] = Time.time + cooldown;   // starts when the message arrives, so a little late by your ping
+            cooldownFill[slot].gameObject.SetActive(true);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Match events
+    // ------------------------------------------------------------------
+
+    private void OnKill(ulong killer, ulong victim)
+    {
+        if (victim == NetworkManager.Singleton.LocalClientId)
+            lastKiller = killer == ulong.MaxValue ? "the world" : NameOf(killer);
+    }
+
+    private void OnScoresChanged(NetworkListEvent<PlayerScore> e) => scoresDirty = true;
+
+    // ------------------------------------------------------------------
+    // Per-frame updates (each one only touches UI when a value changes)
+    // ------------------------------------------------------------------
+
+    private void UpdateMatchTexts()
+    {
+        var m = MatchManager.Instance;
+        if (m == null) return;
+
+        int secs = m.SecondsLeft.Value;
+        if (matchTimerText != null && secs != lastSeconds)
+        {
+            lastSeconds = secs;
+            matchTimerText.text = $"{secs / 60}:{secs % 60:00}";
+        }
+
+        int kills = KillsOf(NetworkManager.Singleton.LocalClientId);
+        if (killCountText != null && kills != lastKills)
+        {
+            lastKills = kills;
+            killCountText.text = $"Kills: {kills} / {m.KillLimit}";
+        }
+    }
+
+    private void UpdateScoreboardAndEnd()
+    {
+        var m = MatchManager.Instance;
+        if (m == null) return;
+
+        // Tab held = show the scoreboard
+        bool show = Keyboard.current != null && Keyboard.current.tabKey.isPressed
+                    && m.State.Value != MatchState.Ended;
+
+        if (scoreboard != null && scoreboard.activeSelf != show) scoreboard.SetActive(show);
+        if (show && scoresDirty && scoreboardText != null)
+        {
+            scoreboardText.text = BuildScoreText();
+            scoresDirty = false;
+        }
+
+        // Match over
+        if (m.State.Value == MatchState.Ended && !endShown)
+        {
+            endShown = true;
+            if (endScreen != null) endScreen.SetActive(true);
+            if (endText != null)
+            {
+                ulong w = m.WinnerClientId.Value;
+                endText.text = (w == ulong.MaxValue ? "No winner" : $"{NameOf(w)} wins!")
+                               + "\n\n" + BuildScoreText() + "\nReturning to lobby...";
+            }
+        }
+    }
+
+    private void UpdatePowers()
+    {
+        if (powers == null) return;
+
+        int hand = powers.ActiveHand;
+        if (hand == lastHand) return;
+        lastHand = hand;
+
+        for (int i = 0; i < powerSlots.Length; i++)
+        {
+            if (powerSlots[i] == null) continue;
+            var c = powerSlots[i].color;
+            c.a = (i / 2 == hand) ? 1f : inactiveAlpha;   // slots 0-1 = left hand, 2-3 = right hand
+            powerSlots[i].color = c;
+        }
+    }
+
+    private void UpdateCooldowns()
+    {
+        for (int i = 0; i < cooldownFill.Length; i++)
+        {
+            var fill = cooldownFill[i];
+            if (fill == null || !fill.gameObject.activeSelf) continue;
+
+            float left = cooldownEnd[i] - Time.time;
+            if (left <= 0f)
+            {
+                fill.gameObject.SetActive(false);
+                continue;
+            }
+
+            fill.fillAmount = left / cooldownLength[i];
+
+            if (cooldownLabel[i] != null)
+                cooldownLabel[i].text = left >= 10f ? Mathf.CeilToInt(left).ToString() : left.ToString("0.0");
+        }
+    }
+
+    private void UpdateDeath()
+    {
+        bool dead = health.IsDead;
+        if (dead && !wasDead) { deathStart = Time.time; lastDeathSecs = -1; }
+        wasDead = dead;
+
+        if (deathOverlay != null && deathOverlay.activeSelf != dead) deathOverlay.SetActive(dead);
+
+        if (dead && deathText != null)
+        {
+            float delay = MatchManager.Instance != null ? MatchManager.Instance.RespawnDelay : 3f;
+            int left = Mathf.CeilToInt(Mathf.Max(0f, deathStart + delay - Time.time));
+            if (left != lastDeathSecs)
+            {
+                lastDeathSecs = left;
+                deathText.text = $"Killed by {lastKiller}\nRespawning in {left}";
+            }
+        }
+    }
+
+    private void UpdateCrosshair()
+    {
+        if (crosshair == null) return;
+
+        bool ended = MatchManager.Instance != null && MatchManager.Instance.State.Value == MatchState.Ended;
+        bool show = !health.IsDead && !ended;
+        if (crosshair.activeSelf != show) crosshair.SetActive(show);
+    }
+
+    private void UpdateFades()
+    {
+        if (hitTimer > 0f)
+        {
+            hitTimer -= Time.deltaTime;
+            if (hitTimer <= 0f && hitMarker != null) hitMarker.SetActive(false);
+        }
+
+        if (damageTimer > 0f)
+        {
+            damageTimer -= Time.deltaTime;
+            damageGroup.alpha = Mathf.Clamp01(damageTimer / damageFlashSeconds);
+            if (damageTimer <= 0f) damageIndicator.SetActive(false);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+
+    private string BuildScoreText()
+    {
+        var m = MatchManager.Instance;
+
+        sorted.Clear();
+        for (int i = 0; i < m.Scores.Count; i++) sorted.Add(m.Scores[i]);
+        sorted.Sort((a, b) => b.kills != a.kills
+            ? b.kills.CompareTo(a.kills)      // most kills first
+            : a.deaths.CompareTo(b.deaths));  // then fewest deaths
+
+        ulong me = NetworkManager.Singleton.LocalClientId;
+
+        sb.Clear();
+        sb.AppendLine("<b>PLAYER<pos=60%>KILLS<pos=80%>DEATHS</b>");
+        foreach (var s in sorted)
+        {
+            string row = $"{NameOf(s.clientId)}<pos=60%>{s.kills}<pos=80%>{s.deaths}";
+            sb.AppendLine(s.clientId == me ? $"<color=#FFD54A>{row}</color>" : row);
+        }
+        return sb.ToString();
+    }
+
+    private int KillsOf(ulong clientId)
+    {
+        var m = MatchManager.Instance;
+        for (int i = 0; i < m.Scores.Count; i++)
+            if (m.Scores[i].clientId == clientId) return m.Scores[i].kills;
+        return 0;
+    }
+
+    // Placeholder until you have real names (e.g. from Steam)
+    private static string NameOf(ulong clientId) => $"Player {clientId + 1}";
+
+    private static void Hide(GameObject go)
+    {
+        if (go != null) go.SetActive(false);
+    }
+}

@@ -6,22 +6,37 @@ public class Movement : MonoBehaviour
 {
     [SerializeField] float movementSpeed = 5f;
     [SerializeField] float reconcileThreshold = 0.05f;
-	[SerializeField] float sprintModifier = 2f;
-	[SerializeField] float jumpHeight = 1.2f;
+    [SerializeField] float sprintModifier = 2f;
+    [SerializeField] float jumpHeight = 1.2f;
+
+    [Header("Acceleration")]
+    [SerializeField] float groundAcceleration = 60f;
+    [SerializeField] float groundDeceleration = 50f;
+    [SerializeField] float airAcceleration = 20f;
+    [SerializeField] float fallGravityMultiplier = 1.7f;
 
     PlayerNetwork net;
+    Health health;
     CharacterController cc;
     NetworkTransform netTransform;
     InputSystem_Actions controls;
 
     float verticalVelocity;
-	bool jumpQueued;
+    Vector3 horizontalVelocity;
+    bool jumpQueued;
+
+    // Read by the camera effects
+    public Vector3 HorizontalVelocity => horizontalVelocity;
+    public float VerticalVelocity => verticalVelocity;
+    public bool Grounded { get; private set; }
+
     struct Pending { public InputPayload input; public Vector3 predictedPos; }
     readonly List<Pending> pending = new();
 
     void Awake()
     {
         net = GetComponent<PlayerNetwork>();
+        health = GetComponent<Health>();
         cc = GetComponent<CharacterController>();
         netTransform = GetComponent<NetworkTransform>();
         controls = new InputSystem_Actions();
@@ -34,10 +49,10 @@ public class Movement : MonoBehaviour
         net.OwnerStateReceived += OnOwnerState;
     }
 
-	void Update()
-	{
-		if (net.IsOwner && controls.Player.Jump.IsPressed()) jumpQueued = true;
-	}
+    void Update()
+    {
+        if (net.IsOwner && controls.Player.Jump.IsPressed()) jumpQueued = true;
+    }
 
     void OnDestroy()
     {
@@ -47,6 +62,9 @@ public class Movement : MonoBehaviour
         net.OwnerInputReady -= OnOwnerInput;
         net.ServerInputProcessed -= OnServerInput;
         net.OwnerStateReceived -= OnOwnerState;
+
+        controls.Player.Disable();
+        controls.Dispose();
     }
 
     void OnSpawned()
@@ -59,13 +77,14 @@ public class Movement : MonoBehaviour
     void OnDespawned() => controls.Player.Disable();
 
     // Owner: contribute my part of this tick's input.
-    void OnCollectInput(ref InputPayload input){
-		input.move = controls.Player.Move.ReadValue<Vector2>();
+    void OnCollectInput(ref InputPayload input)
+    {
+        input.move = controls.Player.Move.ReadValue<Vector2>();
         input.buttons = input.buttons
             .Set(Buttons.Sprint, controls.Player.Sprint.IsPressed())
             .Set(Buttons.Jump, jumpQueued);
-		jumpQueued = false;
-	}
+        jumpQueued = false;
+    }
 
     // Owner client: predict immediately (the host doesn't predict, the server step handles it).
     void OnOwnerInput(InputPayload input)
@@ -87,7 +106,8 @@ public class Movement : MonoBehaviour
             {
                 lastProcessedSeq = input.seq,
                 position = transform.position,
-                verticalVelocity = verticalVelocity
+                verticalVelocity = verticalVelocity,
+                horizontalVelocity = horizontalVelocity
             });
         }
     }
@@ -108,6 +128,7 @@ public class Movement : MonoBehaviour
         transform.position = state.position;
         cc.enabled = true;
         verticalVelocity = state.verticalVelocity;
+        horizontalVelocity = state.horizontalVelocity;
 
         for (int i = 0; i < pending.Count; i++)
         {
@@ -127,6 +148,7 @@ public class Movement : MonoBehaviour
         transform.position = position;
         cc.enabled = true;
         verticalVelocity = 0f;
+        horizontalVelocity = Vector3.zero;
 
         // Stops remote players seeing you slide across the gap. (If your NGO version lacks this, drop the line.)
         netTransform.Teleport(position, transform.rotation, transform.localScale);
@@ -143,22 +165,37 @@ public class Movement : MonoBehaviour
         dashTimeLeft = duration;
     }
 
-
-    void Simulate(in InputPayload input) {
+    void Simulate(in InputPayload input)
+    {
         transform.rotation = Quaternion.Euler(0f, input.yaw, 0f);
 
+        bool dead = health != null && health.IsDead;
+
         float speedMult = input.buttons.Has(Buttons.Sprint) ? sprintModifier : 1f;
-        Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
+        Vector2 move = dead ? Vector2.zero : Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
 
-        if (cc.isGrounded)
+        bool grounded = cc.isGrounded;
+        Grounded = grounded;
+
+        if (grounded)
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (input.buttons.Has(Buttons.Jump))
+            if (input.buttons.Has(Buttons.Jump) && !dead)
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
         }
 
-        verticalVelocity += Physics.gravity.y * Time.fixedDeltaTime;
+
+        float gravity = Physics.gravity.y * (verticalVelocity < 0f ? fallGravityMultiplier : 1f);
+        verticalVelocity += gravity * Time.fixedDeltaTime;
+
+        // Ease toward the target speed instead of snapping to it
+        Vector3 targetVel = dir * (movementSpeed * speedMult);
+        bool hasInput = move.sqrMagnitude > 0.001f;
+        float rate = hasInput
+            ? (grounded ? groundAcceleration : airAcceleration)
+            : (grounded ? groundDeceleration : airAcceleration * 0.5f);
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVel, rate * Time.fixedDeltaTime);
 
         Vector3 extra = Vector3.zero;
         if (dashTimeLeft > 0f)
@@ -167,7 +204,7 @@ public class Movement : MonoBehaviour
             dashTimeLeft -= Time.fixedDeltaTime;
         }
 
-        Vector3 velocity = dir * (movementSpeed * speedMult) + Vector3.up * verticalVelocity + extra;
+        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity + extra;
         cc.Move(velocity * Time.fixedDeltaTime);
     }
 }

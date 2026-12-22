@@ -12,12 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: Enlarge
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  id: 0
-  displayName: Test
-  icon: {fileID: 0}
-  viewPrefab: {fileID: 0}
   trigger: 1
-  cooldown: 0
+  cooldown: 2
   cost: 0
   usesAmmo: 0
   magazineSize: 30

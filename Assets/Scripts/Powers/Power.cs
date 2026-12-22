@@ -5,11 +5,6 @@ public enum TriggerMode : byte { Press, Hold }   // Press = once per click, Hold
 [CreateAssetMenu(menuName = "Game/Power")]
 public class Power : ScriptableObject
 {
-    public ushort id;                 // stable, never reused; this is what goes over the network
-    public string displayName;
-    public Sprite icon;
-    public GameObject viewPrefab;     // model, muzzle point, sounds; no networking on it
-
     [Header("Use")]
     public TriggerMode trigger = TriggerMode.Press;
     public float cooldown = 0.5f;

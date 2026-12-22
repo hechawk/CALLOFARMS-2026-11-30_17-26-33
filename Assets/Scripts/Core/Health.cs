@@ -6,7 +6,7 @@ public class Health : NetworkBehaviour, IDamageable {
     [SerializeField] int maxHealth = 100;
 
     public NetworkVariable<int> Current = new();
-
+    
     public int Max => maxHealth;
     public bool IsDead => Current.Value <= 0;
 

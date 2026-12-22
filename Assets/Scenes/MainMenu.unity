@@ -502,6 +502,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 173a0220ae5e54542948bac2a829b255, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchmakingManager
+  playerPrefab: {fileID: 5037779135425932749, guid: 5edfc52d1bc167ed386e1be0c14c841b, type: 3}
 --- !u!4 &1139945146
 Transform:
   m_ObjectHideFlags: 0
@@ -842,7 +843,7 @@ MonoBehaviour:
   NetworkConfig:
     ProtocolVersion: 0
     NetworkTransport: {fileID: 1512997352}
-    PlayerPrefab: {fileID: 5037779135425932749, guid: 5edfc52d1bc167ed386e1be0c14c841b, type: 3}
+    PlayerPrefab: {fileID: 0}
     Prefabs:
       NetworkPrefabsLists:
       - {fileID: 11400000, guid: 1c58f74fd379c335eacaa642e241c180, type: 2}

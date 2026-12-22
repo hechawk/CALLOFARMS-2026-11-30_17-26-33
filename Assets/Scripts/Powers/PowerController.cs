@@ -2,19 +2,17 @@ using UnityEngine;
 
 public class PowerController : MonoBehaviour
 {
-    [Header("Left hand")]
-    [SerializeField] Power leftPowerL;
-    [SerializeField] Power leftPowerR;
-    [Header("Right hand")]
-    [SerializeField] Power rightPowerL;
-    [SerializeField] Power rightPowerR;
+    [SerializeField] PlayerLoadout playerLoadout;
 
     [SerializeField] Transform eye;
     [SerializeField] bool autoReload = true;
 
+    const float MinCooldownToShow = 0.5f;
+
     const int Hands = 2, ButtonsPerHand = 2, Slots = Hands * ButtonsPerHand;
     static int Slot(int hand, int button) => hand * ButtonsPerHand + button;
 
+    Health health;
     PlayerNetwork net;
     InputSystem_Actions controls;
 
@@ -32,10 +30,14 @@ public class PowerController : MonoBehaviour
 
     static readonly Buttons[] ClickBit = { Buttons.LeftClick, Buttons.RightClick };
 
+    public int ActiveHand => activeHand;
+
     void Awake()
     {
         net = GetComponent<PlayerNetwork>();
+        health = GetComponent<Health>();
         controls = new InputSystem_Actions();
+        playerLoadout = GetComponent<PlayerLoadout>();
 
         net.Spawned += OnSpawned;
         net.Despawned += OnDespawned;
@@ -53,17 +55,23 @@ public class PowerController : MonoBehaviour
         net.ServerInputProcessed -= OnServerInput;
         net.ServerActionReceived -= OnServerAction;
         net.ClientEventReceived -= OnClientEvent;
+
+        controls.Player.Disable();
+        controls.Dispose();
     }
+
+    static Power PowerAt(BodyPart part, int i) =>
+        part != null && part.powers != null && i < part.powers.Length ? part.powers[i] : null;
 
     void OnSpawned()
     {
         if (net.IsOwner) controls.Player.Enable();
         if (net.IsServer)
         {
-            ServerEquip(0, 0, leftPowerL);
-            ServerEquip(0, 1, leftPowerR);
-            ServerEquip(1, 0, rightPowerL);
-            ServerEquip(1, 1, rightPowerR);
+            ServerEquip(0, 0, PowerAt(playerLoadout.leftArm, 0));
+            ServerEquip(0, 1, PowerAt(playerLoadout.leftArm, 1));
+            ServerEquip(1, 0, PowerAt(playerLoadout.rightArm, 0));
+            ServerEquip(1, 1, PowerAt(playerLoadout.rightArm, 1));
         }
     }
 
@@ -122,6 +130,8 @@ public class PowerController : MonoBehaviour
 
     void TryUse(int slot, bool held, bool edge, InputPayload input)
     {
+        if (health != null && health.IsDead) return;
+
         var power = equipped[slot];
         if (power == null) return;
         if (!(power.trigger == TriggerMode.Hold ? held : edge)) return;
@@ -136,6 +146,7 @@ public class PowerController : MonoBehaviour
 
         if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - cost);
         nextUse[slot] = serverClock + power.cooldown;
+        if (power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
 
         float pitch = Mathf.Clamp(input.pitch, -85f, 85f);
         power.ServerUse(new PowerContext
@@ -150,6 +161,7 @@ public class PowerController : MonoBehaviour
 
     void OnServerAction(PlayerAction action, int arg)
     {
+        if (health != null && health.IsDead) return;    
         if (action != PlayerAction.Reload) return;
         for (int hand = 0; hand < Hands; hand++)
             if ((arg & (1 << hand)) != 0)
@@ -199,6 +211,19 @@ public class PowerController : MonoBehaviour
             int slot = Mathf.RoundToInt(data.x);
             int hand = slot / 2;
             // Play the reload animation and sound for that hand's view prefab.
+        }
+    }
+
+    // Server only. Refills magazines, leaves cooldowns alone.
+    public void ServerResetAmmo()
+    {
+        if (!net.IsServer) return;
+
+        for (int s = 0; s < Slots; s++)
+        {
+            reloading[s] = false;
+            var p = equipped[s];
+            if (p != null && p.usesAmmo) SetAmmo(s, p.magazineSize);
         }
     }
 }
