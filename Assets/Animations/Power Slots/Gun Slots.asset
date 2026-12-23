@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cd85df2eba26f34a98bf6ee442120a5, type: 3}
+  m_Name: Gun Slots
+  m_EditorClassIdentifier: Assembly-CSharp::GunAnimations
+  idle:
+    left:
+      firstPerson: {fileID: 6107129999390287520, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 6111542431338791125, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: 3068918069048004056, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -4830538139852737964, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  walk:
+    left:
+      firstPerson: {fileID: 9095956926409718818, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -26952497708817295, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: -9043637908642881656, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 8928358264493640275, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  run:
+    left:
+      firstPerson: {fileID: -731024179471962152, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -7774334171767902091, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: -9087958506806207622, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 5646263758220621352, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  aim:
+    left:
+      firstPerson: {fileID: -4702191713795592852, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -6416679898708978428, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: -4484558678983019954, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -6952347875581113563, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  fire:
+    left:
+      firstPerson: {fileID: 8993419493971129977, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 6901530917669528521, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: 2161408899033388973, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -5553627383367220967, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  aimFire:
+    left:
+      firstPerson: {fileID: -462702951934214391, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 8718813165379734766, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: 3300646012452285114, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -2215136268983900383, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  empty:
+    left:
+      firstPerson: {fileID: -7275833660048357760, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -3318498275347500722, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: 6108953162655581293, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 3104637778656738068, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  reload:
+    left:
+      firstPerson: {fileID: -4395660861077014576, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 7829116132008206390, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: 1716985400984814020, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 681624235785503119, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+  draw:
+    left:
+      firstPerson: {fileID: -2547680336926914784, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: -7917435244584248506, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+    right:
+      firstPerson: {fileID: 2386845886600072034, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}
+      thirdPerson: {fileID: 6794915565533703793, guid: c65e3a8ee6a9d41d0959b395548f8a87, type: 3}

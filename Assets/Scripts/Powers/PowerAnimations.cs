@@ -28,10 +28,12 @@ public struct ArmAnimations
 [CreateAssetMenu(menuName = "Game/Power Animations")]
 public class PowerAnimations : ScriptableObject
 {
-    [Tooltip("Played when the power fires. For charged powers, that's on release.")]
+    [Tooltip("Played when the power fires. For charged powers, that's on release. A looping clip is held until the player stops using the power.")]
     public ArmAnimations use;
     [Tooltip("Seconds to skip at the start of the Use clips, e.g. a wind-up. The power itself always fires instantly.")]
     [Min(0f)] public float skipStart = 0f;
+    [Tooltip("Other players see the arm tilt up and down with the aim. Turn off when the hand goes to a fixed place, like the ground or the mouth.")]
+    public bool followAim = true;
 
     [Header("Only for powers with the Charge trigger")]
     [Tooltip("Plays once while charging, stretched to the charge time. Empty = the hand pulls back.")]

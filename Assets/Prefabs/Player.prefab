@@ -220,6 +220,7 @@ GameObject:
   - component: {fileID: 6380323505725182013}
   - component: {fileID: 8682766570270075687}
   - component: {fileID: 6813901784738128532}
+  - component: {fileID: 3139344454774054306}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -599,6 +600,7 @@ MonoBehaviour:
   - {fileID: 7400000, guid: be09106bb6e3d30dd88c930b6d234623, type: 2}
   - {fileID: 7400000, guid: e57adf3b48feb7d64a1bdf006a99f238, type: 2}
   - {fileID: 7400000, guid: 70b68a66d4442076fb79f98803a8afd6, type: 2}
+  gunSlots: {fileID: 11400000, guid: 396caf0eace255976b25dc740e03ef35, type: 2}
   normalCharging:
   - firstPerson: {fileID: 5729620092459995174, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
     thirdPerson: {fileID: -3541179616805004619, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
@@ -649,10 +651,28 @@ MonoBehaviour:
   viewmodelHands:
   - {fileID: 6217205832145192015}
   - {fileID: 1571259146241125956}
-  bodyUpperArms:
+--- !u!114 &3139344454774054306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ff94b8415ae7cd88aedd4e9c63723d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BodyArmAim
+  upperArms:
   - {fileID: 7542520445232656768}
   - {fileID: 7760960361676815805}
-  maxAimTilt: 70
+  hands:
+  - {fileID: 7119529433302660987}
+  - {fileID: 2397162198166674800}
+  maxGunTilt: 70
+  speed: 14
+  straightenFrom: 0.5
+  straightenFull: 0.8
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

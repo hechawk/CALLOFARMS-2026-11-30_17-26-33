@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Re-SizerRayTarget
   m_EditorClassIdentifier: Assembly-CSharp::RaycastEffect
   range: 100
+  radius: 0
   hitMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295

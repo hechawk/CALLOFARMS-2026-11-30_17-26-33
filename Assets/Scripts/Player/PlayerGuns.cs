@@ -12,12 +12,8 @@ public class PlayerGuns : MonoBehaviour
     [Header("Left, right")]
     [SerializeField] private Transform[] bodyHands;
     [SerializeField] private Transform[] viewmodelHands;
-    [Tooltip("Upper arms of the third person body, tilted so the gun follows where the player looks")]
-    [SerializeField] private Transform[] bodyUpperArms;
 
-    [SerializeField, Range(0f, 85f)] private float maxAimTilt = 70f;
-
-    private const float ReloadClipLength = 1.5f;
+    private const float FiringTime = 0.4f;   // keeps the gun up between shots while sprinting
     private const float CastTime = 0.92f;   // how long the hand is busy when an arm with a gun casts another power
 
     private static readonly int[] HasGun = { Animator.StringToHash("GunL"), Animator.StringToHash("GunR") };
@@ -39,9 +35,7 @@ public class PlayerGuns : MonoBehaviour
     private readonly GunView[] viewmodelGuns = new GunView[2];
     private readonly float[] hiddenUntil = new float[2];
     private readonly float[] reloadUntil = new float[2];
-    private readonly float[] tilt = new float[2];
-    private readonly Quaternion[] animated = new Quaternion[2];
-    private readonly Quaternion[] written = new Quaternion[2];
+    private readonly float[] firingUntil = new float[2];
     private bool ready;
 
     private void Awake()
@@ -130,6 +124,8 @@ public class PlayerGuns : MonoBehaviour
             return false;
         }
 
+        firingUntil[hand] = Time.time + FiringTime;
+
         // Restarting the clip on every shot keeps automatic fire kicking
         // A clip on the power replaces the hip shot. Aiming keeps its own, so the sights stay lined up.
         if (playerAnimator.IsAiming(hand)) PlayArm(hand, GunAimFire, 0.02f);
@@ -167,13 +163,14 @@ public class PlayerGuns : MonoBehaviour
             return;
         }
 
-        // Stretch the clip to match the power's reload time
-        float speed = ReloadClipLength / Mathf.Max(0.05f, power.reloadTime);
+        // Stretch the clips to match the power's reload time
+        float seconds = Mathf.Max(0.05f, power.reloadTime);
         reloadUntil[hand] = Time.time + power.reloadTime;
-        ForEach(a => a.SetFloat(ReloadSpeed[hand], speed));
+        body.SetFloat(ReloadSpeed[hand], playerAnimator.GunReloadLength(hand, false) / seconds);
+        if (net.IsOwner) viewmodel.SetFloat(ReloadSpeed[hand], playerAnimator.GunReloadLength(hand, true) / seconds);
         PlayArm(hand, GunReload, 0.08f);
-        bodyGuns[hand].Reload(speed);
-        if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Reload(speed);
+        bodyGuns[hand].Reload(seconds);
+        if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Reload(seconds);
     }
 
     private void OnHealthChanged(int previous, int current)
@@ -189,29 +186,10 @@ public class PlayerGuns : MonoBehaviour
         }
     }
 
-    // ---------------- Third person: point the arm where the player looks ----------------
-
-    private void LateUpdate()
-    {
-        if (!ready) return;
-        for (int hand = 0; hand < 2; hand++)
-        {
-            Transform arm = bodyUpperArms[hand];
-            if (bodyGuns[hand] == null || arm == null) continue;
-
-            // Not while reloading, casting, dead or sprinting, when the gun isn't pointing at anything
-            bool pointing = !health.IsDead && hiddenUntil[hand] <= 0f && Time.time >= reloadUntil[hand] &&
-                            (playerAnimator.IsAiming(hand) || playerAnimator.MoveAmount < 1.3f);
-            float target = pointing ? Mathf.Clamp(net.Pitch.Value, -maxAimTilt, maxAimTilt) : 0f;
-            tilt[hand] = Mathf.Lerp(tilt[hand], target, 1f - Mathf.Exp(-14f * Time.deltaTime));
-
-            // If the animator didn't write the bone this frame (off screen), start from its last real pose so tilts never add up
-            if (arm.localRotation != written[hand]) animated[hand] = arm.localRotation;
-            else arm.localRotation = animated[hand];
-            arm.rotation = Quaternion.AngleAxis(tilt[hand], transform.right) * arm.rotation;
-            written[hand] = arm.localRotation;
-        }
-    }
+    // Read by BodyArmAim. Not while reloading, casting or sprinting, when the gun isn't pointing at anything.
+    public bool IsPointing(int hand) =>
+        bodyGuns[hand] != null && hiddenUntil[hand] <= 0f && Time.time >= reloadUntil[hand] &&
+        (playerAnimator.IsAiming(hand) || playerAnimator.MoveAmount < 1.3f || Time.time < firingUntil[hand]);
 
     // ---------------- Helpers ----------------
 

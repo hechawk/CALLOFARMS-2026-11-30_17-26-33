@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
+  m_Name: CombatKnifeThrow
+  m_EditorClassIdentifier: Assembly-CSharp::Power
+  trigger: 0
+  cooldown: 3
+  cost: 0
+  chargeTime: 1
+  minCharge: 0
+  usesAmmo: 0
+  magazineSize: 30
+  reloadTime: 1.5
+  pellets: 1
+  effects:
+  - {fileID: 11400000, guid: b7a3729118764576e9d5ea3c2daed1a8, type: 2}
+  beamPrefab: {fileID: 0}
+  gunPrefab: {fileID: 0}
+  animations: {fileID: 11400000, guid: 5566001cc9b177af685bbb6b91e7e7bd, type: 2}

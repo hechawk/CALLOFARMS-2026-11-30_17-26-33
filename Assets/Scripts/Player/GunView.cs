@@ -8,6 +8,12 @@ public class GunView : MonoBehaviour
     [SerializeField] private GameObject flash;          // optional, shown for a moment on every shot
     [SerializeField] private float flashTime = 0.04f;
 
+    [Header("Animations")]
+    [Tooltip("How the arms hold and use this gun. Empty = like the pistol.")]
+    [SerializeField] private GunAnimations animations;
+    [Tooltip("Length in seconds of the reload clip on this gun's own animator (slide, magazine)")]
+    [SerializeField, Min(0.05f)] private float reloadClipLength = 1.5f;
+
     [Header("Where the gun sits in the hand (metres, in the hand bone's own axes)")]
     [SerializeField] private Vector3 grip = new Vector3(0f, 0.105f, 0.06f);
 
@@ -21,6 +27,7 @@ public class GunView : MonoBehaviour
     private int flashFrame;
 
     public Transform Muzzle => muzzle;
+    public GunAnimations Animations => animations;
 
     // hand: 0 = left, 1 = right. playerScale: the player's current size, so the gun grows and shrinks with them.
     public void AttachTo(Transform handBone, int hand, float playerScale)
@@ -51,10 +58,10 @@ public class GunView : MonoBehaviour
 
     public void DryFire() => Play(EmptyState);
 
-    public void Reload(float speed)
+    public void Reload(float seconds)
     {
         if (!isActiveAndEnabled) return;
-        animator.SetFloat(ReloadSpeed, speed);
+        animator.SetFloat(ReloadSpeed, reloadClipLength / seconds);
         Play(ReloadState);
     }
 

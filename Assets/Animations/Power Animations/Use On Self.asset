@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336bab18250b7d5799ef37d2d8da3343, type: 3}
+  m_Name: Use On Self
+  m_EditorClassIdentifier: Assembly-CSharp::PowerAnimations
+  use:
+    left:
+      firstPerson: {fileID: -573245881562430127, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: 8674449609490970798, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+    right:
+      firstPerson: {fileID: 2681309009263090477, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: -2152278170059263057, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+  skipStart: 0.05
+  followAim: 0
+  charging:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  charged:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}

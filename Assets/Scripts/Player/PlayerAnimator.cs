@@ -16,6 +16,8 @@ public class PlayerAnimator : MonoBehaviour
     [Tooltip("Same idea for the Charge 0-3 and Charged 0-3 states")]
     [SerializeField] private AnimationClip[] chargeSlots;
     [SerializeField] private AnimationClip[] chargedSlots;
+    [Tooltip("The pistol clips used by the gun states. Swapped for the clips on the gun being held. Must match the animators.")]
+    [SerializeField] private GunAnimations gunSlots;
     [Tooltip("Left, right. Used when a charging power has no charging clip of its own")]
     [SerializeField] private HandAnimation[] normalCharging;
 
@@ -74,12 +76,17 @@ public class PlayerAnimator : MonoBehaviour
         Animator.StringToHash("Charged 2"), Animator.StringToHash("Charged 3")
     };
     private static readonly int[] ChargeSpeed = { Animator.StringToHash("ChargeSpeedL"), Animator.StringToHash("ChargeSpeedR") };
+    private static readonly int CastState = Animator.StringToHash("Cast");
     private static readonly int EmptyState = Animator.StringToHash("Empty");
     private int chargingSlot = -1;
     private float bodyChargedAt, viewmodelChargedAt;   // when to (re)start the charged clip
 
     private readonly float[] bodyReplayAt = new float[4];
     private readonly float[] viewmodelReplayAt = new float[4];
+
+    private const float LoopTime = 0.6f;       // how long one press holds a looping clip
+    private readonly int[] loopSlot = new int[2];
+    private readonly float[] loopUntil = new float[2];   // 0 = nothing looping
 
     private PlayerNetwork net;
     private Health health;
@@ -97,6 +104,28 @@ public class PlayerAnimator : MonoBehaviour
 
     // Read by PlayerGuns
     public bool IsAiming(int hand) => (pose & (hand == 0 ? PoseFlags.AimLeft : PoseFlags.AimRight)) != 0;
+
+    // True while the hand is casting, charging or playing a power's own clip that should follow the aim. Used by BodyArmAim.
+    public bool IsAimingPower(int hand)
+    {
+        int state = ArmState(body, hand);
+        if (state == CastState) return true;
+        for (int slot = hand * 2; slot < hand * 2 + 2; slot++)
+        {
+            if (state != PowerState[slot] && state != ChargeState[slot] && state != ChargedState[slot]) continue;
+            Power power = PowerInSlot(slot);
+            return power == null || power.animations == null || power.animations.followAim;
+        }
+        return false;
+    }
+
+    // The state the arm is in, or on its way to. Layer 1 = left, 2 = right.
+    private static int ArmState(Animator animator, int hand)
+    {
+        int layer = 1 + hand;
+        return (animator.IsInTransition(layer) ? animator.GetNextAnimatorStateInfo(layer) : animator.GetCurrentAnimatorStateInfo(layer)).shortNameHash;
+    }
+
     public float MoveAmount { get; private set; }   // 1 = walking, 2 = sprinting
 
     private void Awake()
@@ -150,6 +179,7 @@ public class PlayerAnimator : MonoBehaviour
 
         UpdateCharged(body, false, ref bodyChargedAt);
         if (net.IsOwner) UpdateCharged(viewmodel, true, ref viewmodelChargedAt);
+        for (int hand = 0; hand < 2; hand++) UpdateLoop(hand);
     }
 
     private void Drive(Animator animator, Vector2 move, PoseFlags pose)
@@ -276,10 +306,38 @@ public class PlayerAnimator : MonoBehaviour
         AnimationClip clip = power != null ? power.UseAnimation(hand, firstPerson) : null;
         if (clip == null) { normal(animator); return; }
 
+        if (clip.isLooping)
+        {
+            loopSlot[hand] = slot;
+            loopUntil[hand] = Time.time + LoopTimeOf(power);
+            if (ArmState(animator, hand) != PowerState[slot]) animator.CrossFadeInFixedTime(PowerState[slot], 0.1f, 1 + hand, power.AnimationStart);
+            return;
+        }
+
         if (power.cooldown < ContinuousCooldown && Time.time < replayAt[slot]) return;
         float start = Mathf.Min(power.AnimationStart, clip.length * 0.8f);
         replayAt[slot] = Time.time + (clip.length - start) * 0.85f;   // just before the state blends out
         animator.CrossFadeInFixedTime(PowerState[slot], PowerBlend, 1 + hand, start);
+    }
+
+    // Held powers fire again and again, so the clip only has to last until the next shot
+    private static float LoopTimeOf(Power power) => power.trigger == TriggerMode.Hold ? power.cooldown + 0.2f : LoopTime;
+
+    // Keeps a looping clip going while the power is used, then lowers the arm
+    private void UpdateLoop(int hand)
+    {
+        if (loopUntil[hand] <= 0f) return;
+        int layer = 1 + hand, state = PowerState[loopSlot[hand]];
+        bool finished = Time.time >= loopUntil[hand];
+        if (finished) loopUntil[hand] = 0f;
+
+        ForEach(a =>
+        {
+            if (ArmState(a, hand) != state) return;   // something else has taken over the arm
+            if (finished) a.CrossFadeInFixedTime(EmptyState, 0.15f, layer);
+            else if (!a.IsInTransition(layer) && a.GetCurrentAnimatorStateInfo(layer).normalizedTime > 0.8f)
+                a.CrossFadeInFixedTime(state, 0.1f, layer, 0f);   // the state leaves by itself near the end of the clip
+        });
     }
 
     // How long the hand is busy when this power is used, or 0 if it uses the normal animation
@@ -287,10 +345,24 @@ public class PlayerAnimator : MonoBehaviour
     {
         Power power = PowerInSlot(slot);
         AnimationClip clip = power != null ? power.UseAnimation(slot / 2, net.IsOwner) : null;
-        return clip != null ? Mathf.Max(0.1f, clip.length * 0.9f - power.AnimationStart) : 0f;
+        if (clip == null) return 0f;
+        return clip.isLooping ? LoopTimeOf(power) : Mathf.Max(0.1f, clip.length * 0.9f - power.AnimationStart);
     }
 
     private Power PowerInSlot(int slot) => PowerController.PowerAt(slot < 2 ? loadout.leftArm : loadout.rightArm, slot % 2);
+
+    private GunAnimations GunIn(int hand)
+    {
+        GunView gun = PowerController.GunIn(hand == 0 ? loadout.leftArm : loadout.rightArm);
+        return gun != null ? gun.Animations : null;
+    }
+
+    public float GunReloadLength(int hand, bool firstPerson)
+    {
+        GunAnimations gun = GunIn(hand);
+        AnimationClip clip = gun != null ? gun.reload.Get(hand, firstPerson) : null;
+        return (clip != null ? clip : gunSlots.reload.Get(hand, firstPerson)).length;
+    }
 
     // Gives this player their own copy of the animator, with the clips from their powers in it
     private void UsePowerClips(Animator animator, bool firstPerson)
@@ -305,6 +377,14 @@ public class PlayerAnimator : MonoBehaviour
             if (power.trigger != TriggerMode.Charge) continue;
             Swap(chargeSlots[slot], ChargingClip(power, slot / 2, firstPerson));
             Swap(chargedSlots[slot], power.ChargedAnimation(slot / 2, firstPerson));
+        }
+
+        for (int hand = 0; hand < 2; hand++)
+        {
+            GunAnimations gun = GunIn(hand);
+            if (gun == null) continue;
+            AnimationClip[] from = gunSlots.Clips(hand, firstPerson), to = gun.Clips(hand, firstPerson);
+            for (int i = 0; i < from.Length; i++) Swap(from[i], to[i]);
         }
 
         void Swap(AnimationClip placeholder, AnimationClip clip)
