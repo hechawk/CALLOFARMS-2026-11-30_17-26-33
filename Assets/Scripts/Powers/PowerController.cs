@@ -25,12 +25,18 @@ public class PowerController : MonoBehaviour
     readonly bool[] reloading = new bool[Slots];
     readonly float[] reloadEnd = new float[Slots];
     readonly float[] nextUse = new float[Slots];
+    int chargingSlot = -1;                  // only one power charges at a time
+    float chargeStart;
     float serverClock;
     Buttons prev;
 
     static readonly Buttons[] ClickBit = { Buttons.LeftClick, Buttons.RightClick };
 
     public int ActiveHand => activeHand;
+
+    // Hand that is aiming down its sights, or -1. Known by the owner and the server; everyone else gets it from the pose.
+    public int AimingHand { get; private set; } = -1;
+    readonly float[] shownReloadEnd = new float[Hands];   // from the reload event, so the owner knows too
 
     void Awake()
     {
@@ -60,8 +66,27 @@ public class PowerController : MonoBehaviour
         controls.Dispose();
     }
 
-    static Power PowerAt(BodyPart part, int i) =>
+    public static Power PowerAt(BodyPart part, int i) =>
         part != null && part.powers != null && i < part.powers.Length ? part.powers[i] : null;
+
+    // The gun an arm holds, or null
+    public static GunView GunIn(BodyPart part)
+    {
+        for (int b = 0; b < ButtonsPerHand; b++)
+        {
+            var p = PowerAt(part, b);
+            if (p != null && p.gunPrefab != null) return p.gunPrefab;
+        }
+        return null;
+    }
+
+    // Right click aims, but only if the arm has a gun and nothing else on right click
+    int AimHand(int hand, bool held)
+    {
+        if (!held || Time.time < shownReloadEnd[hand] || (health != null && health.IsDead)) return -1;
+        var part = hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm;
+        return PowerAt(part, 1) == null && GunIn(part) != null ? hand : -1;
+    }
 
     void OnSpawned()
     {
@@ -77,6 +102,7 @@ public class PowerController : MonoBehaviour
 
     void Update()
     {
+        if (net.IsOwner) AimingHand = AimHand(activeHand, !PauseMenu.IsOpen && controls.Player.AttackRight.IsPressed());
         if (!net.IsOwner || PauseMenu.IsOpen) return;
 
         if (controls.Player.EquipLeftHand.WasPressedThisFrame())  activeHand = 0;
@@ -118,8 +144,13 @@ public class PowerController : MonoBehaviour
         }
 
         int hand = input.buttons.Has(Buttons.RightHandActive) ? 1 : 0;
+        if (!net.IsOwner) AimingHand = AimHand(hand, input.buttons.Has(Buttons.RightClick));
         Buttons before = prev;
         prev = input.buttons;               // update first so early returns can't skip it
+
+        // Switching hands, dying or reloading drops the charge
+        if (chargingSlot >= 0 && (chargingSlot / ButtonsPerHand != hand || reloading[chargingSlot] || (health != null && health.IsDead)))
+            CancelCharge();
 
         for (int button = 0; button < ButtonsPerHand; button++)
         {
@@ -135,29 +166,70 @@ public class PowerController : MonoBehaviour
 
         var power = equipped[slot];
         if (power == null) return;
-        if (!(power.trigger == TriggerMode.Hold ? held : edge)) return;
+
+        if (chargingSlot >= 0)
+        {
+            if (slot == chargingSlot && !held) ReleaseCharge(power, input);
+            return;   // the hand is busy
+        }
+
+        if (!(power.trigger == TriggerMode.Press ? edge : held)) return;
         if (reloading[slot] || serverClock < nextUse[slot]) return;
 
         int cost = Mathf.Max(1, power.cost);
         if (power.usesAmmo && GetAmmo(slot) < cost)
         {
             if (autoReload) StartReload(slot);
+            else if (edge) net.BroadcastEvent(PlayerEvent.DryFired, new Vector3(slot, 0f, 0f));
             return;
         }
 
-        if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - cost);
-        nextUse[slot] = serverClock + power.cooldown;
-        if (power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
+        if (power.trigger == TriggerMode.Charge)
+        {
+            chargingSlot = slot;
+            chargeStart = serverClock;
+            net.BroadcastEvent(PlayerEvent.ChargeStarted, new Vector3(slot, 0f, 0f));
+            return;
+        }
 
+        Use(slot, power, input, 1f);
+    }
+
+    void ReleaseCharge(Power power, InputPayload input)
+    {
+        float charge = Mathf.Clamp01((serverClock - chargeStart) / Mathf.Max(0.05f, power.chargeTime));
+        if (charge < power.minCharge || !Use(chargingSlot, power, input, charge)) CancelCharge();
+        chargingSlot = -1;
+    }
+
+    void CancelCharge()
+    {
+        net.BroadcastEvent(PlayerEvent.ChargeCancelled, new Vector3(chargingSlot, 0f, 0f));
+        chargingSlot = -1;
+    }
+
+    // Returns false if an effect cancelled it
+    bool Use(int slot, Power power, InputPayload input, float charge)
+    {
         float pitch = Mathf.Clamp(input.pitch, -85f, 85f);
-        power.ServerUse(new PowerContext
+        var ctx = new PowerContext
         {
             net = net,
             ownerClientId = net.OwnerClientId,
             origin = eye.position,
             point = eye.position,
-            aim = Quaternion.Euler(pitch, input.yaw, 0f) * Vector3.forward
-        });
+            aim = Quaternion.Euler(pitch, input.yaw, 0f) * Vector3.forward,
+            charge = charge
+        };
+        power.ServerUse(ctx);
+        if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
+
+        if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - Mathf.Max(1, power.cost));
+        nextUse[slot] = serverClock + power.cooldown;
+        net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(slot, 0f, 0f));   // plays the cast animation
+        if (power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
+        if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point);   // the raycast moved point to what it hit
+        return true;
     }
 
     void OnServerAction(PlayerAction action, int arg)
@@ -223,7 +295,8 @@ public class PowerController : MonoBehaviour
         {
             int slot = Mathf.RoundToInt(data.x);
             int hand = slot / 2;
-            // Play the reload animation and sound for that hand's view prefab.
+            var power = PowerAt(hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm, slot % ButtonsPerHand);
+            if (power != null) shownReloadEnd[hand] = Time.time + power.reloadTime;   // PlayerGuns plays the animation
         }
     }
 
@@ -232,7 +305,9 @@ public class PowerController : MonoBehaviour
     {
         if (!net.IsServer) return;
 
+        if (chargingSlot >= 0) CancelCharge();
         for (int s = 0; s < Slots; s++) reloading[s] = false;
+        for (int h = 0; h < Hands; h++) shownReloadEnd[h] = 0f;
         for (int hand = 0; hand < Hands; hand++) RefillHand(hand);
     }
 }

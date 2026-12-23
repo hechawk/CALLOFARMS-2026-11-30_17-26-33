@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
+  m_Name: Gun
+  m_EditorClassIdentifier: Assembly-CSharp::Power
+  trigger: 0
+  cooldown: 0.1
+  cost: 1
+  usesAmmo: 1
+  magazineSize: 30
+  reloadTime: 1.5
+  pellets: 1
+  effects:
+  - {fileID: 11400000, guid: 43f4a52dc30fa4e98bbf8d41dfef6192, type: 2}
+  - {fileID: 11400000, guid: f5e9246f37f0ae2309cca2c25acfa25d, type: 2}
+  beamPrefab: {fileID: 0}
+  gunPrefab: {fileID: 3612318745680081147, guid: 3f98554801d03deb683d24b69c355e16, type: 3}

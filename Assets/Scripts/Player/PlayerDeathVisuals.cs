@@ -1,9 +1,14 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerDeathVisuals : MonoBehaviour
 {
+    [Tooltip("Long enough for the death animation to finish")]
+    [SerializeField] private float hideDelay = 1.6f;
+
     private Health health;
+    private Coroutine pendingHide;
     private readonly List<Renderer> hidden = new();
     private bool isHidden;
 
@@ -20,7 +25,23 @@ public class PlayerDeathVisuals : MonoBehaviour
 
     private void OnHealthChanged(int previous, int current)
     {
-        if (current <= 0) Hide(); else Show();   // also covers someone who joined while this player was already dead
+        if (current > 0)
+        {
+            if (pendingHide != null) StopCoroutine(pendingHide);
+            pendingHide = null;
+            Show();
+        }
+        else if (pendingHide == null && !isHidden)
+        {
+            pendingHide = StartCoroutine(HideAfterAnimation());
+        }
+    }
+
+    private IEnumerator HideAfterAnimation()
+    {
+        yield return new WaitForSeconds(hideDelay);
+        pendingHide = null;
+        Hide();
     }
 
     private void Hide()

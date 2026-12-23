@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 public enum PlayerAction : byte { Reload }
-public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted, PowerUsed }
+public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted, PowerUsed, Damaged, DryFired, ChargeStarted, ChargeCancelled }
 
 [Flags]
 public enum Buttons : byte
@@ -14,8 +14,13 @@ public enum Buttons : byte
     LeftClick = 1 << 2,
     RightClick = 1 << 3,
     LeftHandActive = 1 << 4,
-    RightHandActive = 1 << 5
+    RightHandActive = 1 << 5,
+    Crouch = 1 << 6
 }
+
+// What other clients need to know to animate a player
+[Flags]
+public enum PoseFlags : byte { None = 0, Airborne = 1, Crouched = 2, AimLeft = 4, AimRight = 8 }
 
 public static class ButtonsExt
 {
@@ -50,6 +55,7 @@ public struct StatePayload : INetworkSerializable
     public Vector3 position;
     public float verticalVelocity;
     public Vector3 horizontalVelocity;
+    public bool crouched;
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
@@ -57,5 +63,6 @@ public struct StatePayload : INetworkSerializable
         s.SerializeValue(ref position);
         s.SerializeValue(ref verticalVelocity);
         s.SerializeValue(ref horizontalVelocity);
+        s.SerializeValue(ref crouched);
     }
 }

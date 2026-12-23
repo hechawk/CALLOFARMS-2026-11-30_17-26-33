@@ -18,6 +18,9 @@ public class CameraEffects : MonoBehaviour
     [SerializeField] private float tiltDegrees = 2f;
     [SerializeField] private float baseFov = 80f;
     [SerializeField] private float sprintFovBoost = 8f;
+    [Tooltip("Zoom while aiming a gun")]
+    [SerializeField] private float aimFovChange = -20f;
+    [SerializeField] private PowerController powers;   // optional
 
     [Header("Landing")]
     [SerializeField] private float landingDipPerSpeed = 0.01f;
@@ -66,7 +69,8 @@ public class CameraEffects : MonoBehaviour
 
         // FOV kick
         float fovTarget = sprintFovBoost * Mathf.InverseLerp(walkSpeed, sprintSpeed, speed);
-        fovBoost = Mathf.Lerp(fovBoost, fovTarget, 1f - Mathf.Exp(-6f * dt));
+        if (powers != null && powers.AimingHand >= 0) fovTarget = aimFovChange;
+        fovBoost = Mathf.Lerp(fovBoost, fovTarget, 1f - Mathf.Exp(-(fovTarget < 0f || fovBoost < 0f ? 14f : 6f) * dt));
         cam.fieldOfView = baseFov + fovBoost;
 
         transform.localPosition = basePos + bob + new Vector3(0f, landOffset, 0f);

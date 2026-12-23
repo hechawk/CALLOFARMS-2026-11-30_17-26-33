@@ -14,12 +14,18 @@ public class Projectile : NetworkBehaviour
     float nextTick;
     int pierced;
     bool launched;
+    bool stuck;
+
+    // Which way the surface it stuck to faces; zero while flying
+    public Vector3 StuckNormal { get; private set; }
+
+    float expireAge;
 
     readonly HashSet<Collider> alreadyHit = new();
     static readonly RaycastHit[] buffer = new RaycastHit[8];
 
     // Server only. Called by SpawnProjectile right after Spawn().
-    public void ServerLaunch(ProjectileData projectileData, PowerContext ctx)
+    public void ServerLaunch(ProjectileData projectileData, PowerContext ctx, float speedMultiplier = 1f)
     {
         if (!IsServer) return;
 
@@ -27,9 +33,11 @@ public class Projectile : NetworkBehaviour
         ownerNet = ctx.net;                         // copy what we need: ctx won't outlive this tick
         ownerId = ctx.ownerClientId;
         ownerObject = ctx.net.NetworkObject;
-        velocity = ctx.aim.normalized * data.speed;
+        velocity = ctx.aim.normalized * (data.speed * speedMultiplier);
         nextTick = data.tickInterval;
+        expireAge = data.lifetime;
         launched = true;
+        ctx.net.LastProjectile = this;
     }
 
     void FixedUpdate()
@@ -40,7 +48,7 @@ public class Projectile : NetworkBehaviour
         age += dt;
 
         // Expiry
-        if (age >= data.lifetime)
+        if (age >= expireAge)
         {
             Run(data.onExpire, transform.position, null);
             Despawn();
@@ -54,6 +62,8 @@ public class Projectile : NetworkBehaviour
             Run(data.onTick, transform.position, null);
         }
 
+        if (stuck) return;
+
         // Move, sweeping a sphere along the step so fast projectiles can't tunnel through things.
         velocity += Physics.gravity * (data.gravityScale * dt);
         Vector3 step = velocity * dt;
@@ -61,10 +71,21 @@ public class Projectile : NetworkBehaviour
 
         if (dist > 0f && TryGetHit(step / dist, dist, out var hit))
         {
-            transform.position = hit.point;
+            // If it was already touching the collider, Unity gives no hit point (it's zero)
+            Vector3 point = hit.distance > 0f ? hit.point : transform.position;
+            transform.position = point;
             alreadyHit.Add(hit.collider);
 
-            Run(data.onImpact, hit.point, hit.collider.gameObject);
+            Run(data.onImpact, point, hit.collider.gameObject, hit.normal);
+
+            // Only sticks to scenery: it would be left floating when a player moved away
+            if (data.stickOnImpact && hit.collider.GetComponentInParent<NetworkObject>() == null)
+            {
+                stuck = true;
+                StuckNormal = hit.normal;
+                expireAge = age + data.stickTime;
+                return;
+            }
 
             if (pierced >= data.maxPierce) { Despawn(); return; }
             pierced++;
@@ -97,7 +118,7 @@ public class Projectile : NetworkBehaviour
     }
 
     // Builds a fresh context and runs a list of effects, same as a normal power would.
-    void Run(PowerEffect[] effects, Vector3 point, GameObject target)
+    void Run(PowerEffect[] effects, Vector3 point, GameObject target, Vector3 normal = default)
     {
         if (effects == null || effects.Length == 0) return;
 
@@ -107,11 +128,16 @@ public class Projectile : NetworkBehaviour
             ownerClientId = ownerId,
             origin = transform.position,
             point = point,
+            normal = normal,
             aim = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : transform.forward
         };
         if (target != null) ctx.targets.Add(target);
 
-        foreach (var e in effects) e.ServerApply(ctx);
+        foreach (var e in effects)
+        {
+            e.ServerApply(ctx);
+            if (ctx.cancelled) return;
+        }
     }
 
     void Despawn()

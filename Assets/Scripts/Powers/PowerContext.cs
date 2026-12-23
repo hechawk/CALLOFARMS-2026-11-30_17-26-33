@@ -8,6 +8,9 @@ public class PowerContext
     public Vector3 origin;           // the server's own eye position
     public Vector3 aim;              // built on the server from yaw and pitch
     public Vector3 point;            // where effects are centred; starts at origin
+    public Vector3 normal;           // which way the surface at point faces; zero if point isn't on a surface
+    public float charge = 1f;        // 0 = barely charged, 1 = full; always 1 for powers that don't charge
+    public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();
     public int hand;
 }

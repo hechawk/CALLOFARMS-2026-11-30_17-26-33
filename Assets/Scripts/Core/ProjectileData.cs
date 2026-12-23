@@ -10,6 +10,11 @@ public class ProjectileData : ScriptableObject
     public float gravityScale = 0f;       // 0 = straight line, 1 = grenade arc
     public int maxPierce = 0;
 
+    [Tooltip("Stay in walls and scenery after hitting them. Players are still hit as normal.")]
+    public bool stickOnImpact = false;
+    [Tooltip("Seconds it stays stuck before disappearing. On Expire runs then.")]
+    public float stickTime = 5f;
+
     public PowerEffect[] onImpact;
     public PowerEffect[] onExpire;
     public PowerEffect[] onTick;

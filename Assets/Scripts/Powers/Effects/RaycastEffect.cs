@@ -12,8 +12,13 @@ public class RaycastEffect : PowerEffect
         if (Physics.Raycast(ctx.origin, ctx.aim, out var hit, range, hitMask))
         {
             ctx.point = hit.point;
+            ctx.normal = hit.normal;
             ctx.targets.Add(hit.collider.gameObject);
         }
-        else ctx.point = ctx.origin + ctx.aim * range;
+        else
+        {
+            ctx.point = ctx.origin + ctx.aim * range;
+            ctx.normal = Vector3.zero;
+        }
     }
 }

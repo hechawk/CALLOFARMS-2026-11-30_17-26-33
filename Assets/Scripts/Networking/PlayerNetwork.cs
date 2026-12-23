@@ -17,8 +17,11 @@ public class PlayerNetwork : NetworkBehaviour
     public event Action<PlayerAction, int> ServerActionReceived; // server: validate and apply
     public event Action<PlayerEvent, Vector3> ClientEventReceived; // all clients: effects only
 
+    public event Action<int, Vector3> BeamFired;                  // all clients: power slot, end point
+
     // Replicated state that isn't tied to one module.
     public NetworkVariable<float> Pitch = new();
+    public NetworkVariable<PoseFlags> Pose = new();
     public NetworkVariable<int> AmmoLeft  = new(0, NetworkVariableReadPermission.Owner);
     public NetworkVariable<int> AmmoRight = new(0, NetworkVariableReadPermission.Owner);
     
@@ -26,6 +29,11 @@ public class PlayerNetwork : NetworkBehaviour
     public void SendState(StatePayload s) => StateRpc(s);                       // server only
     public void SendAction(PlayerAction a, int arg = 0) { if (IsOwner) ActionRpc(a, arg); }
     public void BroadcastEvent(PlayerEvent e, Vector3 pos) { if (IsServer) EventRpc(e, pos); }
+
+    public void BroadcastBeam(int slot, Vector3 end) { if (IsServer) BeamRpc((byte)slot, end); }
+
+    // Server only. The newest projectile this player threw; null once it has despawned.
+    public Projectile LastProjectile { get; set; }
 
     // ---- Internals ----
     readonly Queue<InputPayload> serverQueue = new();
@@ -88,4 +96,8 @@ public class PlayerNetwork : NetworkBehaviour
 
     [Rpc(SendTo.ClientsAndHost)]
     void EventRpc(PlayerEvent e, Vector3 pos) => ClientEventReceived?.Invoke(e, pos);
+
+    // Unreliable: held powers send this constantly, and a lost one is replaced straight away
+    [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
+    void BeamRpc(byte slot, Vector3 end) => BeamFired?.Invoke(slot, end);
 }

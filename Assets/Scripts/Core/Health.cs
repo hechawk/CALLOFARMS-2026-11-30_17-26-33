@@ -11,6 +11,7 @@ public class Health : NetworkBehaviour, IDamageable {
     public bool IsDead => Current.Value <= 0;
 
     public event Action<ulong> ServerDied;
+    public event Action<DamageInfo, bool> ServerDamaged; // bool = it was lethal
     public event Action<int, int> Changed; // previous, current
 
     public override void OnNetworkSpawn() {
@@ -39,6 +40,7 @@ public class Health : NetworkBehaviour, IDamageable {
 
         Current.Value = Mathf.Max(0, Current.Value - info.amount);
 
+        ServerDamaged?.Invoke(info, Current.Value == 0);
         if (Current.Value == 0) ServerDied?.Invoke(info.attackerClientId);
         return true;
     }

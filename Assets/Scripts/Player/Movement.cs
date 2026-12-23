@@ -15,6 +15,12 @@ public class Movement : MonoBehaviour
     [SerializeField] float airAcceleration = 20f;
     [SerializeField] float fallGravityMultiplier = 1.7f;
 
+    [Header("Crouch (hold)")]
+    [SerializeField] Transform eye;                 // lowered while crouching
+    [SerializeField] float crouchSpeed = 2.5f;
+    [SerializeField] float crouchHeight = 1.5f;
+    [SerializeField] float crouchEyeDrop = 0.3f;
+
     PlayerNetwork net;
     Health health;
     CharacterController cc;
@@ -29,6 +35,9 @@ public class Movement : MonoBehaviour
     public Vector3 HorizontalVelocity => horizontalVelocity;
     public float VerticalVelocity => verticalVelocity;
     public bool Grounded { get; private set; }
+    public bool Crouched { get; private set; }
+
+    float standHeight, standCenterY, standEyeY;
 
     struct Pending { public InputPayload input; public Vector3 predictedPos; }
     readonly List<Pending> pending = new();
@@ -40,6 +49,9 @@ public class Movement : MonoBehaviour
         cc = GetComponent<CharacterController>();
         netTransform = GetComponent<NetworkTransform>();
         controls = new InputSystem_Actions();
+        standHeight = cc.height;
+        standCenterY = cc.center.y;
+        standEyeY = eye.localPosition.y;
 
         net.Spawned += OnSpawned;
         net.Despawned += OnDespawned;
@@ -53,6 +65,11 @@ public class Movement : MonoBehaviour
     void Update()
     {
         if (net.IsOwner && !PauseMenu.IsOpen && controls.Player.Jump.IsPressed()) jumpQueued = true;
+
+        // Runs on the server too, because shots start from the eye
+        var p = eye.localPosition;
+        p.y = Mathf.MoveTowards(p.y, Crouched ? standEyeY - crouchEyeDrop : standEyeY, 2.5f * Time.deltaTime);
+        eye.localPosition = p;
     }
 
     void OnDestroy()
@@ -89,6 +106,28 @@ public class Movement : MonoBehaviour
         verticalVelocity = 0f;
         horizontalVelocity = Vector3.zero;
         dashTimeLeft = 0f;
+        SetCrouched(false);
+    }
+
+    void SetCrouched(bool crouch)
+    {
+        if (Crouched == crouch) return;
+        Crouched = crouch;
+
+        // Shrink from the top, so the feet stay where they are
+        float height = crouch ? crouchHeight : standHeight;
+        cc.height = height;
+        cc.center = new Vector3(cc.center.x, standCenterY - (standHeight - height) * 0.5f, cc.center.z);
+    }
+
+    // Is there space above to stand up? A cast ignores whatever it starts inside, including ourselves.
+    bool HasHeadroom()
+    {
+        float scale = transform.lossyScale.y;
+        float radius = cc.radius * 0.9f;
+        Vector3 top = transform.position + Vector3.up * ((cc.center.y + cc.height * 0.5f - cc.radius) * scale);
+        return !Physics.SphereCast(top, radius * scale, Vector3.up, out _, (standHeight - crouchHeight + 0.05f) * scale,
+                                   Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 
     void OnDespawned() => controls.Player.Disable();
@@ -101,6 +140,7 @@ public class Movement : MonoBehaviour
         input.move = controls.Player.Move.ReadValue<Vector2>();
         input.buttons = input.buttons
             .Set(Buttons.Sprint, controls.Player.Sprint.IsPressed())
+            .Set(Buttons.Crouch, controls.Player.Crouch.IsPressed())
             .Set(Buttons.Jump, jumpQueued);
         jumpQueued = false;
     }
@@ -126,7 +166,8 @@ public class Movement : MonoBehaviour
                 lastProcessedSeq = input.seq,
                 position = transform.position,
                 verticalVelocity = verticalVelocity,
-                horizontalVelocity = horizontalVelocity
+                horizontalVelocity = horizontalVelocity,
+                crouched = Crouched
             });
         }
     }
@@ -148,6 +189,7 @@ public class Movement : MonoBehaviour
         cc.enabled = CanCollide;
         verticalVelocity = state.verticalVelocity;
         horizontalVelocity = state.horizontalVelocity;
+        SetCrouched(state.crouched);
 
         for (int i = 0; i < pending.Count; i++)
         {
@@ -190,7 +232,11 @@ public class Movement : MonoBehaviour
 
         if (IsDead) return;   // the controller is off, so there is nothing to move
 
-        float speedMult = input.buttons.Has(Buttons.Sprint) ? sprintModifier : 1f;
+        if (input.buttons.Has(Buttons.Crouch)) SetCrouched(true);
+        else if (Crouched && HasHeadroom()) SetCrouched(false);
+
+        float speed = Crouched ? crouchSpeed
+            : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
         Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
 
@@ -209,7 +255,7 @@ public class Movement : MonoBehaviour
         verticalVelocity += gravity * Time.fixedDeltaTime;
 
         // Ease toward the target speed instead of snapping to it
-        Vector3 targetVel = dir * (movementSpeed * speedMult);
+        Vector3 targetVel = dir * speed;
         bool hasInput = move.sqrMagnitude > 0.001f;
         float rate = hasInput
             ? (grounded ? groundAcceleration : airAcceleration)
