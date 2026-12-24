@@ -57,6 +57,9 @@ public struct StatePayload : INetworkSerializable
     public Vector3 horizontalVelocity;
     public bool crouched;
     public bool burrowed;
+    public bool pulled;            // the rest is only sent while true
+    public Vector3 pullPoint;
+    public float pullSpeed;
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
@@ -66,5 +69,9 @@ public struct StatePayload : INetworkSerializable
         s.SerializeValue(ref horizontalVelocity);
         s.SerializeValue(ref crouched);
         s.SerializeValue(ref burrowed);
+        s.SerializeValue(ref pulled);
+        if (!pulled) return;
+        s.SerializeValue(ref pullPoint);
+        s.SerializeValue(ref pullSpeed);
     }
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: GrapplingHookThrow
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 0
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,9 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 28675956ae3855a19b41085f65fb4e38, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: 5566001cc9b177af685bbb6b91e7e7bd, type: 2}

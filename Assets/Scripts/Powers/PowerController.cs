@@ -223,14 +223,15 @@ public class PowerController : MonoBehaviour
             aim = Quaternion.Euler(pitch, input.yaw, 0f) * Vector3.forward,
             charge = charge,
             hand = slot / ButtonsPerHand,
-            slot = slot
+            slot = slot,
+            animateSlot = slot
         };
         power.ServerUse(ctx);
         if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
 
         if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - Mathf.Max(1, power.cost));
         if (!ctx.cooldownLater) nextUse[slot] = serverClock + power.cooldown;
-        net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(slot, 0f, 0f));   // plays the cast animation
+        net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(ctx.animateSlot, 0f, 0f));   // plays the cast animation
         if (!ctx.cooldownLater && power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
         if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point);   // the raycast moved point to what it hit
         return true;

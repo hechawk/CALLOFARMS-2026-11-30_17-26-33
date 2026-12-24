@@ -35,6 +35,9 @@ public class PlayerNetwork : NetworkBehaviour
     // Server only. The newest projectile this player threw; null once it has despawned.
     public Projectile LastProjectile { get; set; }
 
+    // Server only. This player's grappling hook while it's out, otherwise null.
+    public GrappleHook Hook { get; set; }
+
     // Server only. What this player has standing in the world, by the effect that placed it. Destroyed ones become null.
     public readonly Dictionary<PlaceObjectEffect, NetworkObject> Placed = new();
 

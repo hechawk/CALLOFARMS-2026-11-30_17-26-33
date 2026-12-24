@@ -41,6 +41,13 @@ public class Movement : MonoBehaviour
     public bool Burrowed { get; private set; }
     [SerializeField] float burrowSpeed = 8f;
 
+    // Being pulled along a rope. The server decides; the owner hears about it with their position.
+    [SerializeField] float pullAcceleration = 110f;
+    bool pulled;
+    Vector3 pullPoint;
+    float pullSpeed;
+    Object puller;      // server only: what is pulling
+
     float standHeight, standCenterY, standEyeY;
 
     struct Pending { public InputPayload input; public Vector3 predictedPos; }
@@ -110,6 +117,8 @@ public class Movement : MonoBehaviour
         verticalVelocity = 0f;
         horizontalVelocity = Vector3.zero;
         dashTimeLeft = 0f;
+        pulled = false;
+        puller = null;
         SetCrouched(false);
     }
 
@@ -172,7 +181,10 @@ public class Movement : MonoBehaviour
                 verticalVelocity = verticalVelocity,
                 horizontalVelocity = horizontalVelocity,
                 crouched = Crouched,
-                burrowed = Burrowed
+                burrowed = Burrowed,
+                pulled = pulled,
+                pullPoint = pullPoint,
+                pullSpeed = pullSpeed
             });
         }
     }
@@ -186,6 +198,9 @@ public class Movement : MonoBehaviour
         if (idx < 0) return;
 
         SetBurrowed(state.burrowed);
+        pulled = state.pulled;
+        pullPoint = state.pullPoint;
+        pullSpeed = state.pullSpeed;
 
         float error = Vector3.Distance(pending[idx].predictedPos, state.position);
         pending.RemoveRange(0, idx + 1);
@@ -237,6 +252,38 @@ public class Movement : MonoBehaviour
         cc.excludeLayers = burrowed ? 1 << gameObject.layer : 0;
     }
 
+    // Pulls the player straight towards a point, instead of walking and falling. Call it again to move the point.
+    // False if something else is already pulling them.
+    public bool ServerPull(Object by, Vector3 point, float speed)
+    {
+        if (!net.IsServer || IsDead || (puller != null && puller != by)) return false;
+        puller = by;
+        pulled = true;
+        pullPoint = point;
+        pullSpeed = speed;
+        return true;
+    }
+
+    // They keep their speed
+    public void ServerStopPull(Object by)
+    {
+        if (!net.IsServer || puller != by) return;
+        puller = null;
+        pulled = false;
+    }
+
+    void SimulatePull()
+    {
+        float dt = Time.fixedDeltaTime;
+        Vector3 to = pullPoint - transform.position;
+        Vector3 target = Vector3.ClampMagnitude(to / dt, pullSpeed);
+        Vector3 velocity = Vector3.MoveTowards(horizontalVelocity + Vector3.up * verticalVelocity, target, pullAcceleration * dt);
+        horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+        verticalVelocity = velocity.y;
+        cc.Move(velocity * dt);
+        Grounded = cc.isGrounded;
+    }
+
     // Throws the player: up and away from an explosion, for example. They can steer against it in the air.
     public void ServerLaunch(Vector3 velocity)
     {
@@ -265,6 +312,8 @@ public class Movement : MonoBehaviour
 
         if (input.buttons.Has(Buttons.Crouch) && !Burrowed) SetCrouched(true);
         else if (Crouched && HasHeadroom()) SetCrouched(false);
+
+        if (pulled) { SimulatePull(); return; }
 
         float speed = Burrowed ? burrowSpeed : Crouched ? crouchSpeed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;

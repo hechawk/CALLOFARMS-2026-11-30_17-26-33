@@ -15,7 +15,10 @@ public class HeldItem : MonoBehaviour
 
     private static readonly Vector3 Fist = new Vector3(0f, 0.125f, 0.045f);   // middle of the closed hand, in the hand bone's axes
 
+    [Tooltip("Optional. How the arm is held while the item is out of the hand, e.g. holding a rope")]
+    [SerializeField] private ArmAnimations awayPose;
     public GunAnimations Animations => animations;
+    public ArmAnimations AwayPose => awayPose;
 
     // hand: 0 = left, 1 = right. playerScale: the player's current size, so the item grows and shrinks with them.
     public void AttachTo(Transform handBone, int hand, float playerScale)

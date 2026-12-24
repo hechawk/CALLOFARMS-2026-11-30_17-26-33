@@ -14,5 +14,6 @@ public class PowerContext
     public readonly List<GameObject> targets = new();
     public int hand;
     public int slot;                 // 0-1 = left hand, 2-3 = right
+    public int animateSlot;          // whose arm animation to play; an effect can pick the hand's other power
     public bool cooldownLater;       // for powers that go on for a while: the effect starts the cooldown itself with ServerStartCooldown
 }

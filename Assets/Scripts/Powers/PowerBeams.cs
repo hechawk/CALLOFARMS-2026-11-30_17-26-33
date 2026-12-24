@@ -44,7 +44,8 @@ public class PowerBeams : MonoBehaviour
         beams[slot].Fire(() => HandPosition(hand), end);
     }
 
-    private Vector3 HandPosition(int hand)
+    // Where a ray or rope from this hand should start, as seen on this client
+    public Vector3 HandPosition(int hand)
     {
         if (!net.IsOwner) return bodyHands[hand].position;
 

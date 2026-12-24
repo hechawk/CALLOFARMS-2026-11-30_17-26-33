@@ -26,6 +26,7 @@ public class PlayerHeldItems : MonoBehaviour
     private readonly HeldItem[] viewmodelItems = new HeldItem[2];
     private readonly float[] returnAt = new float[2];   // 0 = in the hand
     private bool ready;
+    private PlayerAnimator playerAnimator;
 
     // The item an arm carries, or null. A gun takes its place.
     public static HeldItem ItemOn(BodyPart arm) => arm != null && PowerController.GunIn(arm) == null ? arm.heldItem : null;
@@ -36,6 +37,7 @@ public class PlayerHeldItems : MonoBehaviour
         playerBody = GetComponent<PlayerBody>();
         loadout = GetComponent<PlayerLoadout>();
         health = GetComponent<Health>();
+        playerAnimator = GetComponent<PlayerAnimator>();
         net.ClientEventReceived += OnPlayerEvent;
     }
 
@@ -91,6 +93,14 @@ public class PlayerHeldItems : MonoBehaviour
 
         SetHeld(hand, false);
         returnAt[hand] = Time.time + Mathf.Max(0.1f, power.cooldown);
+    }
+
+    // For something that is out for as long as it takes, like a grappling hook. Runs on every client.
+    public void SetAway(int hand, bool away)
+    {
+        if (!ready || bodyItems[hand] == null) return;
+        SetHeld(hand, !away);
+        playerAnimator.SetItemAway(hand, away);
     }
 
     private void SetHeld(int hand, bool held)

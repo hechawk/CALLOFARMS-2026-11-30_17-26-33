@@ -92,6 +92,10 @@ public class PlayerAnimator : MonoBehaviour
     private readonly int[] loopSlot = new int[2];
     private readonly float[] loopUntil = new float[2];   // 0 = nothing looping
 
+    private const float ThrowReach = 0.5f;     // how far through its clip a throw is when the pose takes over
+    private const float OtherReach = 0.65f;
+    private readonly bool[] itemAway = new bool[2];
+
     private PlayerNetwork net;
     private Health health;
     private Movement movement;
@@ -124,10 +128,12 @@ public class PlayerAnimator : MonoBehaviour
     }
 
     // The state the arm is in, or on its way to. Layer 1 = left, 2 = right.
-    private static int ArmState(Animator animator, int hand)
+    private static int ArmState(Animator animator, int hand) => ArmStateInfo(animator, hand).shortNameHash;
+
+    private static AnimatorStateInfo ArmStateInfo(Animator animator, int hand)
     {
         int layer = 1 + hand;
-        return (animator.IsInTransition(layer) ? animator.GetNextAnimatorStateInfo(layer) : animator.GetCurrentAnimatorStateInfo(layer)).shortNameHash;
+        return (animator.IsInTransition(layer) ? animator.GetNextAnimatorStateInfo(layer) : animator.GetCurrentAnimatorStateInfo(layer));
     }
 
     public float MoveAmount { get; private set; }   // 1 = walking, 2 = sprinting
@@ -183,7 +189,11 @@ public class PlayerAnimator : MonoBehaviour
 
         UpdateCharged(body, false, ref bodyChargedAt);
         if (net.IsOwner) UpdateCharged(viewmodel, true, ref viewmodelChargedAt);
-        for (int hand = 0; hand < 2; hand++) UpdateLoop(hand);
+        for (int hand = 0; hand < 2; hand++)
+        {
+            UpdateLoop(hand);
+            UpdateAwayPose(hand);
+        }
     }
 
     private void Drive(Animator animator, Vector2 move, PoseFlags pose)
@@ -349,6 +359,42 @@ public class PlayerAnimator : MonoBehaviour
         });
     }
 
+    // Called by PlayerHeldItems when the item leaves the hand for a while, and when it's back
+    public void SetItemAway(int hand, bool away)
+    {
+        itemAway[hand] = away;
+        int slot = AwaySlot(hand);
+        if (away || slot < 0) return;
+        ForEach(a => { if (ArmState(a, hand) == ChargedState[slot]) Rest(a, hand); });
+    }
+
+    // Takes over from the throw once the arm is stretched out, and from other powers before they lower it
+    private void UpdateAwayPose(int hand)
+    {
+        int slot = itemAway[hand] && !dead ? AwaySlot(hand) : -1;
+        if (slot < 0) return;
+        ForEach(a =>
+        {
+            AnimatorStateInfo state = ArmStateInfo(a, hand);
+            bool threw = state.shortNameHash == PowerState[slot] && state.normalizedTime > ThrowReach;
+            bool usedOther = state.shortNameHash == PowerState[slot ^ 1] && state.normalizedTime > OtherReach;
+            if (threw || usedOther || state.shortNameHash == EmptyState) a.CrossFadeInFixedTime(ChargedState[slot], 0.2f, 1 + hand, 0f);
+        });
+    }
+
+    // The pose borrows the Charged state of a power that doesn't charge. -1 = no pose.
+    private int AwaySlot(int hand)
+    {
+        HeldItem item = PlayerHeldItems.ItemOn(hand == 0 ? loadout.leftArm : loadout.rightArm);
+        if (item == null || item.AwayPose.Get(hand, false) == null || item.AwayPose.Get(hand, true) == null) return -1;
+        for (int slot = hand * 2; slot < hand * 2 + 2; slot++)
+        {
+            Power power = PowerInSlot(slot);
+            if (power != null && power.trigger != TriggerMode.Charge) return slot;
+        }
+        return -1;
+    }
+
     // How long the hand is busy when this power is used, or 0 if it uses the normal animation
     public float PowerAnimationTime(int slot)
     {
@@ -395,6 +441,9 @@ public class PlayerAnimator : MonoBehaviour
 
         for (int hand = 0; hand < 2; hand++)
         {
+            int away = AwaySlot(hand);
+            if (away >= 0) Swap(chargedSlots[away], PlayerHeldItems.ItemOn(hand == 0 ? loadout.leftArm : loadout.rightArm).AwayPose.Get(hand, firstPerson));
+
             GunAnimations gun = GunIn(hand);
             if (gun == null) continue;
             AnimationClip[] from = gunSlots.Clips(hand, firstPerson), to = gun.Clips(hand, firstPerson);
