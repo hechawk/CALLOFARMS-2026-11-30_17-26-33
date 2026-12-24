@@ -200,6 +200,7 @@ public class GameHUD : MonoBehaviour
         if (health == null || net == null) return;
 
         health.Changed += OnHealthChanged;
+        health.MaxChanged += RefreshHealth;
         net.ClientEventReceived += OnPlayerEvent;
         net.AmmoLeft.OnValueChanged += OnAmmoChanged;
         net.AmmoRight.OnValueChanged += OnAmmoChanged;
@@ -221,7 +222,11 @@ public class GameHUD : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (health != null) health.Changed -= OnHealthChanged;
+        if (health != null)
+        {
+            health.Changed -= OnHealthChanged;
+            health.MaxChanged -= RefreshHealth;
+        }
 
         if (net != null)
         {
@@ -245,13 +250,14 @@ public class GameHUD : MonoBehaviour
     private void OnHealthChanged(int previous, int current)
     {
         RefreshHealth();
+    }
 
-        if (current < previous && damageIndicator != null)
-        {
-            damageTimer = damageFlashSeconds;
-            damageGroup.alpha = 1f;
-            damageIndicator.SetActive(true);
-        }
+    private void ShowDamage()
+    {
+        if (damageIndicator == null) return;
+        damageTimer = damageFlashSeconds;
+        damageGroup.alpha = 1f;
+        damageIndicator.SetActive(true);
     }
 
     private void RefreshHealth()
@@ -309,6 +315,7 @@ public class GameHUD : MonoBehaviour
             if (text != null && text.gameObject.activeSelf)
                 text.text = "RELOADING";               // replaced when the ammo value changes
         }
+        else if (e == PlayerEvent.Damaged) ShowDamage();   // not from the health value, which also drops when shrinking
         else if (e == PlayerEvent.PowerUsed)
         {
             int slot = Mathf.RoundToInt(data.x);
