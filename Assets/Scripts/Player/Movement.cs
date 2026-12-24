@@ -37,6 +37,10 @@ public class Movement : MonoBehaviour
     public bool Grounded { get; private set; }
     public bool Crouched { get; private set; }
 
+    // Underground. The server decides; the owner hears about it with their position.
+    public bool Burrowed { get; private set; }
+    [SerializeField] float burrowSpeed = 8f;
+
     float standHeight, standCenterY, standEyeY;
 
     struct Pending { public InputPayload input; public Vector3 predictedPos; }
@@ -167,7 +171,8 @@ public class Movement : MonoBehaviour
                 position = transform.position,
                 verticalVelocity = verticalVelocity,
                 horizontalVelocity = horizontalVelocity,
-                crouched = Crouched
+                crouched = Crouched,
+                burrowed = Burrowed
             });
         }
     }
@@ -179,6 +184,8 @@ public class Movement : MonoBehaviour
 
         int idx = pending.FindIndex(p => p.input.seq == state.lastProcessedSeq);
         if (idx < 0) return;
+
+        SetBurrowed(state.burrowed);
 
         float error = Vector3.Distance(pending[idx].predictedPos, state.position);
         pending.RemoveRange(0, idx + 1);
@@ -215,6 +222,30 @@ public class Movement : MonoBehaviour
         netTransform.Teleport(position, transform.rotation, transform.localScale);
     }
 
+    public void ServerSetBurrowed(bool burrowed)
+    {
+        if (net.IsServer) SetBurrowed(burrowed);
+    }
+
+    void SetBurrowed(bool burrowed)
+    {
+        if (Burrowed == burrowed) return;
+        Burrowed = burrowed;
+
+        // Shots and other players pass over someone underground
+        cc.detectCollisions = !burrowed;
+        cc.excludeLayers = burrowed ? 1 << gameObject.layer : 0;
+    }
+
+    // Throws the player: up and away from an explosion, for example. They can steer against it in the air.
+    public void ServerLaunch(Vector3 velocity)
+    {
+        if (!net.IsServer || IsDead) return;
+        dashTimeLeft = 0f;
+        verticalVelocity = velocity.y;
+        horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+    }
+
     // Dash: server-only extra velocity for a short time.
     Vector3 dashVelocity;
     float dashTimeLeft;
@@ -232,10 +263,10 @@ public class Movement : MonoBehaviour
 
         if (IsDead) return;   // the controller is off, so there is nothing to move
 
-        if (input.buttons.Has(Buttons.Crouch)) SetCrouched(true);
+        if (input.buttons.Has(Buttons.Crouch) && !Burrowed) SetCrouched(true);
         else if (Crouched && HasHeadroom()) SetCrouched(false);
 
-        float speed = Crouched ? crouchSpeed
+        float speed = Burrowed ? burrowSpeed : Crouched ? crouchSpeed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
         Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
@@ -246,7 +277,7 @@ public class Movement : MonoBehaviour
         if (grounded)
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (input.buttons.Has(Buttons.Jump))
+            if (input.buttons.Has(Buttons.Jump) && !Burrowed)
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
         }
 

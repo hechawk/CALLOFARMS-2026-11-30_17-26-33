@@ -15,8 +15,9 @@ MonoBehaviour:
   id: 0
   displayName: Re-Sizer
   bodyComponent: 2
-  icon: {fileID: 0}
-  viewPrefab: {fileID: 6379662156111388619, guid: 066ab05787c43bee3b117201a66e6386, type: 3}
+  icon: {fileID: 21300000, guid: 0638128ba2cfba36b85f6718057c6621, type: 3}
+  viewPrefab: {fileID: 923867118597277239, guid: ef9183304b69a02488a2b357f3338a9d, type: 3}
   powers:
   - {fileID: 11400000, guid: 45823322e316c4edd9649d9841ae3063, type: 2}
   - {fileID: 11400000, guid: 8c3f5762d1bc175d183a2d47b953319b, type: 2}
+  heldItem: {fileID: 0}

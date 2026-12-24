@@ -15,6 +15,7 @@ MonoBehaviour:
   id: 0
   displayName: Test Body
   bodyComponent: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c771b98c8635f80daa37839fdd612c90, type: 3}
   viewPrefab: {fileID: 3915505721349051694, guid: b9ac589d87934a51ab00a162da38022b, type: 3}
   powers: []
+  heldItem: {fileID: 0}

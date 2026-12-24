@@ -14,6 +14,7 @@ public class PlayerLook : MonoBehaviour
 
     public float Yaw { get; private set; }     // owner: accumulated look
     public float Pitch { get; private set; }
+    public Camera Camera => cam;
 
     InputSystem_Actions controls;
 

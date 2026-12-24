@@ -20,7 +20,7 @@ public enum Buttons : byte
 
 // What other clients need to know to animate a player
 [Flags]
-public enum PoseFlags : byte { None = 0, Airborne = 1, Crouched = 2, AimLeft = 4, AimRight = 8 }
+public enum PoseFlags : byte { None = 0, Airborne = 1, Crouched = 2, AimLeft = 4, AimRight = 8, Burrowed = 16 }
 
 public static class ButtonsExt
 {
@@ -56,6 +56,7 @@ public struct StatePayload : INetworkSerializable
     public float verticalVelocity;
     public Vector3 horizontalVelocity;
     public bool crouched;
+    public bool burrowed;
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
@@ -64,5 +65,6 @@ public struct StatePayload : INetworkSerializable
         s.SerializeValue(ref verticalVelocity);
         s.SerializeValue(ref horizontalVelocity);
         s.SerializeValue(ref crouched);
+        s.SerializeValue(ref burrowed);
     }
 }

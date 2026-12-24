@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShovelDig
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 5
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,9 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 9a47245d00efb569d8e1a10cad6ac9e6, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
-  animations: {fileID: 0}
+  itemLeavesHand: 0
+  animations: {fileID: 11400000, guid: 27bdcdb32e6ed4f67adfcfa205f5c98d, type: 2}

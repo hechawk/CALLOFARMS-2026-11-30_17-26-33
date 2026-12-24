@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336bab18250b7d5799ef37d2d8da3343, type: 3}
+  m_Name: Puff
+  m_EditorClassIdentifier: Assembly-CSharp::PowerAnimations
+  use:
+    left:
+      firstPerson: {fileID: 7400000, guid: 0256d4ad13818c540a67b5214c0ec58b, type: 2}
+      thirdPerson: {fileID: 7400000, guid: 1e34cb8864baf7715baa72a759b93f5f, type: 2}
+    right:
+      firstPerson: {fileID: 7400000, guid: 08cc59295ca2ed6a1a9fbee983ea24bd, type: 2}
+      thirdPerson: {fileID: 7400000, guid: e6ae06c43d52752209d43d0a335349ac, type: 2}
+  skipStart: 0.1
+  followAim: 0
+  charging:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  charged:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}

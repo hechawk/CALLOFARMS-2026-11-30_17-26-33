@@ -13,4 +13,6 @@ public class PowerContext
     public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();
     public int hand;
+    public int slot;                 // 0-1 = left hand, 2-3 = right
+    public bool cooldownLater;       // for powers that go on for a while: the effect starts the cooldown itself with ServerStartCooldown
 }

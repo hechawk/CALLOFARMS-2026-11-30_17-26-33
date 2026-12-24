@@ -48,6 +48,7 @@ public class GameHUD : MonoBehaviour
     private PlayerNetwork net;
     private PlayerLoadout loadout;
     private PlayerBody body;
+    private Movement movement;
     private bool playerBound;
     private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
 
@@ -193,6 +194,7 @@ public class GameHUD : MonoBehaviour
         net = obj.GetComponent<PlayerNetwork>();
         loadout = obj.GetComponent<PlayerLoadout>();
         body = obj.GetComponent<PlayerBody>();
+        movement = obj.GetComponent<Movement>();
         if (health == null || net == null) return;
 
         health.Changed += OnHealthChanged;
@@ -450,7 +452,7 @@ public class GameHUD : MonoBehaviour
 
         bool ended = MatchManager.Instance != null && MatchManager.Instance.State.Value == MatchState.Ended;
         bool aiming = powers != null && powers.AimingHand >= 0;   // the gun's sights take over
-        bool show = !health.IsDead && !ended && !aiming;
+        bool show = !health.IsDead && !ended && !aiming && !movement.Burrowed;
         if (crosshair.activeSelf != show) crosshair.SetActive(show);
     }
 
@@ -505,7 +507,7 @@ public class GameHUD : MonoBehaviour
     }
 
     // Placeholder until you have real names (e.g. from Steam)
-    private static string NameOf(ulong clientId) => $"Player {clientId + 1}";
+    public static string NameOf(ulong clientId) => $"Player {clientId + 1}";
 
     private static void Hide(GameObject go)
     {

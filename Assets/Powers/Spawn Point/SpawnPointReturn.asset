@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SpawnPointReturn
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 8
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,9 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 23450e46eb9513e9da5159077b5c553a, type: 2}
+  - {fileID: 11400000, guid: a73ff612e69672c96845327fc47f7685, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
   animations: {fileID: 11400000, guid: c3f75f469865dcd8e9aea614b29d551f, type: 2}

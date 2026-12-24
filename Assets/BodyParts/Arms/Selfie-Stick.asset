@@ -15,7 +15,9 @@ MonoBehaviour:
   id: 0
   displayName: Selfie-Stick
   bodyComponent: 2
-  icon: {fileID: 0}
-  viewPrefab: {fileID: 6379662156111388619, guid: 066ab05787c43bee3b117201a66e6386, type: 3}
+  icon: {fileID: 21300000, guid: 8ab239cf453806e918b7564a6717110f, type: 3}
+  viewPrefab: {fileID: 7107071488493154673, guid: bf3925763ef2940ac9dc825d8aac119f, type: 3}
   powers:
   - {fileID: 11400000, guid: 0122103f2ada4e7bfb191e58a2e808cf, type: 2}
+  - {fileID: 11400000, guid: 08771347d947e5b9e9154a5b5541c683, type: 2}
+  heldItem: {fileID: 2391641805048292332, guid: 394ceef6e11306c26954c11c100d9d0e, type: 3}

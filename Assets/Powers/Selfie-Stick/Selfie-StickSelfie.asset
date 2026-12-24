@@ -12,16 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: Selfie-StickSelfie
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 2
+  cooldown: 10
   cost: 0
-  chargeTime: 1
-  minCharge: 0
+  chargeTime: 0.5
+  minCharge: 1
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 1d3ff350e8bf13ee9b4f9bbce3d52666, type: 2}
+  - {fileID: 11400000, guid: 74c43a7c5659d3e9f859175ca23357b5, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
-  animations: {fileID: 0}
+  itemLeavesHand: 0
+  animations: {fileID: 11400000, guid: fb7baaba196c106c5a88fe73674eb903, type: 2}

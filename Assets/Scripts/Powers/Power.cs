@@ -32,6 +32,9 @@ public class Power : ScriptableObject
     [Tooltip("Optional gun held in the hand. Uses the gun animations instead of the cast.")]
     public GunView gunPrefab;
 
+    [Tooltip("For throwing the arm's held item: it disappears from the hand and comes back when the cooldown ends.")]
+    public bool itemLeavesHand;
+
     [Tooltip("Optional arm animations, which several powers can share. Empty = the normal cast or gun shot.")]
     public PowerAnimations animations;
 

@@ -15,8 +15,9 @@ MonoBehaviour:
   id: 0
   displayName: Shuriken
   bodyComponent: 3
-  icon: {fileID: 0}
-  viewPrefab: {fileID: 1290723619070582857, guid: 8520220b7fd6f8592bcd4b98c766ddf9, type: 3}
+  icon: {fileID: 21300000, guid: 7b129af9c1c75450bb7df53dbf3bce5b, type: 3}
+  viewPrefab: {fileID: 699585862653174811, guid: 9644a3dcbc228f1c5858cf79c63d9525, type: 3}
   powers:
   - {fileID: 11400000, guid: c20c38bf20cca196281a749c202e8640, type: 2}
   - {fileID: 11400000, guid: 8cfcdc266cb4464a1ba2ca176d29b805, type: 2}
+  heldItem: {fileID: 4765367938300134851, guid: 8489ff577414d792daa07c325ecde1c4, type: 3}

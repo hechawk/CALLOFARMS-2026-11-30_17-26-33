@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336bab18250b7d5799ef37d2d8da3343, type: 3}
+  m_Name: Wave Flag
+  m_EditorClassIdentifier: Assembly-CSharp::PowerAnimations
+  use:
+    left:
+      firstPerson: {fileID: 7400000, guid: 0655a61ae6cdac863b2d9be52691fa95, type: 2}
+      thirdPerson: {fileID: 7400000, guid: 72bfda5d26ef9cd87a1dd6af199d8a67, type: 2}
+    right:
+      firstPerson: {fileID: 7400000, guid: 881c5dd21df6ed8b585d291233ab1b71, type: 2}
+      thirdPerson: {fileID: 7400000, guid: ad5ccf5544ad7a4f9aba815e1d1274dc, type: 2}
+  skipStart: 0
+  followAim: 0
+  charging:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  charged:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}

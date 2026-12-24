@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Gibbon
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Gibbon Body
+  bodyComponent: 1
+  icon: {fileID: 21300000, guid: e1d2336d11b791aa48b772d569c4adcb, type: 3}
+  viewPrefab: {fileID: 2144115105267575866, guid: 97e93731cd74a17a0b6194a5db46cd99, type: 3}
+  powers: []
+  heldItem: {fileID: 0}

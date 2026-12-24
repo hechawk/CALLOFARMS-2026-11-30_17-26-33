@@ -13,6 +13,7 @@ public class PowerController : MonoBehaviour
     static int Slot(int hand, int button) => hand * ButtonsPerHand + button;
 
     Health health;
+    Movement movement;
     PlayerNetwork net;
     InputSystem_Actions controls;
 
@@ -42,6 +43,7 @@ public class PowerController : MonoBehaviour
     {
         net = GetComponent<PlayerNetwork>();
         health = GetComponent<Health>();
+        movement = GetComponent<Movement>();
         controls = new InputSystem_Actions();
         playerLoadout = GetComponent<PlayerLoadout>();
 
@@ -83,7 +85,7 @@ public class PowerController : MonoBehaviour
     // Right click aims, but only if the arm has a gun and nothing else on right click
     int AimHand(int hand, bool held)
     {
-        if (!held || Time.time < shownReloadEnd[hand] || (health != null && health.IsDead)) return -1;
+        if (!held || Time.time < shownReloadEnd[hand] || movement.Burrowed || (health != null && health.IsDead)) return -1;
         var part = hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm;
         return PowerAt(part, 1) == null && GunIn(part) != null ? hand : -1;
     }
@@ -162,7 +164,7 @@ public class PowerController : MonoBehaviour
 
     void TryUse(int slot, bool held, bool edge, InputPayload input)
     {
-        if (health != null && health.IsDead) return;
+        if ((health != null && health.IsDead) || movement.Burrowed) return;
 
         var power = equipped[slot];
         if (power == null) return;
@@ -219,22 +221,33 @@ public class PowerController : MonoBehaviour
             origin = eye.position,
             point = eye.position,
             aim = Quaternion.Euler(pitch, input.yaw, 0f) * Vector3.forward,
-            charge = charge
+            charge = charge,
+            hand = slot / ButtonsPerHand,
+            slot = slot
         };
         power.ServerUse(ctx);
         if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
 
         if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - Mathf.Max(1, power.cost));
-        nextUse[slot] = serverClock + power.cooldown;
+        if (!ctx.cooldownLater) nextUse[slot] = serverClock + power.cooldown;
         net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(slot, 0f, 0f));   // plays the cast animation
-        if (power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
+        if (!ctx.cooldownLater && power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
         if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point);   // the raycast moved point to what it hit
         return true;
     }
 
+    // For a power that has just finished
+    public void ServerStartCooldown(int slot)
+    {
+        if (!net.IsServer || equipped[slot] == null) return;
+        float cooldown = equipped[slot].cooldown;
+        nextUse[slot] = serverClock + cooldown;
+        if (cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
+    }
+
     void OnServerAction(PlayerAction action, int arg)
     {
-        if (health != null && health.IsDead) return;    
+        if ((health != null && health.IsDead) || movement.Burrowed) return;
         if (action != PlayerAction.Reload) return;
         for (int hand = 0; hand < Hands; hand++)
             if ((arg & (1 << hand)) != 0)

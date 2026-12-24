@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Bubble
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Bubble Body
+  bodyComponent: 1
+  icon: {fileID: 21300000, guid: bb403a462db41c8e69a475861f087a43, type: 3}
+  viewPrefab: {fileID: 593216490496325308, guid: e712267592029971ca103d4e0ec4ef6e, type: 3}
+  powers: []
+  heldItem: {fileID: 0}

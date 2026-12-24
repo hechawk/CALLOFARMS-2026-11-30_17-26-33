@@ -11,4 +11,6 @@ public class BodyPart : ScriptableObject
     public Sprite icon;
     public GameObject viewPrefab;     // model, muzzle point, sounds; no networking on it
     public Power[] powers;
+    [Tooltip("Arms only. Optional thing carried in the hand, like a knife. Not used if a power has a gun.")]
+    public HeldItem heldItem;
 }

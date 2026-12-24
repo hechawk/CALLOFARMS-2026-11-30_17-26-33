@@ -24,4 +24,5 @@ MonoBehaviour:
   effects: []
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
-  animations: {fileID: 0}
+  itemLeavesHand: 0
+  animations: {fileID: 11400000, guid: efde7bb1c954a1193b853bf0746fbe6f, type: 2}

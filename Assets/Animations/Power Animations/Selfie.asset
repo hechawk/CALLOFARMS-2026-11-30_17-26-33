@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336bab18250b7d5799ef37d2d8da3343, type: 3}
+  m_Name: Selfie
+  m_EditorClassIdentifier: Assembly-CSharp::PowerAnimations
+  use:
+    left:
+      firstPerson: {fileID: 7400000, guid: 84d4e93530489f6deb0a57b3d40ed431, type: 2}
+      thirdPerson: {fileID: 7400000, guid: 605f84ec668bb4f94892f612295fa55a, type: 2}
+    right:
+      firstPerson: {fileID: 7400000, guid: f8e91beea9d6c6c008d233b0cd21e305, type: 2}
+      thirdPerson: {fileID: 7400000, guid: aeac73cd14d6de034acc31a26b46b966, type: 2}
+  skipStart: 0
+  followAim: 1
+  charging:
+    left:
+      firstPerson: {fileID: 7400000, guid: 30e8bd32e8405aa169303c69ea494586, type: 2}
+      thirdPerson: {fileID: 7400000, guid: 21f2e63a9caf9cf51894f396b4965f22, type: 2}
+    right:
+      firstPerson: {fileID: 7400000, guid: fa4b25ac1835250ed8d20d7ae242d023, type: 2}
+      thirdPerson: {fileID: 7400000, guid: 2dc17d8a144dbf4658d0045d437073ae, type: 2}
+  charged:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}

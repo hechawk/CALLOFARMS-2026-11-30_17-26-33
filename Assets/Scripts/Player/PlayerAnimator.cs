@@ -18,6 +18,8 @@ public class PlayerAnimator : MonoBehaviour
     [SerializeField] private AnimationClip[] chargedSlots;
     [Tooltip("The pistol clips used by the gun states. Swapped for the clips on the gun being held. Must match the animators.")]
     [SerializeField] private GunAnimations gunSlots;
+    [Tooltip("How arms hold an item that isn't a gun, unless the item has its own")]
+    [SerializeField] private GunAnimations normalHold;
     [Tooltip("Left, right. Used when a charging power has no charging clip of its own")]
     [SerializeField] private HandAnimation[] normalCharging;
 
@@ -78,6 +80,8 @@ public class PlayerAnimator : MonoBehaviour
     private static readonly int[] ChargeSpeed = { Animator.StringToHash("ChargeSpeedL"), Animator.StringToHash("ChargeSpeedR") };
     private static readonly int CastState = Animator.StringToHash("Cast");
     private static readonly int EmptyState = Animator.StringToHash("Empty");
+    private static readonly int HoldState = Animator.StringToHash("GunMove");   // carrying a gun or an item
+    private static readonly int[] Holding = { Animator.StringToHash("GunL"), Animator.StringToHash("GunR") };
     private int chargingSlot = -1;
     private float bodyChargedAt, viewmodelChargedAt;   // when to (re)start the charged clip
 
@@ -105,10 +109,10 @@ public class PlayerAnimator : MonoBehaviour
     // Read by PlayerGuns
     public bool IsAiming(int hand) => (pose & (hand == 0 ? PoseFlags.AimLeft : PoseFlags.AimRight)) != 0;
 
-    // True while the hand is casting, charging or playing a power's own clip that should follow the aim. Used by BodyArmAim.
-    public bool IsAimingPower(int hand)
+    // True while the hand is casting, charging or playing a power's own clip that should follow the aim. Used by BodyArmAim and ViewmodelArmOffset.
+    public bool IsAimingPower(int hand, Animator animator = null)
     {
-        int state = ArmState(body, hand);
+        int state = ArmState(animator != null ? animator : body, hand);
         if (state == CastState) return true;
         for (int slot = hand * 2; slot < hand * 2 + 2; slot++)
         {
@@ -202,6 +206,7 @@ public class PlayerAnimator : MonoBehaviour
         var pose = PoseFlags.None;
         if (airTimer > AirTime || (!movement.Grounded && movement.VerticalVelocity > 1f)) pose |= PoseFlags.Airborne;
         if (movement.Crouched) pose |= PoseFlags.Crouched;
+        if (movement.Burrowed) pose |= PoseFlags.Burrowed;
         if (powers != null && powers.AimingHand == 0) pose |= PoseFlags.AimLeft;
         if (powers != null && powers.AimingHand == 1) pose |= PoseFlags.AimRight;
 
@@ -279,10 +284,14 @@ public class PlayerAnimator : MonoBehaviour
     private void StopCharge()
     {
         if (chargingSlot < 0) return;
-        int layer = 1 + chargingSlot / 2;
+        int hand = chargingSlot / 2;
         chargingSlot = -1;
-        ForEach(a => a.CrossFadeInFixedTime(EmptyState, 0.15f, layer));   // a hand with a gun goes on to its gun pose by itself
+        ForEach(a => Rest(a, hand));
     }
+
+    // Lowers the arm, or goes back to carrying whatever is in the hand
+    private static void Rest(Animator animator, int hand) =>
+        animator.CrossFadeInFixedTime(animator.GetBool(Holding[hand]) ? HoldState : EmptyState, 0.15f, 1 + hand);
 
     private AnimationClip ChargingClip(Power power, int hand, bool firstPerson)
     {
@@ -334,7 +343,7 @@ public class PlayerAnimator : MonoBehaviour
         ForEach(a =>
         {
             if (ArmState(a, hand) != state) return;   // something else has taken over the arm
-            if (finished) a.CrossFadeInFixedTime(EmptyState, 0.15f, layer);
+            if (finished) Rest(a, hand);
             else if (!a.IsInTransition(layer) && a.GetCurrentAnimatorStateInfo(layer).normalizedTime > 0.8f)
                 a.CrossFadeInFixedTime(state, 0.1f, layer, 0f);   // the state leaves by itself near the end of the clip
         });
@@ -353,8 +362,13 @@ public class PlayerAnimator : MonoBehaviour
 
     private GunAnimations GunIn(int hand)
     {
-        GunView gun = PowerController.GunIn(hand == 0 ? loadout.leftArm : loadout.rightArm);
-        return gun != null ? gun.Animations : null;
+        BodyPart arm = hand == 0 ? loadout.leftArm : loadout.rightArm;
+        GunView gun = PowerController.GunIn(arm);
+        if (gun != null) return gun.Animations;
+
+        HeldItem item = PlayerHeldItems.ItemOn(arm);
+        if (item == null) return null;
+        return item.Animations != null ? item.Animations : normalHold;
     }
 
     public float GunReloadLength(int hand, bool firstPerson)

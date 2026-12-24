@@ -25,4 +25,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 23a0b26eaaf9cf187a28b3a16406949d, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 1
   animations: {fileID: 11400000, guid: 5566001cc9b177af685bbb6b91e7e7bd, type: 2}

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Pop-Up Ads
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Pop-Up Ads
+  bodyComponent: 3
+  icon: {fileID: 21300000, guid: da34fbe7668053238a721ff504baf8b1, type: 3}
+  viewPrefab: {fileID: 447686176705485015, guid: 7e151441ab5511825bdcc64b98cab1b6, type: 3}
+  powers:
+  - {fileID: 11400000, guid: bf63c41d32f85aad4b511a829f814318, type: 2}
+  - {fileID: 11400000, guid: 782f2e55ced43af649e3cbb82d49610e, type: 2}
+  heldItem: {fileID: 6770248332908183923, guid: fe2beaf038b317f0d81f3c95912a2d21, type: 3}

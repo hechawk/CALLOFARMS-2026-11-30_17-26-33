@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3cd85df2eba26f34a98bf6ee442120a5, type: 3}
+  m_Name: Hold Item
+  m_EditorClassIdentifier: Assembly-CSharp::GunAnimations
+  idle:
+    left:
+      firstPerson: {fileID: -3630220592960169328, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: 3772527814488636300, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+    right:
+      firstPerson: {fileID: -1693101796859618764, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: 2477529074562095817, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+  walk:
+    left:
+      firstPerson: {fileID: -5631341944353266342, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: 4527792821143339830, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+    right:
+      firstPerson: {fileID: 5312114316306281184, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: 4020798483287300446, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+  run:
+    left:
+      firstPerson: {fileID: -7317457370704228569, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: 4126567761305811973, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+    right:
+      firstPerson: {fileID: 8187106773479134846, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+      thirdPerson: {fileID: -4331074721854146256, guid: 2cf021ac4f5230de881109546b49462f, type: 3}
+  aim:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  fire:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  aimFire:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  empty:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  reload:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+  draw:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}

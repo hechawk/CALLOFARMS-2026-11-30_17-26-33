@@ -15,6 +15,7 @@ MonoBehaviour:
   id: 0
   displayName: Test Legs
   bodyComponent: 4
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: b9894cf14da6c7ac89e2a19f2fa8cbfb, type: 3}
   viewPrefab: {fileID: 56033866873614222, guid: 999485967d36ea23fadc67ecd1cd6d0b, type: 3}
   powers: []
+  heldItem: {fileID: 0}

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Chameleon
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Chameleon
+  bodyComponent: 2
+  icon: {fileID: 21300000, guid: a5491711fc257c58988c1de7d1c283e3, type: 3}
+  viewPrefab: {fileID: 3881684552154407698, guid: adb193c8535b85baf8a751a984710136, type: 3}
+  powers:
+  - {fileID: 11400000, guid: 422d960c3b8a06e65857f7f963373199, type: 2}
+  - {fileID: 11400000, guid: 5abe268afe9d4186785468765cae11a1, type: 2}
+  heldItem: {fileID: 0}

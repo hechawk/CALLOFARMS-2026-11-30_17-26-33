@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Dino Egg
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Dino Egg
+  bodyComponent: 3
+  icon: {fileID: 21300000, guid: 0f41a85de92725fd880c9a32ba5e71bf, type: 3}
+  viewPrefab: {fileID: 4452472199290988714, guid: 2e36346cc1fea987ba28d9f72a183882, type: 3}
+  powers:
+  - {fileID: 11400000, guid: a5eece1e0c35a4d04800593dddad5c07, type: 2}
+  - {fileID: 11400000, guid: 6aa888aba2ea46a9c81db7786dcb66ba, type: 2}
+  heldItem: {fileID: 0}

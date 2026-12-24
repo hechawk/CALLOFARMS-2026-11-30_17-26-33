@@ -10,6 +10,9 @@ public class Health : NetworkBehaviour, IDamageable {
     public int Max => maxHealth;
     public bool IsDead => Current.Value <= 0;
 
+    // Server only. No player can hurt them while this is on, e.g. underground.
+    public bool ServerProtected { get; set; }
+
     public event Action<ulong> ServerDied;
     public event Action<DamageInfo, bool> ServerDamaged; // bool = it was lethal
     public event Action<int, int> Changed; // previous, current
@@ -31,6 +34,7 @@ public class Health : NetworkBehaviour, IDamageable {
 
     public bool ServerTakeDamage(in DamageInfo info) {
         if (!IsServer || IsDead || info.amount <= 0) return false;
+        if (ServerProtected && info.attackerClientId != ulong.MaxValue) return false;   // falling out of the map still kills
 
         // No damage before the match starts or after it ends
         var match = MatchManager.Instance;
