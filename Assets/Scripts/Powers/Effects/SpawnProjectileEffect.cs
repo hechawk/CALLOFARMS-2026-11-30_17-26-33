@@ -11,8 +11,13 @@ public class SpawnProjectileEffect : PowerEffect
 
     public override void ServerApply(PowerContext ctx)
     {
+        Launch(projectile, ctx, Mathf.Lerp(unchargedSpeed, fullChargeSpeed, ctx.charge));
+    }
+
+    public static void Launch(ProjectileData projectile, PowerContext ctx, float speedMultiplier)
+    {
         var obj = Instantiate(projectile.prefab, ctx.origin, Quaternion.LookRotation(ctx.aim));
         obj.Spawn();
-        obj.GetComponent<Projectile>().ServerLaunch(projectile, ctx, Mathf.Lerp(unchargedSpeed, fullChargeSpeed, ctx.charge));   // copies what it needs from ctx
+        obj.GetComponent<Projectile>().ServerLaunch(projectile, ctx, speedMultiplier);   // copies what it needs from ctx
     }
 }

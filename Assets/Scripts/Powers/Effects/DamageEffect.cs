@@ -19,7 +19,8 @@ public class DamageEffect : PowerEffect
             {
                 amount = Mathf.RoundToInt(amount),
                 attackerClientId = ctx.ownerClientId,
-                hitPoint = ctx.point
+                hitPoint = ctx.point,
+                from = ctx.from
             });
 
             // Hurting yourself shouldn't show a hit marker

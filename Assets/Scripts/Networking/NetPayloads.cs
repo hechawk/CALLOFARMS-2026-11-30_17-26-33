@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 public enum PlayerAction : byte { Reload }
-public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted, PowerUsed, Damaged, DryFired, ChargeStarted, ChargeCancelled }
+public enum PlayerEvent : byte { ShotFired, Hit, ReloadStarted, PowerUsed, Damaged, DryFired, ChargeStarted, ChargeCancelled, Blocked, ShieldBroke }
 
 [Flags]
 public enum Buttons : byte
@@ -57,6 +57,7 @@ public struct StatePayload : INetworkSerializable
     public Vector3 horizontalVelocity;
     public bool crouched;
     public bool burrowed;
+    public float slowed;           // walking speed multiplier, 1 = normal
     public bool pulled;            // the rest is only sent while true
     public Vector3 pullPoint;
     public float pullSpeed;
@@ -69,6 +70,7 @@ public struct StatePayload : INetworkSerializable
         s.SerializeValue(ref horizontalVelocity);
         s.SerializeValue(ref crouched);
         s.SerializeValue(ref burrowed);
+        s.SerializeValue(ref slowed);
         s.SerializeValue(ref pulled);
         if (!pulled) return;
         s.SerializeValue(ref pullPoint);

@@ -17,6 +17,8 @@ public class GrappleThrowEffect : PowerEffect
     [Tooltip("The rope lets go when it gets this long")]
     public float maxRope = 40f;
     public float returnSpeed = 70f;
+    [Tooltip("How much it wears down a shield that blocks it")]
+    public float shieldDamage = 10f;
 
     [Header("Pulling")]
     public float pullSelfSpeed = 22f;

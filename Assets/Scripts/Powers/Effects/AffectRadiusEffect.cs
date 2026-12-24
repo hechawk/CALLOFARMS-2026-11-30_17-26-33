@@ -9,6 +9,7 @@ public class AffectRadiusEffect : PowerEffect
 
     public override void ServerApply(PowerContext ctx)
     {
+        ctx.from = ctx.point;
         Collider[] hitColliders = Physics.OverlapSphere(ctx.point, radius, layerMask);
 
         foreach (Collider hit in hitColliders)

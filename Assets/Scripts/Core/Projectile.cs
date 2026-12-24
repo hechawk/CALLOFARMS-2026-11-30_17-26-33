@@ -71,6 +71,12 @@ public class Projectile : NetworkBehaviour
 
         if (dist > 0f && TryGetHit(step / dist, dist, out var hit))
         {
+            if (data.bounce > 0f && hit.collider.GetComponentInParent<Movement>() == null)
+            {
+                Bounce(step / dist, hit);
+                return;
+            }
+
             // If it was already touching the collider, Unity gives no hit point (it's zero)
             Vector3 point = hit.distance > 0f ? hit.point : transform.position;
             transform.position = point;
@@ -95,9 +101,21 @@ public class Projectile : NetworkBehaviour
             transform.position += step;
         }
 
-        if (velocity.sqrMagnitude > 0.0001f)
+        if (data.bounce > 0f) Tumble();
+        else if (velocity.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.LookRotation(velocity);
     }
+
+    void Bounce(Vector3 direction, RaycastHit hit)
+    {
+        const float gap = 0.01f;
+        Vector3 normal = hit.distance > 0f ? hit.normal : -direction;   // already touching: no real normal, so go back
+        transform.position += direction * Mathf.Max(0f, hit.distance - gap);
+        velocity = Vector3.Reflect(velocity, normal) * data.bounce;
+        Tumble();
+    }
+
+    void Tumble() => transform.Rotate(velocity.magnitude * 60f * Time.fixedDeltaTime, 0f, 0f);
 
     bool TryGetHit(Vector3 dir, float dist, out RaycastHit best)
     {
@@ -128,6 +146,7 @@ public class Projectile : NetworkBehaviour
             ownerClientId = ownerId,
             origin = transform.position,
             point = point,
+            from = transform.position - velocity.normalized * 3f,   // it's touching them by now, so go by where it flew in from
             normal = normal,
             aim = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : transform.forward
         };

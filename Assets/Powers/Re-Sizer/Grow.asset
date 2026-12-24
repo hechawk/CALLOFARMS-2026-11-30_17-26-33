@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: Grow
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 1
+  cooldown: 0.1
   cost: 0
+  chargeTime: 1
+  minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
@@ -24,3 +26,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 93cb7efe5b3434a2e8f694263fb5d7e1, type: 2}
   beamPrefab: {fileID: 5581021258692056695, guid: dc19e290be7775b7888b285ec78bc1c3, type: 3}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
+  animations: {fileID: 0}

@@ -40,6 +40,7 @@ public class Movement : MonoBehaviour
     // Underground. The server decides; the owner hears about it with their position.
     public bool Burrowed { get; private set; }
     [SerializeField] float burrowSpeed = 8f;
+    float slowed = 1f;   // e.g. while blocking. Below 1 they can't sprint either.
 
     // Being pulled along a rope. The server decides; the owner hears about it with their position.
     [SerializeField] float pullAcceleration = 110f;
@@ -182,6 +183,7 @@ public class Movement : MonoBehaviour
                 horizontalVelocity = horizontalVelocity,
                 crouched = Crouched,
                 burrowed = Burrowed,
+                slowed = slowed,
                 pulled = pulled,
                 pullPoint = pullPoint,
                 pullSpeed = pullSpeed
@@ -198,6 +200,7 @@ public class Movement : MonoBehaviour
         if (idx < 0) return;
 
         SetBurrowed(state.burrowed);
+        slowed = state.slowed;
         pulled = state.pulled;
         pullPoint = state.pullPoint;
         pullSpeed = state.pullSpeed;
@@ -235,6 +238,12 @@ public class Movement : MonoBehaviour
 
         // Stops remote players seeing you slide across the gap. (If your NGO version lacks this, drop the line.)
         netTransform.Teleport(position, transform.rotation, transform.localScale);
+    }
+
+    // 1 = back to normal
+    public void ServerSetSlowed(float multiplier)
+    {
+        if (net.IsServer) slowed = multiplier;
     }
 
     public void ServerSetBurrowed(bool burrowed)
@@ -316,6 +325,7 @@ public class Movement : MonoBehaviour
         if (pulled) { SimulatePull(); return; }
 
         float speed = Burrowed ? burrowSpeed : Crouched ? crouchSpeed
+            : slowed < 1f ? movementSpeed * slowed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
         Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;

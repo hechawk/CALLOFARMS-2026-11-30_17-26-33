@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 921a189b3b4efe5ac8c89caf7e74bd78, type: 3}
+  m_Name: GrenadeRouletteThrowEffect
+  m_EditorClassIdentifier: Assembly-CSharp::GrenadeThrowEffect
+  grenades:
+  - name: Explosive
+    projectile: {fileID: 11400000, guid: f1e624ad7ed7353b69acc197d4c77865, type: 2}
+    material: {fileID: 2100000, guid: 9a052ff15173a506ebcc1176642e6e14, type: 2}
+  - name: Bouncy
+    projectile: {fileID: 11400000, guid: a7dcd416199cfef4b98d416b4966fd74, type: 2}
+    material: {fileID: 2100000, guid: 23d677d544dd56ad9b8606934343f864, type: 2}
+  - name: Shrink
+    projectile: {fileID: 11400000, guid: ef30fd0ff88b8b072adf418734a265eb, type: 2}
+    material: {fileID: 2100000, guid: 7e566b8a24571ac7bbe902db48c16a8e, type: 2}
+  - name: Smoke
+    projectile: {fileID: 11400000, guid: 0346c957769ef067a97b12813b5896f1, type: 2}
+    material: {fileID: 2100000, guid: 8f7d64a15e08f8df4b7de644e7b0c591, type: 2}
+  - name: Grow
+    projectile: {fileID: 11400000, guid: 5f31239505198f6d4817d08c29087a2d, type: 2}
+    material: {fileID: 2100000, guid: dc866dfd369acf5c197b81bcf96336c2, type: 2}
+  materialIndex: 1
+  unchargedSpeed: 1
+  fullChargeSpeed: 2.2
+  lift: 0.12

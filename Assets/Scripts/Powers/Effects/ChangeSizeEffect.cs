@@ -16,12 +16,16 @@ public class ChangeSizeEffect : PowerEffect
             var target = go.GetComponentInParent<ISizeChangeable>();
             if (target == null || !seen.Add(target)) continue;
 
-            target.ServerChangeScale(new SizeInfo
+            var info = new SizeInfo
             {
                 sizeStep = sizeChangeAmount,
                 maxSize = maxScale,
                 minSize = minScale   // TEMPORARY change this with variables and later maybe add changeStep variable?
-            });
+            };
+
+            // A shield in the way changes size instead of the player
+            if (target is Component c && c.TryGetComponent(out PlayerShield shield) && shield.ServerAbsorbResize(ctx.from, info)) continue;
+            target.ServerChangeScale(info);
         }
     }
 }

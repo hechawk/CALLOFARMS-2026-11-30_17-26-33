@@ -49,6 +49,7 @@ public class GameHUD : MonoBehaviour
     private PlayerLoadout loadout;
     private PlayerBody body;
     private Movement movement;
+    private PlayerShield shield;
     private bool playerBound;
     private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
 
@@ -195,6 +196,7 @@ public class GameHUD : MonoBehaviour
         loadout = obj.GetComponent<PlayerLoadout>();
         body = obj.GetComponent<PlayerBody>();
         movement = obj.GetComponent<Movement>();
+        shield = obj.GetComponent<PlayerShield>();
         if (health == null || net == null) return;
 
         health.Changed += OnHealthChanged;
@@ -410,7 +412,17 @@ public class GameHUD : MonoBehaviour
         for (int i = 0; i < cooldownFill.Length; i++)
         {
             var fill = cooldownFill[i];
-            if (fill == null || !fill.gameObject.activeSelf) continue;
+            if (fill == null) continue;
+
+            // Fills up as the shield wears down
+            if (shield != null && shield.Slot == i && shield.Worn > 0f && Time.time >= cooldownEnd[i])
+            {
+                fill.gameObject.SetActive(true);
+                fill.fillAmount = shield.Worn;
+                if (cooldownLabel[i] != null) cooldownLabel[i].text = "";
+                continue;
+            }
+            if (!fill.gameObject.activeSelf) continue;
 
             float left = cooldownEnd[i] - Time.time;
             if (left <= 0f)

@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Shrink
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 1
-  cooldown: 0
+  cooldown: 0.1
   cost: 0
+  chargeTime: 1
+  minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
@@ -24,3 +26,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1a2d717580cb70fefa426f6144194b96, type: 2}
   beamPrefab: {fileID: 6442781506827373090, guid: 54d2dccc7f3d184be91a7494bcc84052, type: 3}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
+  animations: {fileID: 0}

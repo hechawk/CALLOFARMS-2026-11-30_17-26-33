@@ -15,6 +15,9 @@ public class ProjectileData : ScriptableObject
     [Tooltip("Seconds it stays stuck before disappearing. On Expire runs then.")]
     public float stickTime = 5f;
 
+    [Tooltip("Speed kept when bouncing off walls and floors, for grenades. 0 = doesn't bounce. On Impact then only runs for players, and On Expire when the lifetime is up.")]
+    [Range(0f, 1f)] public float bounce = 0f;
+
     public PowerEffect[] onImpact;
     public PowerEffect[] onExpire;
     public PowerEffect[] onTick;

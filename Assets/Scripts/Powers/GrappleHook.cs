@@ -105,6 +105,10 @@ public class GrappleHook : NetworkBehaviour
         surface = hit.distance > 0f ? hit.normal : -direction;
         transform.position = point;
 
+        // Bounces off shields
+        if (hit.collider.GetComponentInParent<PlacedShield>() != null) { ServerReturn(); return; }
+        if (hit.collider.TryGetComponent(out PlayerShield shield) && shield.ServerAbsorb(point - direction * 3f, settings.shieldDamage)) { ServerReturn(); return; }
+
         target = hit.collider.GetComponentInParent<Movement>();
         if (target != null)
         {
@@ -116,7 +120,7 @@ public class GrappleHook : NetworkBehaviour
         Enter(Phase.Hooked);
     }
 
-    // Nearest wall or player. Flies past its owner, projectiles and things players have placed.
+    // Nearest wall or player. Flies past its owner, projectiles and things players have placed, except shields.
     private bool TryHit(float distance, out RaycastHit nearest)
     {
         nearest = default;
@@ -126,7 +130,7 @@ public class GrappleHook : NetworkBehaviour
         {
             if (found && hits[i].distance >= nearest.distance) continue;
             var thing = hits[i].collider.GetComponentInParent<NetworkObject>();
-            if (thing != null && (thing == owner.NetworkObject || !thing.TryGetComponent(out Movement _))) continue;
+            if (thing != null && (thing == owner.NetworkObject || (!thing.TryGetComponent(out Movement _) && !thing.TryGetComponent(out PlacedShield _)))) continue;
             nearest = hits[i];
             found = true;
         }

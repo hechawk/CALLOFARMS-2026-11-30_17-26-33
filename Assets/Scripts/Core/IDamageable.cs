@@ -11,4 +11,5 @@ public struct DamageInfo
     public int amount;
     public ulong attackerClientId;
     public Vector3 hitPoint;
+    public Vector3 from;      // where the attack came from, so a shield knows if it's in the way
 }

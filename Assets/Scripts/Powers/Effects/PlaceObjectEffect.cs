@@ -20,16 +20,22 @@ public class PlaceObjectEffect : PowerEffect
     {
         if (!TryFindGround(ctx, out RaycastHit ground)) { ctx.cancelled = true; return; }
 
+        Vector3 forward = Vector3.ProjectOnPlane(ctx.net.transform.forward, ground.normal);
+        Quaternion rotation = Quaternion.LookRotation(forward, ground.normal);
+        if (!HasRoom(ctx, ground.point, rotation)) { ctx.cancelled = true; return; }
+
         if (ctx.net.Placed.TryGetValue(this, out NetworkObject old) && old != null && old.IsSpawned) old.Despawn();
 
-        Vector3 forward = Vector3.ProjectOnPlane(ctx.net.transform.forward, ground.normal);
-        NetworkObject placed = Instantiate(prefab, ground.point, Quaternion.LookRotation(forward, ground.normal));
+        NetworkObject placed = Instantiate(prefab, ground.point, rotation);
         placed.SpawnWithOwnership(ctx.ownerClientId);   // so it goes away if the player leaves
         ctx.net.Placed[this] = placed;
 
         ctx.point = ground.point;
         ctx.normal = ground.normal;
     }
+
+    // For solid objects that mustn't end up inside a player
+    protected virtual bool HasRoom(PowerContext ctx, Vector3 position, Quaternion rotation) => true;
 
     private bool TryFindGround(PowerContext ctx, out RaycastHit ground)
     {

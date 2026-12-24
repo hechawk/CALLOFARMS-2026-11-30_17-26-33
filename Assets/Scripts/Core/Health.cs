@@ -4,6 +4,9 @@ using Unity.Netcode;
 
 public class Health : NetworkBehaviour, IDamageable {
     [SerializeField] int maxHealth = 100;
+    PlayerShield shield;   // optional
+
+    void Awake() => shield = GetComponent<PlayerShield>();
 
     public NetworkVariable<int> Current = new();
     
@@ -39,6 +42,8 @@ public class Health : NetworkBehaviour, IDamageable {
         // No damage before the match starts or after it ends
         var match = MatchManager.Instance;
         if (match != null && match.State.Value != MatchState.Running) return false;
+
+        if (shield != null && info.attackerClientId != ulong.MaxValue && shield.ServerAbsorb(info.from, info.amount)) return false;
 
         // extra rules here : friendly fire and stuff, match setting maybe?
 

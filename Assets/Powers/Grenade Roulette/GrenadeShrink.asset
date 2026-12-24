@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f55d37ad9328b9ab19e327073a055ec2, type: 3}
+  m_Name: GrenadeShrink
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectileData
+  prefab: {fileID: 1974968033461359236, guid: 81fffbc19f1b78829933b02f103e1298, type: 3}
+  speed: 10
+  lifetime: 2.2
+  gravityScale: 1
+  maxPierce: 0
+  stickOnImpact: 0
+  stickTime: 5
+  bounce: 0.45
+  onImpact:
+  - {fileID: 11400000, guid: 7dd774004e2c879e3b815cbf9b6a121a, type: 2}
+  - {fileID: 11400000, guid: f75e0824c4bc7e4218ea6ca917929a22, type: 2}
+  onExpire:
+  - {fileID: 11400000, guid: 7dd774004e2c879e3b815cbf9b6a121a, type: 2}
+  - {fileID: 11400000, guid: f75e0824c4bc7e4218ea6ca917929a22, type: 2}
+  onTick: []
+  tickInterval: 0.5
+  radius: 0.1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295

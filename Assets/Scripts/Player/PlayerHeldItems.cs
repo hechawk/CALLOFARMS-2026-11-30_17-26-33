@@ -26,6 +26,7 @@ public class PlayerHeldItems : MonoBehaviour
     private readonly HeldItem[] viewmodelItems = new HeldItem[2];
     private readonly float[] returnAt = new float[2];   // 0 = in the hand
     private bool ready;
+    public bool Ready => ready;   // the items are in the hands
     private PlayerAnimator playerAnimator;
 
     // The item an arm carries, or null. A gun takes its place.
@@ -96,11 +97,56 @@ public class PlayerHeldItems : MonoBehaviour
     }
 
     // For something that is out for as long as it takes, like a grappling hook. Runs on every client.
-    public void SetAway(int hand, bool away)
+    // False if the items aren't in the hands yet, so try again later.
+    public bool SetAway(int hand, bool away)
     {
-        if (!ready || bodyItems[hand] == null) return;
+        if (!ready || bodyItems[hand] == null) return false;
         SetHeld(hand, !away);
         playerAnimator.SetItemAway(hand, away);
+        return true;
+    }
+
+    // Plays taking the item out again, if it's in the hand
+    public void Redraw(int hand)
+    {
+        if (!ready || bodyItems[hand] == null || !bodyItems[hand].gameObject.activeSelf) return;
+        body.CrossFadeInFixedTime(DrawState, 0.05f, 1 + hand, 0f);
+        if (net.IsOwner) viewmodel.CrossFadeInFixedTime(DrawState, 0.05f, 1 + hand, 0f);
+    }
+
+    // Changes one of the item's materials, e.g. for its colour
+    public void SetMaterial(int hand, int index, Material material)
+    {
+        Swap(bodyItems[hand]);
+        Swap(viewmodelItems[hand]);
+
+        void Swap(HeldItem item)
+        {
+            if (item == null) return;
+            foreach (Renderer r in item.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] materials = r.sharedMaterials;
+                if (index >= materials.Length) continue;
+                materials[index] = material;
+                r.sharedMaterials = materials;
+            }
+        }
+    }
+
+    // 1 = normal. False if the items aren't in the hands yet, so try again later.
+    public bool SetSize(int hand, float size)
+    {
+        if (!ready || bodyItems[hand] == null) return false;
+        bodyItems[hand].SetSize(size, false);
+        if (viewmodelItems[hand] != null) viewmodelItems[hand].SetSize(size, true);
+        return true;
+    }
+
+    // How far the first person arm moves out of the way for the item it's holding
+    public Vector3 FirstPersonOffset(int hand)
+    {
+        HeldItem item = viewmodelItems[hand];
+        return item != null && item.gameObject.activeSelf ? item.FirstPersonArmOffset : Vector3.zero;
     }
 
     private void SetHeld(int hand, bool held)

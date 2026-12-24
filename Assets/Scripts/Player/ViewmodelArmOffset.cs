@@ -15,11 +15,17 @@ public class ViewmodelArmOffset : MonoBehaviour
     [SerializeField] private float blendTime = 0.1f;
 
     private PlayerAnimator playerAnimator;
+    private PlayerHeldItems items;
+    private readonly Vector3[] itemOffset = new Vector3[2];
     private readonly float[] casting = new float[2];
     private readonly Vector3[] animated = new Vector3[2];
     private readonly Vector3[] written = new Vector3[2];
 
-    private void Awake() => playerAnimator = GetComponentInParent<PlayerAnimator>();
+    private void Awake()
+    {
+        playerAnimator = GetComponentInParent<PlayerAnimator>();
+        items = GetComponentInParent<PlayerHeldItems>();
+    }
 
     private void LateUpdate()
     {
@@ -36,7 +42,10 @@ public class ViewmodelArmOffset : MonoBehaviour
         if (shoulder.localPosition != written[hand]) animated[hand] = shoulder.localPosition;
         else shoulder.localPosition = animated[hand];
 
-        Vector3 offset = always + whileCasting * Mathf.SmoothStep(0f, 1f, casting[hand]);
+        Vector3 wanted = items != null ? items.FirstPersonOffset(hand) : Vector3.zero;
+        itemOffset[hand] = Vector3.Lerp(itemOffset[hand], wanted, 1f - Mathf.Exp(-12f * Time.deltaTime));
+
+        Vector3 offset = always + itemOffset[hand] + whileCasting * Mathf.SmoothStep(0f, 1f, casting[hand]);
         offset.x *= side;
         shoulder.position += transform.TransformVector(offset);   // this object lines up with the camera
         written[hand] = shoulder.localPosition;

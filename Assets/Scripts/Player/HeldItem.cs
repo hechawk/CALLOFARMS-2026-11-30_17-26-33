@@ -7,6 +7,9 @@ public class HeldItem : MonoBehaviour
     [Tooltip("How the arm holds it: only idle, walk, run and draw are used. Empty = the normal hold.")]
     [SerializeField] private GunAnimations animations;
 
+    [Tooltip("Metres: X = outwards, Y = up, Z = forwards. Moves the arm and item in first person only, e.g. down for something big.")]
+    [SerializeField] private Vector3 firstPersonArmOffset;
+
     [Header("Fine tuning, for the right hand")]
     [Tooltip("Metres: X = away from the body, Y = up, Z = forwards")]
     [SerializeField] private Vector3 position;
@@ -19,6 +22,11 @@ public class HeldItem : MonoBehaviour
     [SerializeField] private ArmAnimations awayPose;
     public GunAnimations Animations => animations;
     public ArmAnimations AwayPose => awayPose;
+
+    public Vector3 FirstPersonArmOffset => firstPersonArmOffset;
+
+    private Vector3 normalScale, normalPosition;
+    private float top;   // how far the item reaches above the hand
 
     // hand: 0 = left, 1 = right. playerScale: the player's current size, so the item grows and shrinks with them.
     public void AttachTo(Transform handBone, int hand, float playerScale)
@@ -38,6 +46,27 @@ public class HeldItem : MonoBehaviour
         transform.localScale = Vector3.one / boneScale;
         transform.localPosition = (Fist + facing * offset) / boneScale;
         transform.localRotation = facing * turn;
+
+        normalScale = transform.localScale;
+        normalPosition = transform.localPosition;
+        top = 0f;
+        foreach (MeshFilter mesh in GetComponentsInChildren<MeshFilter>(true))
+        {
+            Bounds b = mesh.sharedMesh.bounds;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                top = Mathf.Max(top, transform.InverseTransformPoint(mesh.transform.TransformPoint(corner)).y);
+            }
+        }
+    }
+
+    // 1 = normal. With keepTop a bigger item grows downwards, so it doesn't fill the player's own view.
+    public void SetSize(float size, bool keepTop)
+    {
+        transform.localScale = normalScale * size;
+        transform.localPosition = normalPosition;
+        if (keepTop && size > 1f) transform.localPosition -= transform.localRotation * Vector3.up * (top * (size - 1f) * normalScale.y);
     }
 
     public void Show(bool visible) => gameObject.SetActive(visible);

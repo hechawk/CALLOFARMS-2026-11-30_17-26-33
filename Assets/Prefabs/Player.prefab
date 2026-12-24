@@ -223,6 +223,8 @@ GameObject:
   - component: {fileID: 3139344454774054306}
   - component: {fileID: 990119212880236605}
   - component: {fileID: 7903484699411711615}
+  - component: {fileID: 752926505543471083}
+  - component: {fileID: 5665458390159492257}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -298,6 +300,7 @@ MonoBehaviour:
   crouchHeight: 1.5
   crouchEyeDrop: 0.3
   burrowSpeed: 8
+  pullAcceleration: 110
 --- !u!114 &8348777731469018331
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -532,9 +535,9 @@ MonoBehaviour:
   SyncRotAngleX: 1
   SyncRotAngleY: 1
   SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 1
-  SyncScaleZ: 1
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
   PositionThreshold: 0.001
   RotAngleThreshold: 0.01
   ScaleThreshold: 0.01
@@ -725,6 +728,36 @@ MonoBehaviour:
   cameraTime: 0.2
   minPitch: 8
   maxPitch: 80
+--- !u!114 &752926505543471083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1601b05c70edaa146b59b165fe534c06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerShield
+  ShowTopMostFoldoutHeaderGroup: 1
+  eye: {fileID: 8443913816848686841}
+  sparksPrefab: {fileID: 5327598852836230638, guid: ee96119cbbce19e31a882c6d6a2d85a8, type: 3}
+  blockSparks: 12
+  breakSparks: 50
+--- !u!114 &5665458390159492257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 785b5566a26d3756ea90fd39664a8916, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGrenades
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

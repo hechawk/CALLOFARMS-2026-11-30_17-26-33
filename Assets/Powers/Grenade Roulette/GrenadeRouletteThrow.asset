@@ -12,16 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: GrenadeRouletteThrow
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 2
+  cooldown: 2.5
   cost: 0
-  chargeTime: 1
+  chargeTime: 0.8
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: b384d546a6b1489f0acd1c9621f1bc10, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 1
   animations: {fileID: 11400000, guid: 5566001cc9b177af685bbb6b91e7e7bd, type: 2}
