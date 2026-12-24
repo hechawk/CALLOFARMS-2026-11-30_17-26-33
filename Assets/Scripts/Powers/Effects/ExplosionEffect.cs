@@ -7,6 +7,8 @@ using UnityEngine;
 public class ExplosionEffect : PowerEffect
 {
     public float radius = 5f;
+    [Tooltip("Off = nothing happens to the player who used it")]
+    public bool affectsSelf = true;
 
     [Header("Damage")]
     public float damage = 70f;
@@ -42,6 +44,7 @@ public class ExplosionEffect : PowerEffect
             if (target == null || !seen.Add(target.gameObject) || !IsExposed(ctx.point, body, target.transform)) continue;
 
             bool isSelf = ctx.net != null && target.gameObject == ctx.net.gameObject;
+            if (isSelf && !affectsSelf) continue;
             float closeness = 1f - Mathf.Clamp01(Vector3.Distance(ctx.point, body.ClosestPoint(ctx.point)) / radius);
             if (Affect(ctx, target, closeness, isSelf) && !isSelf) hitSomeone = true;
         }
@@ -72,7 +75,7 @@ public class ExplosionEffect : PowerEffect
             else if (target.TryGetComponent(out ISizeChangeable size)) { size.ServerChangeScale(info); affected = true; }
         }
 
-        if (!shielded && (knockBack > 0f || knockUp > 0f) && target.TryGetComponent(out Movement movement) && !movement.Burrowed)
+        if (!shielded && (knockBack > 0f || knockUp > 0f) && target.TryGetComponent(out Movement movement) && !movement.Transformed)
         {
             // A direct hit pushes them the way it was flying, otherwise it's away from the blast
             bool direct = ctx.targets.Exists(t => t != null && t.transform.IsChildOf(target.transform));

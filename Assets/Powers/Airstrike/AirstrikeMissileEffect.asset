@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 141f8abb813fdb10880840cfbefd8936, type: 3}
+  m_Name: AirstrikeMissileEffect
+  m_EditorClassIdentifier: Assembly-CSharp::MissileEffect
+  height: 30
+  minHeight: 8
+  hop: 5
+  onLand:
+  - {fileID: 11400000, guid: ef218f7051c4b6ce2977837d7f78ee2c, type: 2}
+  - {fileID: 11400000, guid: 8545b06cb1f2722e7b2454640439ec6a, type: 2}

@@ -471,7 +471,7 @@ public class GameHUD : MonoBehaviour
 
         bool ended = MatchManager.Instance != null && MatchManager.Instance.State.Value == MatchState.Ended;
         bool aiming = powers != null && powers.AimingHand >= 0;   // the gun's sights take over
-        bool show = !health.IsDead && !ended && !aiming && !movement.Burrowed;
+        bool show = !health.IsDead && !ended && !aiming && !movement.Transformed;
         if (crosshair.activeSelf != show) crosshair.SetActive(show);
     }
 

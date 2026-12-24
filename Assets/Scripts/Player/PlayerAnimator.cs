@@ -217,6 +217,8 @@ public class PlayerAnimator : MonoBehaviour
         if (airTimer > AirTime || (!movement.Grounded && movement.VerticalVelocity > 1f)) pose |= PoseFlags.Airborne;
         if (movement.Crouched) pose |= PoseFlags.Crouched;
         if (movement.Burrowed) pose |= PoseFlags.Burrowed;
+        if (movement.Missile == MissilePhase.Rising) pose |= PoseFlags.MissileUp;
+        if (movement.Missile == MissilePhase.Falling) pose |= PoseFlags.MissileDown;
         if (powers != null && powers.AimingHand == 0) pose |= PoseFlags.AimLeft;
         if (powers != null && powers.AimingHand == 1) pose |= PoseFlags.AimRight;
 

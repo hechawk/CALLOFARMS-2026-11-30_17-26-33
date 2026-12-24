@@ -40,6 +40,19 @@ public class Movement : MonoBehaviour
     // Underground. The server decides; the owner hears about it with their position.
     public bool Burrowed { get; private set; }
     [SerializeField] float burrowSpeed = 8f;
+
+    [Header("As a missile, metres per second")]
+    [SerializeField] float missileRise = 40f;
+    [SerializeField] float missileFall = 32f;
+    [SerializeField] float missileSteer = 18f;
+
+    // The server decides; the owner hears about it with their position
+    public MissilePhase Missile { get; private set; }
+    public bool MissileStopped { get; private set; }   // hit a ceiling going up, or anything going down
+
+    // Can't use powers, be thrown or be pulled
+    public bool Transformed => Burrowed || Missile != MissilePhase.None;
+
     float slowed = 1f;   // e.g. while blocking. Below 1 they can't sprint either.
 
     // Being pulled along a rope. The server decides; the owner hears about it with their position.
@@ -120,6 +133,7 @@ public class Movement : MonoBehaviour
         dashTimeLeft = 0f;
         pulled = false;
         puller = null;
+        Missile = MissilePhase.None;
         SetCrouched(false);
     }
 
@@ -184,6 +198,7 @@ public class Movement : MonoBehaviour
                 crouched = Crouched,
                 burrowed = Burrowed,
                 slowed = slowed,
+                missile = Missile,
                 pulled = pulled,
                 pullPoint = pullPoint,
                 pullSpeed = pullSpeed
@@ -201,6 +216,7 @@ public class Movement : MonoBehaviour
 
         SetBurrowed(state.burrowed);
         slowed = state.slowed;
+        Missile = state.missile;
         pulled = state.pulled;
         pullPoint = state.pullPoint;
         pullSpeed = state.pullSpeed;
@@ -240,6 +256,27 @@ public class Movement : MonoBehaviour
         netTransform.Teleport(position, transform.rotation, transform.localScale);
     }
 
+    public void ServerSetMissile(MissilePhase phase)
+    {
+        if (!net.IsServer) return;
+        Missile = phase;
+        MissileStopped = false;
+    }
+
+    void SimulateMissile(in InputPayload input)
+    {
+        float dt = Time.fixedDeltaTime;
+        bool rising = Missile == MissilePhase.Rising;
+        Vector2 move = rising ? Vector2.zero : Vector2.ClampMagnitude(input.move, 1f);
+        Vector3 steer = (transform.right * move.x + transform.forward * move.y) * missileSteer;
+
+        verticalVelocity = Mathf.MoveTowards(verticalVelocity, rising ? missileRise : -missileFall, 140f * dt);
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, steer, 80f * dt);
+        CollisionFlags hit = cc.Move((horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+        MissileStopped = (hit & (rising ? CollisionFlags.Above : CollisionFlags.Below)) != 0;
+        Grounded = false;
+    }
+
     // 1 = back to normal
     public void ServerSetSlowed(float multiplier)
     {
@@ -256,16 +293,118 @@ public class Movement : MonoBehaviour
         if (Burrowed == burrowed) return;
         Burrowed = burrowed;
 
-        // Shots and other players pass over someone underground
+        // Shots and other players pass over someone underground, and they pass under walls. SimulateBurrow follows the ground.
         cc.detectCollisions = !burrowed;
-        cc.excludeLayers = burrowed ? 1 << gameObject.layer : 0;
+        cc.excludeLayers = burrowed ? ~0 : 0;
+        dashTimeLeft = 0f;
     }
+
+    // ---------------- Underground ----------------
+
+    const float LedgeHeight = 0.04f;   // any bigger jump in height is a ledge
+    static readonly float[] slideAngles = { 0f, 30f, -30f, 60f, -60f, 80f, -80f };
+    static readonly RaycastHit[] above = new RaycastHit[32], below = new RaycastHit[32];
+
+    int Scenery => ~((1 << gameObject.layer) | (1 << 2));
+    float FeetOffset => ((cc.height * 0.5f - cc.center.y) + cc.skinWidth) * transform.lossyScale.y;
+
+    // Glide along the ground: under anything standing on it, up and down slopes, but not over a ledge
+    void SimulateBurrow(in InputPayload input)
+    {
+        verticalVelocity = 0f;
+        Vector3 feet = transform.position + Vector3.down * FeetOffset;
+        Grounded = GroundUnder(feet, out RaycastHit ground);
+        if (!Grounded) { horizontalVelocity = Vector3.zero; return; }
+
+        Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
+        Vector3 target = (transform.right * move.x + transform.forward * move.y) * burrowSpeed;
+        float rate = move.sqrMagnitude > 0.001f ? groundAcceleration : groundDeceleration;
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, target, rate * Time.fixedDeltaTime);
+
+        // Straight on if possible, otherwise slide along the edge
+        Vector3 next = ground.point, velocity = Vector3.zero;
+        if (horizontalVelocity.sqrMagnitude > 0.0001f)
+            foreach (float angle in slideAngles)
+            {
+                Vector3 tryVelocity = Quaternion.Euler(0f, angle, 0f) * horizontalVelocity * Mathf.Cos(angle * Mathf.Deg2Rad);
+                if (!CanGlide(ground, tryVelocity * Time.fixedDeltaTime, out Vector3 point)) continue;
+                next = point;
+                velocity = tryVelocity;
+                break;
+            }
+
+        horizontalVelocity = velocity;
+        cc.Move(next + Vector3.up * FeetOffset - transform.position);
+    }
+
+    public bool IsOverGround => GroundUnder(transform.position + Vector3.down * FeetOffset, out _);
+
+    bool GroundUnder(Vector3 feet, out RaycastHit ground)
+    {
+        float scale = transform.lossyScale.y;
+        return Physics.Raycast(feet + Vector3.up * (0.1f * scale), Vector3.down, out ground, 0.6f * scale, Scenery, QueryTriggerInteraction.Ignore);
+    }
+
+    // A ray that starts inside something ignores it, so this finds the floor beneath walls and boxes
+    bool CanGlide(in RaycastHit from, Vector3 step, out Vector3 point)
+    {
+        float steepest = step.magnitude * Mathf.Tan(cc.slopeLimit * Mathf.Deg2Rad) + LedgeHeight;
+        Vector3 to = from.point + step;
+        // First high enough for a slope going up, then lower to look beneath a small step
+        return Lands(from, to, steepest, steepest, step.magnitude, out point) || Lands(from, to, LedgeHeight, steepest, step.magnitude, out point);
+    }
+
+    bool Lands(in RaycastHit from, Vector3 to, float up, float down, float distance, out Vector3 point)
+    {
+        point = default;
+        if (!Physics.Raycast(to + Vector3.up * up, Vector3.down, out RaycastHit hit, up + down, Scenery, QueryTriggerInteraction.Ignore)) return false;
+        point = hit.point;
+
+        // The height may only change as much as the slope explains
+        float slope = Mathf.Max(Vector3.Angle(from.normal, Vector3.up), Vector3.Angle(hit.normal, Vector3.up));
+        if (slope > cc.slopeLimit + 0.5f) return false;
+        return Mathf.Abs(hit.point.y - from.point.y) <= distance * Mathf.Tan(slope * Mathf.Deg2Rad) + LedgeHeight;
+    }
+
+    // Is there a floor and enough room to stand here, at about the height we're at now?
+    public bool CanStandAt(Vector3 spot, out Vector3 position)
+    {
+        position = default;
+        if (!GroundUnder(spot + Vector3.down * FeetOffset, out RaycastHit ground)) return false;
+        float slope = Vector3.Angle(ground.normal, Vector3.up);
+        if (slope > cc.slopeLimit) return false;
+
+        // On a slope a round bottom doesn't reach the ground in the middle
+        float scale = transform.lossyScale.y, radius = cc.radius * scale;
+        Vector3 feet = ground.point + Vector3.up * (cc.skinWidth * scale + radius * (1f / Mathf.Cos(slope * Mathf.Deg2Rad) - 1f));
+        position = ground.point + Vector3.up * (feet.y - ground.point.y - cc.skinWidth * scale + FeetOffset);
+
+        Vector3 top = feet + Vector3.up * (standHeight * scale - radius);
+        return !Physics.CheckCapsule(feet + Vector3.up * radius, top, radius, Scenery, QueryTriggerInteraction.Ignore) && !IsInsideSomething(feet);
+    }
+
+    // Mesh colliders are hollow, so an overlap check misses them from the inside.
+    // Inside means there's a top above us, but no underside.
+    bool IsInsideSomething(Vector3 point)
+    {
+        const float Height = 100f;
+        int tops = Physics.RaycastNonAlloc(point + Vector3.up * Height, Vector3.down, above, Height, Scenery, QueryTriggerInteraction.Ignore);
+        int undersides = Physics.RaycastNonAlloc(point, Vector3.up, below, Height, Scenery, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < tops; i++)
+        {
+            bool open = false;
+            for (int j = 0; j < undersides && !open; j++) open = below[j].collider == above[i].collider;
+            if (!open) return true;
+        }
+        return false;
+    }
+
 
     // Pulls the player straight towards a point, instead of walking and falling. Call it again to move the point.
     // False if something else is already pulling them.
     public bool ServerPull(Object by, Vector3 point, float speed)
     {
-        if (!net.IsServer || IsDead || (puller != null && puller != by)) return false;
+        if (!net.IsServer || IsDead || Transformed || (puller != null && puller != by)) return false;
         puller = by;
         pulled = true;
         pullPoint = point;
@@ -296,7 +435,7 @@ public class Movement : MonoBehaviour
     // Throws the player: up and away from an explosion, for example. They can steer against it in the air.
     public void ServerLaunch(Vector3 velocity)
     {
-        if (!net.IsServer || IsDead) return;
+        if (!net.IsServer || IsDead || Missile != MissilePhase.None) return;
         dashTimeLeft = 0f;
         verticalVelocity = velocity.y;
         horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
@@ -319,12 +458,15 @@ public class Movement : MonoBehaviour
 
         if (IsDead) return;   // the controller is off, so there is nothing to move
 
-        if (input.buttons.Has(Buttons.Crouch) && !Burrowed) SetCrouched(true);
+        if (Burrowed) { SetCrouched(false); SimulateBurrow(input); return; }
+
+        if (input.buttons.Has(Buttons.Crouch) && !Transformed) SetCrouched(true);
         else if (Crouched && HasHeadroom()) SetCrouched(false);
 
+        if (Missile != MissilePhase.None) { SimulateMissile(input); return; }
         if (pulled) { SimulatePull(); return; }
 
-        float speed = Burrowed ? burrowSpeed : Crouched ? crouchSpeed
+        float speed = Crouched ? crouchSpeed
             : slowed < 1f ? movementSpeed * slowed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
         Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
@@ -336,7 +478,7 @@ public class Movement : MonoBehaviour
         if (grounded)
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (input.buttons.Has(Buttons.Jump) && !Burrowed)
+            if (input.buttons.Has(Buttons.Jump))
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
         }
 

@@ -85,7 +85,7 @@ public class PowerController : MonoBehaviour
     // Right click aims, but only if the arm has a gun and nothing else on right click
     int AimHand(int hand, bool held)
     {
-        if (!held || Time.time < shownReloadEnd[hand] || movement.Burrowed || (health != null && health.IsDead)) return -1;
+        if (!held || Time.time < shownReloadEnd[hand] || movement.Transformed || (health != null && health.IsDead)) return -1;
         var part = hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm;
         return PowerAt(part, 1) == null && GunIn(part) != null ? hand : -1;
     }
@@ -164,7 +164,7 @@ public class PowerController : MonoBehaviour
 
     void TryUse(int slot, bool held, bool edge, InputPayload input)
     {
-        if ((health != null && health.IsDead) || movement.Burrowed) return;
+        if ((health != null && health.IsDead) || movement.Transformed) return;
 
         var power = equipped[slot];
         if (power == null) return;
@@ -249,7 +249,7 @@ public class PowerController : MonoBehaviour
 
     void OnServerAction(PlayerAction action, int arg)
     {
-        if ((health != null && health.IsDead) || movement.Burrowed) return;
+        if ((health != null && health.IsDead) || movement.Transformed) return;
         if (action != PlayerAction.Reload) return;
         for (int hand = 0; hand < Hands; hand++)
             if ((arg & (1 << hand)) != 0)
