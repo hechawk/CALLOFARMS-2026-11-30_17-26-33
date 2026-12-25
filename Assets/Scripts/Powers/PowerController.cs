@@ -144,6 +144,8 @@ public class PowerController : MonoBehaviour
             {
                 reloading[s] = false;
                 if (equipped[s] != null) SetAmmo(s, equipped[s].magazineSize);
+        if (movement.Stopped) return;   // cooldowns, reloads and charges wait too
+
             }
         }
 
@@ -264,7 +266,7 @@ public class PowerController : MonoBehaviour
 
     void OnServerAction(PlayerAction action, int arg)
     {
-        if ((health != null && health.IsDead) || !movement.CanAct) return;
+        if ((health != null && health.IsDead) || !movement.CanAct || movement.Stopped) return;
         if (action != PlayerAction.Reload) return;
         for (int hand = 0; hand < Hands; hand++)
             if ((arg & (1 << hand)) != 0 && !disarm.IsTaken(hand))

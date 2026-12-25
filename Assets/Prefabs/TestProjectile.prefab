@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -4631614159766111797}
   - component: {fileID: 9033696417589136227}
   - component: {fileID: 866341520347524384}
+  - component: {fileID: 8340028990868521671}
   m_Layer: 0
   m_Name: TestProjectile
   m_TagString: Untagged
@@ -200,3 +201,20 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 1
+--- !u!114 &8340028990868521671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7445322260212735245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833b6a261a0bbfe0094418ff354b3fdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tempo
+  ShowTopMostFoldoutHeaderGroup: 1
+  animators: []
+  lookPrefab: {fileID: 3605384767245640474, guid: 0e9efdc21d6561ddf84c8e4053be5c60, type: 3}
+  lookCentre: {x: 0, y: 0, z: 0}
+  lookSize: 2.3333333

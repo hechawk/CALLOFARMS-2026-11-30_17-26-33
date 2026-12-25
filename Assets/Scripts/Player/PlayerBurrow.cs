@@ -90,7 +90,7 @@ public class PlayerBurrow : MonoBehaviour
 
     private void OnServerInput(InputPayload input)
     {
-        if (!movement.Burrowed) return;
+        if (!movement.Burrowed || movement.Stopped) return;
 
         timeUnder += Time.fixedDeltaTime;
         timeOffGround = movement.Grounded ? 0f : timeOffGround + Time.fixedDeltaTime;

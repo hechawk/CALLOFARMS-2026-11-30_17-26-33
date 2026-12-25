@@ -90,7 +90,7 @@ public class PlayerMissile : MonoBehaviour
 
     private void OnServerInput(InputPayload input)
     {
-        if (!flying) return;
+        if (!flying || movement.Stopped) return;
         time += Time.fixedDeltaTime;
 
         if (health.IsDead) ServerEnd(false);

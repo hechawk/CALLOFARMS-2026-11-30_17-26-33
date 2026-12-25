@@ -52,6 +52,11 @@ public class PlayerNetwork : NetworkBehaviour
     float inputCredits = MaxCredits;
     double lastCreditTime;
 
+    Tempo tempo;
+    InputPayload lastInput;   // server: the last one that counted
+
+    void Awake() => tempo = GetComponent<Tempo>();
+
     public override void OnNetworkSpawn()
     {
         lastCreditTime = Time.realtimeSinceStartupAsDouble;
@@ -84,7 +89,17 @@ public class PlayerNetwork : NetworkBehaviour
         for (int i = 0; i < steps && serverQueue.Count > 0 && inputCredits >= 1f; i++)
         {
             inputCredits -= 1f;
-            ServerInputProcessed?.Invoke(serverQueue.Dequeue());
+            InputPayload input = serverQueue.Dequeue();
+
+            // While time is stopped they keep holding what they held and looking where they looked, so everything carries on after it
+            if (tempo.Stopped)
+            {
+                int seq = input.seq;
+                input = lastInput;
+                input.seq = seq;
+            }
+            lastInput = input;
+            ServerInputProcessed?.Invoke(input);
         }
     }
 

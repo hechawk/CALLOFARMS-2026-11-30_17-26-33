@@ -32,7 +32,7 @@ public class Movement : MonoBehaviour
     bool jumpQueued;
 
     // Read by the camera effects
-    public Vector3 HorizontalVelocity => horizontalVelocity;
+    public Vector3 HorizontalVelocity => Stopped ? Vector3.zero : horizontalVelocity;
     public float VerticalVelocity => verticalVelocity;
     public bool Grounded { get; private set; }
     public bool Crouched { get; private set; }
@@ -59,6 +59,11 @@ public class Movement : MonoBehaviour
 
     public bool CanAct => !Transformed && !Trapped;
 
+    // Time is slowed or stopped for them. The server decides; the owner hears about it with their position.
+    Tempo tempo;
+    float pace = 1f;
+    public bool Stopped => net.IsServer ? tempo.Stopped : pace <= 0f;
+
     float slowed = 1f;   // e.g. while blocking. Below 1 they can't sprint either.
 
     // Being pulled along a rope. The server decides; the owner hears about it with their position.
@@ -77,6 +82,7 @@ public class Movement : MonoBehaviour
     {
         net = GetComponent<PlayerNetwork>();
         health = GetComponent<Health>();
+        tempo = GetComponent<Tempo>();
         cc = GetComponent<CharacterController>();
         netTransform = GetComponent<NetworkTransform>();
         controls = new InputSystem_Actions();
@@ -192,6 +198,7 @@ public class Movement : MonoBehaviour
     // Server: authoritative step, then reply to the owner.
     void OnServerInput(InputPayload input)
     {
+        pace = tempo.Pace;
         Simulate(input);
 
         if (!net.IsOwner)
@@ -205,6 +212,7 @@ public class Movement : MonoBehaviour
                 crouched = Crouched,
                 burrowed = Burrowed,
                 slowed = slowed,
+                pace = pace,
                 missile = Missile,
                 floating = floating,
                 pulled = pulled,
@@ -224,6 +232,7 @@ public class Movement : MonoBehaviour
 
         SetBurrowed(state.burrowed);
         slowed = state.slowed;
+        pace = state.pace;
         Missile = state.missile;
         floating = state.floating;
         pulled = state.pulled;
@@ -514,6 +523,8 @@ public class Movement : MonoBehaviour
 
     void Simulate(in InputPayload input)
     {
+        if (pace <= 0f && !IsDead) return;   // hangs there with the speed it had
+
         transform.rotation = Quaternion.Euler(0f, input.yaw, 0f);
 
         if (IsDead) return;   // the controller is off, so there is nothing to move
@@ -530,6 +541,7 @@ public class Movement : MonoBehaviour
         float speed = Crouched ? crouchSpeed
             : slowed < 1f ? movementSpeed * slowed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
+        speed *= pace;
         Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
 

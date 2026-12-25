@@ -23,7 +23,10 @@ public class Bubble : NetworkBehaviour, IDamageable, ISizeChangeable
     private Health caughtHealth;
     private bool popped;
 
+    private Tempo tempo;
     private float shown = 0.1f;
+
+    private void Awake() => tempo = GetComponent<Tempo>();
 
     private const float WallRadius = 0.25f;   // smaller than it looks, so it doesn't pop on the floor it floats over
     private const float RoomInside = 1.35f;   // smallest radius a normal sized player fits in
@@ -69,8 +72,9 @@ public class Bubble : NetworkBehaviour, IDamageable, ISizeChangeable
 
     private void FixedUpdate()
     {
-        if (!IsServer || !IsSpawned || popped) return;
-        age += Time.fixedDeltaTime;
+        if (!IsServer || !IsSpawned || popped || tempo.Stopped) return;
+        float dt = Time.fixedDeltaTime * tempo.Pace;
+        age += dt;
 
         if (caughtHealth is not null)
         {
@@ -79,7 +83,7 @@ public class Bubble : NetworkBehaviour, IDamageable, ISizeChangeable
             return;
         }
 
-        float step = speed * Time.fixedDeltaTime;
+        float step = speed * dt;
         if (age >= settings.flyTime || HitsWall(step)) { ServerPop(); return; }
         transform.position += direction * step;
         TryCatch();

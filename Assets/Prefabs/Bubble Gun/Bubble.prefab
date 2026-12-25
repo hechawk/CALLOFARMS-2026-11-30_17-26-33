@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5182869524175231389}
   - component: {fileID: 1160259104278170782}
   - component: {fileID: 2354145399617067581}
+  - component: {fileID: 5731645312758684044}
   m_Layer: 2
   m_Name: Bubble
   m_TagString: Untagged
@@ -146,6 +147,23 @@ MonoBehaviour:
   look: {fileID: 6544407154595534007}
   shell: {fileID: 5182869524175231389}
   popLook: {fileID: 439407845485952815, guid: 1f3fdd6383edf573ab4df9d46b10f042, type: 3}
+--- !u!114 &5731645312758684044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245824855481893858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833b6a261a0bbfe0094418ff354b3fdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tempo
+  ShowTopMostFoldoutHeaderGroup: 1
+  animators: []
+  lookPrefab: {fileID: 3605384767245640474, guid: 0e9efdc21d6561ddf84c8e4053be5c60, type: 3}
+  lookCentre: {x: 0, y: 0, z: 0}
+  lookSize: 1.2
 --- !u!1 &7322036087672775702
 GameObject:
   m_ObjectHideFlags: 0

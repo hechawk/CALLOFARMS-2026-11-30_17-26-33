@@ -29,12 +29,16 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     private TurretGun gun;          // server only
     private SmoothSize shown;
     private PowerBeam tracer;
+    private Tempo tempo;
+    private float clock;            // for looking around
     private float returnedPart;     // 0 = just called, 1 = in the hand
     private readonly Footing footing = new();
 
     private const float FiringAngle = 6f;
     private const float SmokeBelow = 0.4f;
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+
+    private void Awake() => tempo = GetComponent<Tempo>();
 
     // ---------------- Server ----------------
 
@@ -58,11 +62,12 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
 
     private void FixedUpdate()
     {
-        if (!IsSpawned || returning.Value) return;
+        if (!IsSpawned || returning.Value || tempo.Stopped) return;
         footing.Step(transform, 0.3f, 0.05f, false);   // every client works this out by itself, from the same buildings
         if (IsServer && transform.position.y < -40f) NetworkObject.Despawn();
         if (!IsServer || gun == null || !IsSpawned) return;
 
+        gun.Advance(Time.fixedDeltaTime * tempo.Pace);
         bool found = gun.Track(head.position, head.forward, 180f, this);
         if (target.Value.TryGet(out NetworkObject current) != found || (found && current != TargetObject))
             target.Value = found ? new NetworkObjectReference(TargetObject) : default;
@@ -103,12 +108,13 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     private void Turn()
     {
         Vector3 towards;
-        float speed = owner.Settings.turnSpeed;
+        float speed = owner.Settings.turnSpeed * tempo.Pace;
+        clock += Time.deltaTime * tempo.Pace;
         if (target.Value.TryGet(out NetworkObject enemy))
             towards = (IsServer && gun.Target != null ? gun.AimPoint : enemy.transform.position) - head.position;
         else
         {
-            towards = Quaternion.AngleAxis(Mathf.Sin(Time.time * 0.8f) * 50f, transform.up) * transform.forward;   // looking around
+            towards = Quaternion.AngleAxis(Mathf.Sin(clock * 0.8f) * 50f, transform.up) * transform.forward;   // looking around
             speed *= 0.4f;
         }
         if (towards.sqrMagnitude > 0.001f)
@@ -119,10 +125,10 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     {
         foreach (Collider solid in solids) solid.enabled = false;
         Vector3 hand = owner.HandPosition;
-        float left = Vector3.Distance(transform.position, hand), step = owner.Settings.returnSpeed * Time.deltaTime;
+        float left = Vector3.Distance(transform.position, hand), step = owner.Settings.returnSpeed * tempo.Pace * Time.deltaTime;
         returnedPart = Mathf.Clamp01(Mathf.Max(returnedPart, 1f - left / 4f));   // shrinks over the last metres
         transform.position = Vector3.MoveTowards(transform.position, hand, step);
-        transform.Rotate(0f, 720f * Time.deltaTime, 0f, Space.World);
+        transform.Rotate(0f, 720f * tempo.Pace * Time.deltaTime, 0f, Space.World);
         if (IsServer && left <= step + 0.3f) NetworkObject.Despawn();
     }
 

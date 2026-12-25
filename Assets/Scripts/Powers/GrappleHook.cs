@@ -16,11 +16,13 @@ public class GrappleHook : NetworkBehaviour
     private readonly NetworkVariable<Vector3> hookedOffset = new();
 
     private SizeModifiable size;
+    private Tempo tempo;
     private float ropeWidth;
 
     private void Awake()
     {
         size = GetComponent<SizeModifiable>();
+        tempo = GetComponent<Tempo>();
         ropeWidth = rope.widthMultiplier;
     }
 
@@ -77,7 +79,7 @@ public class GrappleHook : NetworkBehaviour
 
     private void FixedUpdate()
     {
-        if (!IsServer || !IsSpawned) return;
+        if (!IsServer || !IsSpawned || tempo.Stopped || ownerMovement.Stopped || (target != null && target.Stopped)) return;
         if (owner == null || !owner.IsSpawned || ownerHealth.IsDead) { NetworkObject.Despawn(); return; }
 
         phaseTime += Time.fixedDeltaTime;
@@ -100,7 +102,7 @@ public class GrappleHook : NetworkBehaviour
 
     private void Fly()
     {
-        float step = Mathf.Min(settings.speed * Time.fixedDeltaTime, settings.range - flown);
+        float step = Mathf.Min(settings.speed * tempo.Pace * Time.fixedDeltaTime, settings.range - flown);
         if (step <= 0f) { ServerReturn(); return; }
 
         if (!TryHit(step, out RaycastHit hit))

@@ -39,6 +39,11 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     // 0 = dead, 1 = full
     public float Strength { get; private set; } = 1f;
 
+    private Tempo tempo;
+    private float clock;            // its own, because time can be slowed or stopped for it
+
+    private void Awake() => tempo = GetComponent<Tempo>();
+
     private const float LookInterval = 0.25f;
     private const float GiveUpTime = 2f, IgnoreTime = 3f;
     private const float GrowStep = 0.02f;       // so its size isn't sent all the time
@@ -85,7 +90,8 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
 
     private void FixedUpdate()
     {
-        if (!IsServer || !IsSpawned || settings == null) return;
+        if (!IsServer || !IsSpawned || settings == null || tempo.Stopped) return;
+        clock += Time.fixedDeltaTime * tempo.Pace;
 
         if (!hatched.Value)
         {
@@ -101,7 +107,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     private void Grow()
     {
         if (size.Value >= settings.fullSize) return;
-        grown += (settings.fullSize - settings.startSize) / settings.growTime * Time.fixedDeltaTime;
+        grown += (settings.fullSize - settings.startSize) / settings.growTime * Time.fixedDeltaTime * tempo.Pace;
         if (grown < GrowStep) return;
         size.Value = Mathf.Min(size.Value + grown, settings.fullSize);
         grown = 0f;
@@ -111,33 +117,33 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     private bool Hunt()
     {
         if (target != null && !CanHunt(target)) target = null;
-        if (Time.time >= nextLook)
+        if (clock >= nextLook)
         {
-            nextLook = Time.time + LookInterval;
+            nextLook = clock + LookInterval;
             Movement nearest = FindEnemy();
-            if (nearest != target) { target = nearest; triedSince = Time.time; }
+            if (nearest != target) { target = nearest; triedSince = clock; }
         }
         if (target == null) return false;
 
         if (CanBite(target, 1f))
         {
-            triedSince = Time.time;
+            triedSince = clock;
             walker.Stand();
-            walker.TurnTo(target.transform.position - transform.position, settings.turnSpeed);
-            if (Time.time >= nextBite && IsFacing(target))
+            walker.TurnTo(target.transform.position - transform.position, settings.turnSpeed * tempo.Pace);
+            if (clock >= nextBite && IsFacing(target))
             {
-                biteAt = Time.time + settings.windUp;
+                biteAt = clock + settings.windUp;
                 BiteRpc();
             }
             return true;
         }
 
-        walker.WalkTo(Feet(target), settings.speed, settings.turnSpeed);
-        if (walker.Reaches) triedSince = Time.time;
-        else if (Time.time - triedSince > GiveUpTime)
+        walker.WalkTo(Feet(target), settings.speed * tempo.Pace, settings.turnSpeed * tempo.Pace);
+        if (walker.Reaches) triedSince = clock;
+        else if (clock - triedSince > GiveUpTime)
         {
             unreachable = target;
-            ignoreUntil = Time.time + IgnoreTime;
+            ignoreUntil = clock + IgnoreTime;
             nextLook = 0f;
         }
         return true;
@@ -146,11 +152,11 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     private void Bite()
     {
         walker.Stand();
-        if (target != null) walker.TurnTo(target.transform.position - transform.position, settings.turnSpeed * 0.4f);
-        if (Time.time < biteAt) return;
+        if (target != null) walker.TurnTo(target.transform.position - transform.position, settings.turnSpeed * 0.4f * tempo.Pace);
+        if (clock < biteAt) return;
 
         biteAt = 0f;
-        nextBite = Time.time + settings.biteInterval - settings.windUp;
+        nextBite = clock + settings.biteInterval - settings.windUp;
         if (target == null || !CanHunt(target) || !CanBite(target, 1.15f) || !IsFacing(target)) return;
 
         bool hurt = target.GetComponent<Health>().ServerTakeDamage(new DamageInfo
@@ -179,7 +185,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
         if (distance > near + 1.5f || otherFloor || inViewTime > 0.6f) following = true;
         else if (wasFollowing && walker.Arrived && !inView) following = false;
 
-        if (following) walker.WalkTo(Feet(leader) + (leader.right * 0.85f - leader.forward * 0.5f) * near, settings.speed, settings.turnSpeed);
+        if (following) walker.WalkTo(Feet(leader) + (leader.right * 0.85f - leader.forward * 0.5f) * near, settings.speed * tempo.Pace, settings.turnSpeed * tempo.Pace);
         else walker.Stand();
     }
 
@@ -189,7 +195,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
         float closest = float.MaxValue;
         foreach (Movement player in FindObjectsByType<Movement>())
         {
-            if (!CanHunt(player) || (player == unreachable && Time.time < ignoreUntil)) continue;
+            if (!CanHunt(player) || (player == unreachable && clock < ignoreUntil)) continue;
             float distance = Vector3.Distance(transform.position, player.transform.position);
             if (player == target) distance -= 2f;   // doesn't keep changing its mind
             if (distance >= closest) continue;
@@ -223,6 +229,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     // ---------------- Every client ----------------
 
     private SmoothSize shown;
+    private float shownClock;
     private bool shownHatched;
     private float emerged;           // 0 = just out of the egg, 1 = full
     private float sinceBite = 10f, sinceRoar = 10f;
@@ -257,6 +264,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
         if (!IsSpawned) return;
         if (shown.MoveTowards(size.Value)) transform.localScale = Vector3.one * shown.Shown;
 
+        shownClock += Time.deltaTime * tempo.Pace;
         if (hatched.Value != shownHatched)
         {
             BreakApart(egg);
@@ -272,20 +280,20 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     // More and more as it gets bigger
     private void Wobble()
     {
-        float strength = Mathf.InverseLerp(0.3f, 2f, shown.Shown) * Mathf.Clamp01(Mathf.Sin(Time.time * 1.7f) * 3f - 1.6f);
-        egg.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 26f) * 7f * strength);
+        float strength = Mathf.InverseLerp(0.3f, 2f, shown.Shown) * Mathf.Clamp01(Mathf.Sin(shownClock * 1.7f) * 3f - 1.6f);
+        egg.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(shownClock * 26f) * 7f * strength);
     }
 
     private void Animate()
     {
         emerged = Mathf.MoveTowards(emerged, 1f, Time.deltaTime / 0.35f);
-        sinceBite += Time.deltaTime;
-        sinceRoar += Time.deltaTime;
+        sinceBite += Time.deltaTime * tempo.Pace;
+        sinceRoar += Time.deltaTime * tempo.Pace;
 
         float moved = Flat(transform.position - lastPosition).magnitude;
         lastPosition = transform.position;
         float speed = Time.deltaTime > 0f ? moved / Time.deltaTime : 0f;
-        walking = Mathf.Lerp(walking, Mathf.Clamp01(speed / 3f), 1f - Mathf.Exp(-10f * Time.deltaTime));
+        if (!tempo.Stopped) walking = Mathf.Lerp(walking, Mathf.Clamp01(speed / 3f), 1f - Mathf.Exp(-10f * Time.deltaTime));
         steps += moved / (stride * shown.Shown) * Mathf.PI * 2f;
 
         for (int i = 0; i < legs.Length; i++)
@@ -297,11 +305,11 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
         float back = Mathf.Clamp01(sinceBite / 0.25f) * Mathf.Clamp01((0.4f - sinceBite) / 0.1f);
         float forward = Mathf.Clamp01((sinceBite - 0.3f) / 0.08f) * Mathf.Clamp01((0.6f - sinceBite) / 0.2f);
         float roar = Mathf.Clamp01(sinceRoar / 0.15f) * Mathf.Clamp01((0.9f - sinceRoar) / 0.2f);
-        float breath = Mathf.Sin(Time.time * 2f);
+        float breath = Mathf.Sin(shownClock * 2f);
         model.localRotation = Quaternion.Euler(-10f * back + 14f * forward - 12f * roar + breath, 0f, 0f);
-        head.localRotation = Quaternion.Euler(-22f * back + 18f * forward - 25f * roar + 5f * Mathf.Sin(steps * 2f) * walking, 0f, roar * Mathf.Sin(Time.time * 40f) * 3f);
+        head.localRotation = Quaternion.Euler(-22f * back + 18f * forward - 25f * roar + 5f * Mathf.Sin(steps * 2f) * walking, 0f, roar * Mathf.Sin(shownClock * 40f) * 3f);
         jaw.localRotation = Quaternion.Euler(38f * Mathf.Max(back, roar) + 2f, 0f, 0f);
-        tail.localRotation = Quaternion.Euler(breath * 3f, Mathf.Sin(walking > 0.2f ? steps : Time.time * 1.5f) * 14f, 0f);
+        tail.localRotation = Quaternion.Euler(breath * 3f, Mathf.Sin(walking > 0.2f ? steps : shownClock * 1.5f) * 14f, 0f);
     }
 
     [Rpc(SendTo.ClientsAndHost)]

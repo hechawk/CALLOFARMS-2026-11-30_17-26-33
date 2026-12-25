@@ -80,6 +80,12 @@ public class PlayerMagnet : NetworkBehaviour
     private void FixedUpdate()
     {
         if (!IsServer || !IsSpawned) return;
+        if (movement.Stopped)
+        {
+            attractUntil += Time.fixedDeltaTime;
+            pullUntil += Time.fixedDeltaTime;
+            return;
+        }
         bool off = health.IsDead || !movement.CanAct;
 
         if (attracting.Value)

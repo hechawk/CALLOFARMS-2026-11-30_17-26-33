@@ -7,6 +7,10 @@ public class Airstrike : NetworkBehaviour
     [SerializeField] private Transform ring;
     [SerializeField] private float turnSpeed = 60f;
 
+    private Tempo tempo;
+
+    private void Awake() => tempo = GetComponent<Tempo>();
+
     // Server only
     private AirstrikeEffect settings;
     private PlayerNetwork owner;
@@ -24,10 +28,10 @@ public class Airstrike : NetworkBehaviour
 
     private void Update()
     {
-        ring.Rotate(0f, turnSpeed * Time.deltaTime, 0f, Space.Self);
+        ring.Rotate(0f, turnSpeed * tempo.Pace * Time.deltaTime, 0f, Space.Self);
         if (!IsServer || !IsSpawned || settings == null) return;
 
-        age += Time.deltaTime;
+        age += Time.deltaTime * tempo.Pace;
         while (launched < settings.missiles && age >= nextLaunch)
         {
             Launch();

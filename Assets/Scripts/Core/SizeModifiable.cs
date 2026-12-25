@@ -95,6 +95,17 @@ public class SizeModifiable : NetworkBehaviour, ISizeChangeable {
         return nearest;
     }
 
+    // For rays: something thrown that's in front of what it hit, or stuck in it, becomes the target instead.
+    // Someone with a hook in them is still hit themselves.
+    public static void AimAtLoose(PowerContext ctx) {
+        bool hitPlayer = ctx.targets.Exists(t => t.GetComponentInParent<Movement>() != null);
+        SizeModifiable loose = FindLoose(ctx.origin, ctx.aim, Vector3.Distance(ctx.origin, ctx.point) + (hitPlayer ? 0f : 0.3f));
+        if (loose == null) return;
+        ctx.point = loose.transform.position;
+        ctx.targets.Clear();
+        ctx.targets.Add(loose.gameObject);
+    }
+
     public void ServerResetScale() {
         if (!IsServer) return;
 

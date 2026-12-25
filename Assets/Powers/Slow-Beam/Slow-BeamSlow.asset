@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: Slow-BeamSlow
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 1
+  cooldown: 0.1
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,10 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
-  beamPrefab: {fileID: 0}
+  effects:
+  - {fileID: 11400000, guid: b92880c048871ca5082d9743346c8e54, type: 2}
+  - {fileID: 11400000, guid: ff93cf1aae3d3a8708f823c81859e978, type: 2}
+  beamPrefab: {fileID: 1021295766897969788, guid: 07d1b9ce5fa9b6f3ca70cf508858f412, type: 3}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: c323f0dc563ebc19dbaa5ac306e6e41e, type: 2}

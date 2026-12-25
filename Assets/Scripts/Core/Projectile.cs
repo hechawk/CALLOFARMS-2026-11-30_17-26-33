@@ -25,7 +25,13 @@ public class Projectile : NetworkBehaviour
     float grownTo = 1f;
     float Size => size != null ? size.Shown : 1f;
 
-    void Awake() => size = GetComponent<SizeModifiable>();
+    Tempo tempo;           // slowed or stopped in the air
+
+    void Awake()
+    {
+        size = GetComponent<SizeModifiable>();
+        tempo = GetComponent<Tempo>();
+    }
 
     // Server only: the ones in the air
     public static readonly List<Projectile> Flying = new();
@@ -57,19 +63,19 @@ public class Projectile : NetworkBehaviour
     // Server only. Bends the flight towards a point; call it every physics step.
     public void ServerBendTowards(Vector3 point, float acceleration)
     {
-        if (!IsServer || !IsMagnetic) return;
+        if (!IsServer || !IsMagnetic || tempo.Stopped) return;
         float speed = velocity.magnitude;
         Vector3 wanted = (point - transform.position).normalized * Mathf.Max(speed, 12f);   // also picks up a grenade lying on the ground
         acceleration *= Mathf.Max(1f, speed / 25f);   // fast ones have less time to turn
-        velocity = Vector3.MoveTowards(velocity, wanted, acceleration * Time.fixedDeltaTime);
+        velocity = Vector3.MoveTowards(velocity, wanted, acceleration * tempo.Pace * Time.fixedDeltaTime);
         if (data.gravityScale == 0f) velocity = velocity.normalized * speed;   // turns, without slowing down
     }
 
     void FixedUpdate()
     {
-        if (!IsServer || !launched) return;
+        if (!IsServer || !launched || tempo.Stopped) return;
 
-        float dt = Time.fixedDeltaTime;
+        float dt = Time.fixedDeltaTime * tempo.Pace;
         age += dt;
 
         // Expiry
@@ -156,7 +162,7 @@ public class Projectile : NetworkBehaviour
 
     static readonly Vector3[] Sides = { Vector3.down, Vector3.up, Vector3.left, Vector3.right, Vector3.back, Vector3.forward };
 
-    void Tumble() => transform.Rotate(velocity.magnitude * 60f * Time.fixedDeltaTime, 0f, 0f);
+    void Tumble() => transform.Rotate(velocity.magnitude * 60f * tempo.Pace * Time.fixedDeltaTime, 0f, 0f);
 
     bool TryGetHit(Vector3 dir, float dist, out RaycastHit best)
     {

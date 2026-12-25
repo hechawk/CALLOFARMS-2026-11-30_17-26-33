@@ -54,6 +54,8 @@ public class GameHUD : MonoBehaviour
     private PlayerShield shield;
     private PlayerTurret turret;
     private PlayerDino dino;
+    private Tempo tempo;
+    private Image slowTint;
     private bool playerBound;
     private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
 
@@ -116,6 +118,7 @@ public class GameHUD : MonoBehaviour
             }
 
             UpdatePowers();
+            UpdateTempo();
             UpdateCooldowns();
             UpdateDeath();
             UpdateCrosshair();
@@ -209,6 +212,7 @@ public class GameHUD : MonoBehaviour
         shield = obj.GetComponent<PlayerShield>();
         turret = obj.GetComponent<PlayerTurret>();
         dino = obj.GetComponent<PlayerDino>();
+        tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
         health.Changed += OnHealthChanged;
@@ -425,6 +429,28 @@ public class GameHUD : MonoBehaviour
             c.a = (i / 2 == hand) ? 1f : inactiveAlpha;   // slots 0-1 = left hand, 2-3 = right hand
             powerSlots[i].color = c;
         }
+    }
+
+    // A violet screen while time is slowed or stopped for the player, so they know why
+    private void UpdateTempo()
+    {
+        if (tempo.Stopped)   // cooldowns wait too
+            for (int i = 0; i < cooldownEnd.Length; i++) cooldownEnd[i] += Time.deltaTime;
+
+        if (slowTint == null)
+        {
+            if (tempo.Pace >= 1f) return;
+            slowTint = new GameObject("Slow Tint", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            var rt = (RectTransform)slowTint.transform;
+            rt.SetParent(healthSlider != null ? healthSlider.GetComponentInParent<Canvas>().transform : transform, false);
+            rt.SetAsFirstSibling();   // behind the rest of the HUD
+            Stretch(rt);
+            slowTint.raycastTarget = false;
+            slowTint.color = Color.clear;
+        }
+        float strength = Mathf.MoveTowards(slowTint.color.a, tempo.Stopped ? 0.35f : 0.25f * (1f - tempo.Pace), Time.deltaTime * 2f);
+        slowTint.color = new Color(0.55f, 0.35f, 1f, strength);
+        slowTint.enabled = strength > 0f;
     }
 
     private void UpdateCooldowns()

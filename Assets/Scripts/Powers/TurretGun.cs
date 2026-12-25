@@ -9,6 +9,7 @@ public class TurretGun
 
     private Movement target;
     private float nextLook, lockedOnAt, nextShot;
+    private float clock;   // its own, because time can be slowed or stopped for it
 
     private const float LookInterval = 0.2f;
     private static readonly RaycastHit[] hits = new RaycastHit[32];
@@ -34,8 +35,8 @@ public class TurretGun
         }
 
         target = null;
-        if (Time.time < nextLook) return false;
-        nextLook = Time.time + LookInterval;
+        if (clock < nextLook) return false;
+        nextLook = clock + LookInterval;
 
         float nearest = float.MaxValue;
         foreach (Movement player in Object.FindObjectsByType<Movement>())
@@ -46,17 +47,20 @@ public class TurretGun
             target = player;
             AimPoint = point;
         }
-        lockedOnAt = Time.time + settings.lockOnTime;
+        lockedOnAt = clock + settings.lockOnTime;
         return target != null;
     }
 
     public void Forget() => target = null;
 
+    // Call every physics step
+    public void Advance(float seconds) => clock += seconds;
+
     // True once per shot, when it has had its target for long enough
     public bool TryFire(float interval)
     {
-        if (target == null || Time.time < lockedOnAt || Time.time < nextShot) return false;
-        nextShot = Time.time + interval;
+        if (target == null || clock < lockedOnAt || clock < nextShot) return false;
+        nextShot = clock + interval;
         return true;
     }
 
