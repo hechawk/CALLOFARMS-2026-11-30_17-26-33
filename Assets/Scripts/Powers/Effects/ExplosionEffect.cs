@@ -57,6 +57,10 @@ public class ExplosionEffect : PowerEffect
 
     private bool Affect(PowerContext ctx, Component target, float closeness, bool isSelf)
     {
+        // Any blast pops a bubble, which takes all of it
+        Bubble bubble = target.TryGetComponent(out Health health) ? health.ServerBubble : target as Bubble;
+        if (bubble != null) { bubble.ServerPop(); return true; }
+
         // Check first: the damage can break the shield, which still protects from this one
         bool shielded = target.TryGetComponent(out PlayerShield shield) && shield.ServerCovers(ctx.point);
         bool affected = false;

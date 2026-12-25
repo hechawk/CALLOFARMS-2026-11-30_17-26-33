@@ -76,7 +76,7 @@ public class GrappleHook : NetworkBehaviour
 
         // Someone who dies, leaves, goes underground or turns into a missile slips off the hook
         bool lostTarget = targetHealth is not null && (targetHealth == null || targetHealth.IsDead || target.Transformed);
-        if (lostTarget || ownerMovement.Transformed) { ServerReturn(); return; }
+        if (lostTarget || !ownerMovement.CanAct) { ServerReturn(); return; }
         if (target != null) transform.position = target.transform.position + hookedOffset.Value;
         if (Vector3.Distance(owner.transform.position, transform.position) > settings.maxRope) { ServerReturn(); return; }
 

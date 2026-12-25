@@ -149,6 +149,7 @@ public class Projectile : NetworkBehaviour
             var h = buffer[i];
             if (alreadyHit.Contains(h.collider)) continue;                          // piercing: don't re-hit
             if (h.collider.GetComponentInParent<NetworkObject>() == ownerObject) continue;   // don't hit the shooter
+            if (h.collider.TryGetComponent(out BubbleDome dome) && !dome.Blocks(transform.position, dir)) continue;   // flying out
             if (h.distance < bestDist) { bestDist = h.distance; best = h; found = true; }
         }
         return found;

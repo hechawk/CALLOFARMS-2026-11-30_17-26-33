@@ -32,6 +32,9 @@ public class Health : NetworkBehaviour, IDamageable {
     // Server only. No player can hurt them while this is on, e.g. underground.
     public bool ServerProtected { get; set; }
 
+    // Server only. The bubble they're trapped in: a hit pops it and does nothing else.
+    public Bubble ServerBubble { get; set; }
+
     public event Action<ulong> ServerDied;
     public event Action<DamageInfo, bool> ServerDamaged; // bool = it was lethal
     public event Action<int, int> Changed; // previous, current
@@ -85,6 +88,8 @@ public class Health : NetworkBehaviour, IDamageable {
         // No damage before the match starts or after it ends
         var match = MatchManager.Instance;
         if (match != null && match.State.Value != MatchState.Running) return false;
+
+        if (ServerBubble != null && info.attackerClientId != ulong.MaxValue) { ServerBubble.ServerPop(); return false; }
 
         if (shield != null && info.attackerClientId != ulong.MaxValue && shield.ServerAbsorb(info.from, info.amount)) return false;
 

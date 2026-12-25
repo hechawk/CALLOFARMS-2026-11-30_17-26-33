@@ -80,7 +80,7 @@ public class PlayerMagnet : NetworkBehaviour
     private void FixedUpdate()
     {
         if (!IsServer || !IsSpawned) return;
-        bool off = health.IsDead || movement.Transformed;
+        bool off = health.IsDead || !movement.CanAct;
 
         if (attracting.Value)
         {

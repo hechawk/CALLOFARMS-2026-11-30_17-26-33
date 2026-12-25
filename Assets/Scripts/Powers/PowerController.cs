@@ -87,7 +87,7 @@ public class PowerController : MonoBehaviour
     // Right click aims, but only if the arm has a gun and nothing else on right click
     int AimHand(int hand, bool held)
     {
-        if (!held || Time.time < shownReloadEnd[hand] || movement.Transformed || disarm.IsTaken(hand) || (health != null && health.IsDead)) return -1;
+        if (!held || Time.time < shownReloadEnd[hand] || !movement.CanAct || disarm.IsTaken(hand) || (health != null && health.IsDead)) return -1;
         var part = hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm;
         return PowerAt(part, 1) == null && GunIn(part) != null ? hand : -1;
     }
@@ -153,7 +153,7 @@ public class PowerController : MonoBehaviour
         prev = input.buttons;               // update first so early returns can't skip it
 
         // Switching hands, dying or reloading drops the charge
-        if (chargingSlot >= 0 && (chargingSlot / ButtonsPerHand != hand || reloading[chargingSlot] || disarm.IsTaken(hand) || (health != null && health.IsDead)))
+        if (chargingSlot >= 0 && (chargingSlot / ButtonsPerHand != hand || reloading[chargingSlot] || disarm.IsTaken(hand) || !movement.CanAct || (health != null && health.IsDead)))
             CancelCharge();
 
         for (int button = 0; button < ButtonsPerHand; button++)
@@ -166,7 +166,7 @@ public class PowerController : MonoBehaviour
 
     void TryUse(int slot, bool held, bool edge, InputPayload input)
     {
-        if ((health != null && health.IsDead) || movement.Transformed || disarm.IsTaken(slot / ButtonsPerHand)) return;
+        if ((health != null && health.IsDead) || !movement.CanAct || disarm.IsTaken(slot / ButtonsPerHand)) return;
 
         var power = equipped[slot];
         if (power == null) return;
@@ -264,7 +264,7 @@ public class PowerController : MonoBehaviour
 
     void OnServerAction(PlayerAction action, int arg)
     {
-        if ((health != null && health.IsDead) || movement.Transformed) return;
+        if ((health != null && health.IsDead) || !movement.CanAct) return;
         if (action != PlayerAction.Reload) return;
         for (int hand = 0; hand < Hands; hand++)
             if ((arg & (1 << hand)) != 0 && !disarm.IsTaken(hand))

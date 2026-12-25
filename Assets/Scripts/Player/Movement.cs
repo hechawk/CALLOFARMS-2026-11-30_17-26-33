@@ -53,6 +53,12 @@ public class Movement : MonoBehaviour
     // Can't use powers, be thrown or be pulled
     public bool Transformed => Burrowed || Missile != MissilePhase.None;
 
+    // Trapped in a bubble that carries them up. They can still be pulled, bubble and all.
+    float floating;      // speed, 0 = not trapped
+    public bool Trapped => floating > 0f;
+
+    public bool CanAct => !Transformed && !Trapped;
+
     float slowed = 1f;   // e.g. while blocking. Below 1 they can't sprint either.
 
     // Being pulled along a rope. The server decides; the owner hears about it with their position.
@@ -134,6 +140,7 @@ public class Movement : MonoBehaviour
         pulled = false;
         puller = null;
         Missile = MissilePhase.None;
+        floating = 0f;
         SetCrouched(false);
     }
 
@@ -199,6 +206,7 @@ public class Movement : MonoBehaviour
                 burrowed = Burrowed,
                 slowed = slowed,
                 missile = Missile,
+                floating = floating,
                 pulled = pulled,
                 pullPoint = pullPoint,
                 pullSpeed = pullSpeed
@@ -217,6 +225,7 @@ public class Movement : MonoBehaviour
         SetBurrowed(state.burrowed);
         slowed = state.slowed;
         Missile = state.missile;
+        floating = state.floating;
         pulled = state.pulled;
         pullPoint = state.pullPoint;
         pullSpeed = state.pullSpeed;
@@ -261,6 +270,23 @@ public class Movement : MonoBehaviour
         if (!net.IsServer) return;
         Missile = phase;
         MissileStopped = false;
+    }
+
+    // 0 = let go
+    public void ServerSetFloating(float speed)
+    {
+        if (!net.IsServer) return;
+        floating = speed;
+        dashTimeLeft = 0f;
+    }
+
+    void SimulateFloating()
+    {
+        float dt = Time.fixedDeltaTime;
+        verticalVelocity = Mathf.MoveTowards(verticalVelocity, floating, 25f * dt);
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, Vector3.zero, 15f * dt);
+        cc.Move((horizontalVelocity + Vector3.up * verticalVelocity) * dt);
+        Grounded = false;
     }
 
     void SimulateMissile(in InputPayload input)
@@ -468,7 +494,7 @@ public class Movement : MonoBehaviour
     // Throws the player: up and away from an explosion, for example. They can steer against it in the air.
     public void ServerLaunch(Vector3 velocity)
     {
-        if (!net.IsServer || IsDead || Missile != MissilePhase.None) return;
+        if (!net.IsServer || IsDead || Missile != MissilePhase.None || Trapped) return;
         dashTimeLeft = 0f;
         verticalVelocity = velocity.y;
         horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
@@ -493,11 +519,12 @@ public class Movement : MonoBehaviour
 
         if (Burrowed) { SetCrouched(false); SimulateBurrow(input); return; }
 
-        if (input.buttons.Has(Buttons.Crouch) && !Transformed) SetCrouched(true);
+        if (input.buttons.Has(Buttons.Crouch) && CanAct) SetCrouched(true);
         else if (Crouched && HasHeadroom()) SetCrouched(false);
 
         if (Missile != MissilePhase.None) { SimulateMissile(input); return; }
         if (pulled) { SimulatePull(); return; }
+        if (Trapped) { SimulateFloating(); return; }
 
         float speed = Crouched ? crouchSpeed
             : slowed < 1f ? movementSpeed * slowed

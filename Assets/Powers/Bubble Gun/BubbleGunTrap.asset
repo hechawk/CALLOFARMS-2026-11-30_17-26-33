@@ -12,16 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: BubbleGunTrap
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 2
+  cooldown: 10
   cost: 0
-  chargeTime: 1
+  chargeTime: 1.2
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 8f939c135a2e03afb8d5fb0a8f98f205, type: 2}
   beamPrefab: {fileID: 0}
-  gunPrefab: {fileID: 0}
+  gunPrefab: {fileID: 4968251126017171583, guid: c44a42f52f26f26d8a9f3f68e24d4a24, type: 3}
+  itemLeavesHand: 0
   animations: {fileID: 0}

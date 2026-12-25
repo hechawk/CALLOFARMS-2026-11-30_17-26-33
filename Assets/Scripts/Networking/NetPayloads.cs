@@ -62,6 +62,7 @@ public struct StatePayload : INetworkSerializable
     public bool burrowed;
     public float slowed;           // walking speed multiplier, 1 = normal
     public MissilePhase missile;
+    public float floating;         // how fast a bubble carries them up, 0 = not in one
     public bool pulled;            // the rest is only sent while true
     public Vector3 pullPoint;
     public float pullSpeed;
@@ -76,6 +77,7 @@ public struct StatePayload : INetworkSerializable
         s.SerializeValue(ref burrowed);
         s.SerializeValue(ref slowed);
         s.SerializeValue(ref missile);
+        s.SerializeValue(ref floating);
         s.SerializeValue(ref pulled);
         if (!pulled) return;
         s.SerializeValue(ref pullPoint);

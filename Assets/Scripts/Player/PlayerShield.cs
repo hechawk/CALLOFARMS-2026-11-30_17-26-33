@@ -85,7 +85,7 @@ public class PlayerShield : NetworkBehaviour
 
     public bool ServerBlock()
     {
-        if (!IsServer || !IsReady || movement.Transformed || health.IsDead) return false;
+        if (!IsServer || !IsReady || !movement.CanAct || health.IsDead) return false;
         ServerBlocking = true;
         movement.ServerSetSlowed(settings.walkSpeed);
         return true;
@@ -198,7 +198,7 @@ public class PlayerShield : NetworkBehaviour
     {
         if (!IsSpawned || !IsServer || settings == null) return;
         if (health.IsDead && placed == null && size.Value != 1f) SetSize(1f);   // like the player
-        if (ServerBlocking && (health.IsDead || movement.Transformed || disarm.IsTaken(Slot / 2))) StopBlocking();
+        if (ServerBlocking && (health.IsDead || !movement.CanAct || disarm.IsTaken(Slot / 2))) StopBlocking();
         if (state.Value == State.Placed && placed == null) state.Value = State.Ready;
 
         if (ServerBlocking) Wear(settings.drain / settings.strength * Time.fixedDeltaTime, eye.position + aim * 0.7f);
