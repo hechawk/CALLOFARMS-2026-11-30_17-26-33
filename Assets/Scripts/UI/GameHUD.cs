@@ -54,6 +54,8 @@ public class GameHUD : MonoBehaviour
     private PlayerShield shield;
     private PlayerTurret turret;
     private PlayerDino dino;
+    private PlayerToys toys;
+    private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
     private bool playerBound;
@@ -114,6 +116,12 @@ public class GameHUD : MonoBehaviour
             if (!ammoReady && body != null && body.Applied)
             {
                 ammoReady = true;
+                RefreshAmmo();
+            }
+
+            if (toys.Settings != null && toys.Loaded != lastToys)
+            {
+                lastToys = toys.Loaded;
                 RefreshAmmo();
             }
 
@@ -212,6 +220,7 @@ public class GameHUD : MonoBehaviour
         shield = obj.GetComponent<PlayerShield>();
         turret = obj.GetComponent<PlayerTurret>();
         dino = obj.GetComponent<PlayerDino>();
+        toys = obj.GetComponent<PlayerToys>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -296,6 +305,14 @@ public class GameHUD : MonoBehaviour
     private void SetAmmoText(TMP_Text text, int hand, int current)
     {
         if (text == null) return;
+
+        // The Toygun counts soldiers instead
+        if (toys.Settings != null && toys.Slot / 2 == hand)
+        {
+            text.gameObject.SetActive(true);
+            text.text = $"{toys.Loaded} / {toys.Settings.count}";
+            return;
+        }
 
         var p = ammoReady ? FirstAmmoPower(hand) : null;
         bool uses = p != null;
@@ -460,8 +477,8 @@ public class GameHUD : MonoBehaviour
             var fill = cooldownFill[i];
             if (fill == null) continue;
 
-            // Fills up as the shield, turret or dino wears down
-            float worn = shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : 0f;
+            // Fills up as the shield, turret or dino wears down, or when the Toygun is empty
+            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : 0f;
             if (worn > 0f && Time.time >= cooldownEnd[i])
             {
                 fill.gameObject.SetActive(true);

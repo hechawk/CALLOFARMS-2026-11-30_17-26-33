@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// Finds enemies and shoots at them, for a turret on the ground or in the hand. Server only.
+// Finds enemies and shoots at them, for a turret on the ground or in the hand, or a toy soldier. Server only.
 public class TurretGun
 {
-    private readonly TurretPlaceEffect settings;
+    private readonly float range, lockOnTime, spread, damage;
     private readonly PlayerNetwork owner;
     private readonly PlayerShield ownerShield;
 
@@ -18,15 +18,21 @@ public class TurretGun
     public Vector3 AimPoint { get; private set; }   // the part of the target it can see
 
     public TurretGun(TurretPlaceEffect settings, PlayerNetwork owner)
+        : this(owner, settings.range, settings.lockOnTime, settings.spread, settings.damage) { }
+
+    public TurretGun(PlayerNetwork owner, float range, float lockOnTime, float spread, float damage)
     {
-        this.settings = settings;
         this.owner = owner;
+        this.range = range;
+        this.lockOnTime = lockOnTime;
+        this.spread = spread;
+        this.damage = damage;
         ownerShield = owner.GetComponent<PlayerShield>();
     }
 
     // Call every physics step. Keeps its target until it's gone or out of sight, then takes the nearest one.
     // maxAngle: how far from forward they can be, 180 = all around.
-    public bool Track(Vector3 from, Vector3 forward, float maxAngle, Turret self)
+    public bool Track(Vector3 from, Vector3 forward, float maxAngle, Component self)
     {
         if (target != null && CanSee(target, from, forward, maxAngle, self, out Vector3 point))
         {
@@ -47,7 +53,7 @@ public class TurretGun
             target = player;
             AimPoint = point;
         }
-        lockedOnAt = clock + settings.lockOnTime;
+        lockedOnAt = clock + lockOnTime;
         return target != null;
     }
 
@@ -65,12 +71,12 @@ public class TurretGun
     }
 
     // Returns where the shot ended up
-    public Vector3 Shoot(Vector3 from, Vector3 direction, float size, Turret self)
+    public Vector3 Shoot(Vector3 from, Vector3 direction, float size, Component self)
     {
-        Vector2 off = Random.insideUnitCircle * Mathf.Tan(settings.spread * Mathf.Deg2Rad);
+        Vector2 off = Random.insideUnitCircle * Mathf.Tan(spread * Mathf.Deg2Rad);
         direction = (Quaternion.LookRotation(direction) * new Vector3(off.x, off.y, 1f)).normalized;
 
-        float reach = settings.range * 1.5f;
+        float reach = range * 1.5f;
         int count = Physics.RaycastNonAlloc(from, direction, hits, reach, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         int first = -1;
         for (int i = 0; i < count; i++)
@@ -85,7 +91,7 @@ public class TurretGun
         var victim = hit.collider.GetComponentInParent<IDamageable>();
         bool hurt = victim != null && victim.ServerTakeDamage(new DamageInfo
         {
-            amount = Mathf.Max(1, Mathf.RoundToInt(settings.damage * size)),
+            amount = Mathf.Max(1, Mathf.RoundToInt(damage * size)),
             attackerClientId = owner.OwnerClientId,
             hitPoint = hit.point,
             from = from
@@ -94,19 +100,19 @@ public class TurretGun
         return hit.point;
     }
 
-    private bool CanSee(Movement player, Vector3 from, Vector3 forward, float maxAngle, Turret self, out Vector3 point)
+    private bool CanSee(Movement player, Vector3 from, Vector3 forward, float maxAngle, Component self, out Vector3 point)
     {
         point = player.transform.position;
         if (player.gameObject == owner.gameObject || player.Transformed || player.GetComponent<Health>().IsDead) return false;
         Vector3 to = point - from;
-        if (to.magnitude > settings.range || Vector3.Angle(to, forward) > maxAngle) return false;
+        if (to.magnitude > range || Vector3.Angle(to, forward) > maxAngle) return false;
         if (IsClear(from, point, self)) return true;
 
         point += Vector3.up * (0.7f * player.transform.lossyScale.y);   // the head
         return IsClear(from, point, self);
     }
 
-    private bool IsClear(Vector3 from, Vector3 to, Turret self)
+    private bool IsClear(Vector3 from, Vector3 to, Component self)
     {
         Vector3 way = to - from;
         int scenery = ~((1 << owner.gameObject.layer) | (1 << 2));   // not players, and not bubbles
@@ -116,11 +122,13 @@ public class TurretGun
         return true;
     }
 
-    // Itself, things stuck in walls, and its owner's own planted shield, so it can shoot from behind it
-    private bool PassesThrough(Collider collider, Turret self)
+    // Itself, things stuck in walls, its owner's toy soldiers, and their planted shield, so it can shoot from behind it
+    private bool PassesThrough(Collider collider, Component self)
     {
         if (self != null && collider.transform.IsChildOf(self.transform)) return true;
         if (collider.GetComponentInParent<Projectile>() != null) return true;
+        var soldier = collider.GetComponentInParent<ToySoldier>();
+        if (soldier != null && soldier.OwnerClientId == owner.OwnerClientId) return true;
         var shield = collider.GetComponentInParent<PlacedShield>();
         return shield != null && shield.Owner != null && shield.Owner == ownerShield;
     }

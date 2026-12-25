@@ -3,7 +3,7 @@ using UnityEngine;
 // Pieces flying off something that breaks, in its own colour. Looks only, on this client.
 public static class Debris
 {
-    public static void Spawn(ParticleSystem prefab, Renderer broken)
+    public static void Spawn(ParticleSystem prefab, Renderer broken, Color? color = null)
     {
         Bounds bounds = broken.bounds;
         ParticleSystem pieces = Object.Instantiate(prefab, bounds.center, Quaternion.identity);
@@ -11,7 +11,7 @@ public static class Debris
         ParticleSystem.ShapeModule shape = pieces.shape;
         shape.scale = bounds.size;
         ParticleSystem.MainModule main = pieces.main;
-        main.startColor = ColorOf(broken);
+        main.startColor = color ?? ColorOf(broken);
         pieces.Emit(Mathf.Clamp(Mathf.RoundToInt(bounds.size.x * bounds.size.y * bounds.size.z * 3f), 8, 60));
         pieces.Play();   // so it cleans itself up
     }

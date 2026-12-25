@@ -54,6 +54,14 @@ public class Walker
         footing.Moved(body);
     }
 
+    // A small push, on top of the walking
+    public void Shift(Vector3 by)
+    {
+        if (footing.Falling) return;
+        body.position += by;
+        footing.Moved(body);
+    }
+
     public void TurnTo(Vector3 direction, float turnSpeed)
     {
         direction = Flat(direction);

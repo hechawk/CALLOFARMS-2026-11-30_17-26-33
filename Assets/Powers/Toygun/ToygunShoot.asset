@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ToygunShoot
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 0.45
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,9 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 20f49f023ca8d12a48d7c3365e1c17fe, type: 2}
   beamPrefab: {fileID: 0}
-  gunPrefab: {fileID: 0}
+  gunPrefab: {fileID: 1414170765512874572, guid: baa0be4d587bfcb32ad601578f4b77f6, type: 3}
+  itemLeavesHand: 0
   animations: {fileID: 0}

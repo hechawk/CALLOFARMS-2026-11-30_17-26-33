@@ -130,7 +130,7 @@ public class ExplosionEffect : PowerEffect
         return false;
     }
 
-    // Players and projectiles don't protect whoever is behind them
+    // Players, toy soldiers and projectiles don't protect whoever is behind them
     private static bool IsBlocked(Vector3 from, Vector3 to, Transform target)
     {
         Vector3 way = to - from;
@@ -138,7 +138,7 @@ public class ExplosionEffect : PowerEffect
         for (int i = 0; i < count; i++)
         {
             Collider c = hits[i].collider;
-            if (c.transform.IsChildOf(target) || c.GetComponentInParent<Movement>() != null || c.GetComponentInParent<Projectile>() != null) continue;
+            if (c.transform.IsChildOf(target) || c.GetComponentInParent<Movement>() != null || c.GetComponentInParent<Projectile>() != null || c.GetComponentInParent<ToySoldier>() != null) continue;
             return true;
         }
         return false;
