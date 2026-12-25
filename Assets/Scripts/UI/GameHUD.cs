@@ -36,7 +36,9 @@ public class GameHUD : MonoBehaviour
     [Header("Feedback")]
     [SerializeField] private GameObject crosshair;
     [SerializeField] private GameObject hitMarker;
-    [SerializeField] private float hitMarkerSeconds = 0.15f;
+    [SerializeField] private float hitMarkerSeconds = 0.25f;
+    [Tooltip("How big it starts, before it snaps to its normal size")]
+    [SerializeField] private float hitMarkerPop = 1.6f;
     [SerializeField] private GameObject damageIndicator;
     [SerializeField] private float damageFlashSeconds = 0.5f;
     [SerializeField] private GameObject deathOverlay;
@@ -69,7 +71,7 @@ public class GameHUD : MonoBehaviour
     private int lastSeconds = -1, lastKills = -1, lastHand = -1, lastDeathSecs = -1;
     private float hitTimer, damageTimer, deathStart;
     private bool wasDead;
-    private CanvasGroup damageGroup;
+    private CanvasGroup damageGroup, hitGroup;
     private readonly StringBuilder sb = new();
 
     private readonly List<PlayerScore> sorted = new();
@@ -84,6 +86,12 @@ public class GameHUD : MonoBehaviour
         {
             damageGroup = damageIndicator.GetComponent<CanvasGroup>();
             if (damageGroup == null) damageGroup = damageIndicator.AddComponent<CanvasGroup>();
+        }
+
+        if (hitMarker != null)
+        {
+            hitGroup = hitMarker.GetComponent<CanvasGroup>();
+            if (hitGroup == null) hitGroup = hitMarker.AddComponent<CanvasGroup>();
         }
 
         BuildCooldownOverlays();
@@ -305,7 +313,8 @@ public class GameHUD : MonoBehaviour
     {
         if (e == PlayerEvent.Hit && hitMarker != null)
         {
-            hitTimer = hitMarkerSeconds;
+            hitTimer = hitMarkerSeconds;   // another hit starts it again
+            ShowHitMarker();
             hitMarker.SetActive(true);
         }
         else if (e == PlayerEvent.ReloadStarted)
@@ -475,12 +484,21 @@ public class GameHUD : MonoBehaviour
         if (crosshair.activeSelf != show) crosshair.SetActive(show);
     }
 
+    // Pops in during the first third, fades out during the last half
+    private void ShowHitMarker()
+    {
+        float t = 1f - hitTimer / hitMarkerSeconds;
+        hitMarker.transform.localScale = Vector3.one * Mathf.Lerp(hitMarkerPop, 1f, t * 3f);
+        hitGroup.alpha = Mathf.Clamp01((1f - t) * 2f);
+    }
+
     private void UpdateFades()
     {
         if (hitTimer > 0f)
         {
             hitTimer -= Time.deltaTime;
-            if (hitTimer <= 0f && hitMarker != null) hitMarker.SetActive(false);
+            if (hitTimer <= 0f) hitMarker.SetActive(false);
+            else ShowHitMarker();
         }
 
         if (damageTimer > 0f)
