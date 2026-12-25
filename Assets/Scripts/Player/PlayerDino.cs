@@ -82,8 +82,9 @@ public class PlayerDino : NetworkBehaviour
             dino = null;
             percent.Value = 100;
             state.Value = State.Gone;
-            newEggAt = Time.time + Settings.newEggTime;
-            net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(Slot, Settings.newEggTime, 0f));   // countdown on the HUD
+            float wait = GetComponent<PowerController>().CooldownFor(Settings.newEggTime);
+            newEggAt = Time.time + wait;
+            net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(Slot, wait, 0f));   // countdown on the HUD
         }
         else if (state.Value == State.Gone && Time.time >= newEggAt) state.Value = State.InHand;
     }

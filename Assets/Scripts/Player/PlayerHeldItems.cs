@@ -20,6 +20,7 @@ public class PlayerHeldItems : MonoBehaviour
     private PlayerNetwork net;
     private PlayerBody playerBody;
     private PlayerLoadout loadout;
+    private PowerController powers;
     private Health health;
 
     private readonly HeldItem[] bodyItems = new HeldItem[2];
@@ -39,6 +40,7 @@ public class PlayerHeldItems : MonoBehaviour
         net = GetComponent<PlayerNetwork>();
         playerBody = GetComponent<PlayerBody>();
         loadout = GetComponent<PlayerLoadout>();
+        powers = GetComponent<PowerController>();
         health = GetComponent<Health>();
         playerAnimator = GetComponent<PlayerAnimator>();
         net.ClientEventReceived += OnPlayerEvent;
@@ -95,7 +97,7 @@ public class PlayerHeldItems : MonoBehaviour
         if (bodyItems[hand] == null || power == null || !power.itemLeavesHand) return;
 
         SetHeld(hand, false);
-        returnAt[hand] = Time.time + Mathf.Max(0.1f, power.cooldown);
+        returnAt[hand] = Time.time + Mathf.Max(0.1f, powers.CooldownFor(power.cooldown));
     }
 
     // For something that is out for as long as it takes, like a grappling hook. Runs on every client.

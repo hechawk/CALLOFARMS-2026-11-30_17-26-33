@@ -101,10 +101,11 @@ public class PlayerTurret : NetworkBehaviour
         if (strength > 0f) return true;
 
         state.Value = State.Broken;
-        rebuiltAt = Time.time + Settings.rebuildTime;
+        float wait = GetComponent<PowerController>().CooldownFor(Settings.rebuildTime);
+        rebuiltAt = Time.time + wait;
         placed.NetworkObject.Despawn();
         placed = null;
-        net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(Slot, Settings.rebuildTime, 0f));   // countdown on the HUD
+        net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(Slot, wait, 0f));   // countdown on the HUD
         return true;
     }
 
@@ -145,9 +146,9 @@ public class PlayerTurret : NetworkBehaviour
 
     private void ShootFromHand()
     {
-        if (health.IsDead || !movement.CanAct || disarm.IsTaken(Slot / 2)) { gun.Forget(); return; }
         if (movement.Stopped) return;
         gun.Advance(Time.fixedDeltaTime);
+        if (health.IsDead || !movement.CanAct || disarm.IsTaken(Slot / 2)) { gun.Forget(); return; }
         if (!gun.Track(eye.position, aim, Settings.carriedAngle, null) || !gun.TryFire(Settings.carriedInterval)) return;
         ShotRpc(gun.Shoot(eye.position, gun.AimPoint - eye.position, size.Value, null));
     }

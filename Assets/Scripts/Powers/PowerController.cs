@@ -6,6 +6,8 @@ public class PowerController : MonoBehaviour
 
     [SerializeField] Transform eye;
     [SerializeField] bool autoReload = true;
+    [Tooltip("How much the player's size changes their cooldowns. 0 = not at all, 0.5 = twice the size waits 1.5 times as long, 1 = twice as long. Small players wait less.")]
+    [SerializeField, Range(0f, 1f)] float sizeEffect = 0.5f;
 
     const float MinCooldownToShow = 0.5f;
 
@@ -15,6 +17,7 @@ public class PowerController : MonoBehaviour
     Health health;
     Movement movement;
     PlayerDisarm disarm;
+    SizeModifiable size;
     PlayerNetwork net;
     InputSystem_Actions controls;
 
@@ -36,6 +39,11 @@ public class PowerController : MonoBehaviour
 
     public int ActiveHand => activeHand;
 
+    // How long a cooldown is at the player's current size. Very short ones, like a gun's fire rate or a held beam, stay the same.
+    // Also right on other clients.
+    public float CooldownFor(float seconds) =>
+        seconds < MinCooldownToShow ? seconds : seconds * Mathf.LerpUnclamped(1f, size.Current.Value, sizeEffect);
+
     // Hand that is aiming down its sights, or -1. Known by the owner and the server; everyone else gets it from the pose.
     public int AimingHand { get; private set; } = -1;
     readonly float[] shownReloadEnd = new float[Hands];   // from the reload event, so the owner knows too
@@ -46,6 +54,7 @@ public class PowerController : MonoBehaviour
         health = GetComponent<Health>();
         movement = GetComponent<Movement>();
         disarm = GetComponent<PlayerDisarm>();
+        size = GetComponent<SizeModifiable>();
         controls = new InputSystem_Actions();
         playerLoadout = GetComponent<PlayerLoadout>();
 
@@ -135,6 +144,8 @@ public class PowerController : MonoBehaviour
 
     void OnServerInput(InputPayload input)
     {
+        if (movement.Stopped) return;   // cooldowns, reloads and charges wait too
+
         serverClock += Time.fixedDeltaTime;
 
         // Finish reloads on every slot, regardless of what's being fired.
@@ -144,8 +155,6 @@ public class PowerController : MonoBehaviour
             {
                 reloading[s] = false;
                 if (equipped[s] != null) SetAmmo(s, equipped[s].magazineSize);
-        if (movement.Stopped) return;   // cooldowns, reloads and charges wait too
-
             }
         }
 
@@ -235,9 +244,10 @@ public class PowerController : MonoBehaviour
         if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
 
         if (power.usesAmmo) SetAmmo(slot, GetAmmo(slot) - Mathf.Max(1, power.cost));
-        if (!ctx.cooldownLater) nextUse[slot] = serverClock + power.cooldown;
+        float cooldown = CooldownFor(power.cooldown);
+        if (!ctx.cooldownLater) nextUse[slot] = serverClock + cooldown;
         if (ctx.animateSlot >= 0) net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(ctx.animateSlot, 0f, 0f));   // plays the cast animation
-        if (!ctx.cooldownLater && power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, power.cooldown, 0f));
+        if (!ctx.cooldownLater && power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
         if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point);   // the raycast moved point to what it hit
         return true;
     }
@@ -246,9 +256,9 @@ public class PowerController : MonoBehaviour
     public void ServerStartCooldown(int slot)
     {
         if (!net.IsServer || equipped[slot] == null) return;
-        float cooldown = equipped[slot].cooldown;
+        float cooldown = CooldownFor(equipped[slot].cooldown);
         nextUse[slot] = serverClock + cooldown;
-        if (cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
+        if (equipped[slot].cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
     }
 
     // Shows on the HUD that this hand can't be used for a while. 0 = shows its real cooldowns again. PlayerDisarm does the blocking.

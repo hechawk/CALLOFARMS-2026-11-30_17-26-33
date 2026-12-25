@@ -178,10 +178,11 @@ public class PlayerShield : NetworkBehaviour
         RemovePlaced();
         strength = 0f;
         SetSize(1f);   // the new one is normal again
-        brokenUntil = Time.time + settings.breakTime;
+        float wait = GetComponent<PowerController>().CooldownFor(settings.breakTime);
+        brokenUntil = Time.time + wait;
         state.Value = State.Broken;
         net.BroadcastEvent(PlayerEvent.ShieldBroke, point);
-        net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(Slot, settings.breakTime, 0f));   // countdown on the HUD
+        net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(Slot, wait, 0f));   // countdown on the HUD
     }
 
     private void OnServerInput(InputPayload input)

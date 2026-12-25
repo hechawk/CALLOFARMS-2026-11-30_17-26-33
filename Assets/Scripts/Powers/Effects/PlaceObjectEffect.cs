@@ -39,6 +39,9 @@ public class PlaceObjectEffect : PowerEffect
 
     private bool TryFindGround(PowerContext ctx, out RaycastHit ground)
     {
+        // Big players reach further, past their own body and from higher up
+        float size = Mathf.Max(1f, ctx.UserSize), reach = this.reach * size, maxDrop = this.maxDrop * size;
+
         // Looking straight at the ground
         bool hitSomething = TryHit(ctx.origin, ctx.aim, reach, out ground);
         if (hitSomething && IsGround(ground)) return true;
