@@ -51,7 +51,7 @@ public class PlaceObjectEffect : PowerEffect
     private bool IsGround(RaycastHit hit) => Vector3.Angle(hit.normal, Vector3.up) <= maxSlope;
 
     // Nearest piece of scenery. Players, projectiles and other placed things don't count.
-    private static bool TryHit(Vector3 from, Vector3 direction, float distance, out RaycastHit nearest)
+    public static bool TryHit(Vector3 from, Vector3 direction, float distance, out RaycastHit nearest)
     {
         nearest = default;
         bool found = false;

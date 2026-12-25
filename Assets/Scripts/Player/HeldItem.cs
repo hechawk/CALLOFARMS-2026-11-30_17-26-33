@@ -10,6 +10,9 @@ public class HeldItem : MonoBehaviour
     [Tooltip("Metres: X = outwards, Y = up, Z = forwards. Moves the arm and item in first person only, e.g. down for something big.")]
     [SerializeField] private Vector3 firstPersonArmOffset;
 
+    [Tooltip("The biggest it gets on the player's own screen when it's grown, so they can still see")]
+    [SerializeField, Min(1f)] private float firstPersonMaxSize = 10f;
+
     [Header("Fine tuning, for the right hand")]
     [Tooltip("Metres: X = away from the body, Y = up, Z = forwards")]
     [SerializeField] private Vector3 position;
@@ -61,12 +64,13 @@ public class HeldItem : MonoBehaviour
         }
     }
 
-    // 1 = normal. With keepTop a bigger item grows downwards, so it doesn't fill the player's own view.
-    public void SetSize(float size, bool keepTop)
+    // 1 = normal. In first person a bigger item grows downwards, so it doesn't fill the player's own view.
+    public void SetSize(float size, bool firstPerson)
     {
+        if (firstPerson) size = Mathf.Min(size, firstPersonMaxSize);
         transform.localScale = normalScale * size;
         transform.localPosition = normalPosition;
-        if (keepTop && size > 1f) transform.localPosition -= transform.localRotation * Vector3.up * (top * (size - 1f) * normalScale.y);
+        if (firstPerson && size > 1f) transform.localPosition -= transform.localRotation * Vector3.up * (top * (size - 1f) * normalScale.y);
     }
 
     public void Show(bool visible) => gameObject.SetActive(visible);

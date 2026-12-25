@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1716682cfca54c0b945345e10b1fe4f, type: 3}
+  m_Name: TurretPlace
+  m_EditorClassIdentifier: Assembly-CSharp::TurretPlaceEffect
+  prefab: {fileID: 3378001354617300658, guid: f589bcbe7b2f01b8ca257680b8e60a71, type: 3}
+  reach: 1.4
+  maxDrop: 3
+  maxSlope: 40
+  damage: 8
+  range: 20
+  fireInterval: 0.5
+  lockOnTime: 0.5
+  turnSpeed: 140
+  spread: 2.5
+  carriedInterval: 1
+  carriedAngle: 35
+  health: 100
+  rebuildTime: 15
+  returnSpeed: 35
+  roomRadius: 0.4
+  roomHeight: 1

@@ -2526,6 +2526,7 @@ GameObject:
   - component: {fileID: 668833844827176877}
   - component: {fileID: 63405159725161094}
   - component: {fileID: 8653148478084089628}
+  - component: {fileID: 8934810316294080599}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3116,6 +3117,21 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   attractLook: {fileID: 5331499170914534308, guid: a7a91f9e68a9256209cd20558b9a61a0, type: 3}
   pullLook: {fileID: 4908306761263767599, guid: e53c90eaf3f400054b05176e51da6efb, type: 3}
+--- !u!114 &8934810316294080599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42cfd2e04591dcc49bed81f2cde0bc94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTurret
+  ShowTopMostFoldoutHeaderGroup: 1
+  eye: {fileID: 8443913816848686841}
+  tracerPrefab: {fileID: 9036274820921288166, guid: 717bfe32276f1ae86ab7689912786a77, type: 3}
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0
