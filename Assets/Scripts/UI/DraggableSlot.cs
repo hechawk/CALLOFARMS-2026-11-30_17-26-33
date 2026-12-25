@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -10,7 +11,9 @@ public class DraggableSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public BodyPart Part { get; private set; }
 
     private RectTransform dropArea;
-    private Action<BodyPart> onEquip;
+    private Action<BodyPart, Vector2> onEquip;
+    private Func<BodyPart, Vector2, string> hint;
+    private TMP_Text label;
 
     private RectTransform rect;
     private CanvasGroup group;
@@ -21,12 +24,15 @@ public class DraggableSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     private Vector2 originalAnchoredPosition;
     private Vector3 grabOffset;
 
-    // dropArea: a UI rect covering the player model. onEquip: called when released inside it.
-    public void Init(BodyPart part, RectTransform dropArea, Action<BodyPart> onEquip)
+    // dropArea: a UI rect covering the player model. onEquip: called when released inside it, with where on the screen.
+    // hint: what the label says while it's held over the player.
+    public void Init(BodyPart part, RectTransform dropArea, Action<BodyPart, Vector2> onEquip, TMP_Text label, Func<BodyPart, Vector2, string> hint)
     {
         Part = part;
         this.dropArea = dropArea;
         this.onEquip = onEquip;
+        this.label = label;
+        this.hint = hint;
     }
 
     private void Awake()
@@ -54,18 +60,15 @@ public class DraggableSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public void OnDrag(PointerEventData e)
     {
         rect.position = PointerWorld(e) + grabOffset;
+        label.text = IsOverPlayer(e) ? hint(Part, e.position) : Part.displayName;
     }
 
     public void OnEndDrag(PointerEventData e)
     {
         group.blocksRaycasts = true;
+        label.text = Part.displayName;
 
-        // Released over the player? Equip it.
-        if (dropArea != null &&
-            RectTransformUtility.RectangleContainsScreenPoint(dropArea, e.position, e.pressEventCamera))
-        {
-            onEquip?.Invoke(Part);
-        }
+        if (IsOverPlayer(e)) onEquip?.Invoke(Part, e.position);
 
         if (returnOnRelease && rect.parent == rootCanvas.transform)
         {
@@ -74,6 +77,9 @@ public class DraggableSlot : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             rect.anchoredPosition = originalAnchoredPosition;
         }
     }
+
+    private bool IsOverPlayer(PointerEventData e) =>
+        dropArea != null && RectTransformUtility.RectangleContainsScreenPoint(dropArea, e.position, e.pressEventCamera);
 
     private Vector3 PointerWorld(PointerEventData e)
     {

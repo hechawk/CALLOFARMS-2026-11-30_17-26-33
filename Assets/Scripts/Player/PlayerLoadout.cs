@@ -29,14 +29,12 @@ public class PlayerLoadout : MonoBehaviour
         if (built) return;
         built = true;
 
-        Attach(head);
-        Attach(leftArm);
-        Attach(rightArm);
-        Attach(body);
-        Attach(legs);
+        character.SetPart(head, BodyComponent.Head);
+        character.SetPart(leftArm, BodyComponent.LeftArm);
+        character.SetPart(rightArm, BodyComponent.RightArm);
+        character.SetPart(body, BodyComponent.Body);
+        character.SetPart(legs, BodyComponent.Legs);
     }
-
-    private void Attach(BodyPart part) => character.SetPart(part);
 
     // Sets which parts are chosen, without building anything
     public void SetParts(Loadout l, BodyPartLibrary library)

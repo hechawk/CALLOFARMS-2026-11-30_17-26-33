@@ -14,13 +14,14 @@ public class ModularCharacter : MonoBehaviour
             boneMap[t.name] = t;
     }
 
-    // Puts a part in its slot, removing whatever was there before
-    public void SetPart(BodyPart part)
+    // Puts a part in a slot, removing whatever was there before. Null = leaves it empty.
+    public void SetPart(BodyPart part, BodyComponent slot)
     {
-        if (part == null || part.viewPrefab == null) return;
+        if (attached.TryGetValue(slot, out var old) && old != null) Destroy(old);
+        attached.Remove(slot);
 
-        if (attached.TryGetValue(part.bodyComponent, out var old) && old != null) Destroy(old);
-        attached[part.bodyComponent] = AttachPart(part.viewPrefab);
+        GameObject view = part != null ? part.ViewFor(slot) : null;
+        if (view != null) attached[slot] = AttachPart(view);
     }
 
     GameObject AttachPart(GameObject partPrefab)

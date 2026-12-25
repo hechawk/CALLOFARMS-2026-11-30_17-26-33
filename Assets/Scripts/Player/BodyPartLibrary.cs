@@ -20,21 +20,23 @@ public class BodyPartLibrary : ScriptableObject
 
         l.head = ValidOrRandom(l.head, BodyComponent.Head);
         l.body = ValidOrRandom(l.body, BodyComponent.Body);
-        l.leftArm = ValidOrRandom(l.leftArm, BodyComponent.LeftArm);
-        l.rightArm = ValidOrRandom(l.rightArm, BodyComponent.RightArm);
+        if (l.rightArm == l.leftArm) l.rightArm = -1;   // the same arm can't be on both sides
+        l.leftArm = ValidOrRandom(l.leftArm, BodyComponent.LeftArm, l.rightArm);
+        l.rightArm = ValidOrRandom(l.rightArm, BodyComponent.RightArm, l.leftArm);
         l.legs = ValidOrRandom(l.legs, BodyComponent.Legs);
         l.isSet = true;
         return l;
     }
 
-    int ValidOrRandom(int index, BodyComponent type)
+    // except: never picked at random
+    int ValidOrRandom(int index, BodyComponent slot, int except = -1)
     {
         var current = Get(index);
-        if (current != null && current.bodyComponent == type) return index;
+        if (current != null && current.Fits(slot)) return index;
 
         var options = new List<int>();
         for (int i = 0; i < parts.Length; i++)
-            if (parts[i] != null && parts[i].bodyComponent == type) options.Add(i);
+            if (i != except && parts[i] != null && parts[i].Fits(slot)) options.Add(i);
 
         return options.Count > 0 ? options[UnityEngine.Random.Range(0, options.Count)] : -1;
     }

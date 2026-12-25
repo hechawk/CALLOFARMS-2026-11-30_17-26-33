@@ -17,6 +17,7 @@ MonoBehaviour:
   bodyComponent: 3
   icon: {fileID: 21300000, guid: 0f41a85de92725fd880c9a32ba5e71bf, type: 3}
   viewPrefab: {fileID: 4452472199290988714, guid: 2e36346cc1fea987ba28d9f72a183882, type: 3}
+  otherSidePrefab: {fileID: 4455701247496226878, guid: 07f61e32f5ee440c08b179f07e92cd9b, type: 3}
   powers:
   - {fileID: 11400000, guid: a5eece1e0c35a4d04800593dddad5c07, type: 2}
   - {fileID: 11400000, guid: 6aa888aba2ea46a9c81db7786dcb66ba, type: 2}

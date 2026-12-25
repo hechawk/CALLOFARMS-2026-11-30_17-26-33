@@ -531,8 +531,8 @@ public class PlayerAnimator : MonoBehaviour
         foreach (var r in GetComponentsInChildren<Renderer>(true))
             if (!r.transform.IsChildOf(viewmodelCharacter.transform)) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
 
-        viewmodelCharacter.SetPart(loadout.leftArm);
-        viewmodelCharacter.SetPart(loadout.rightArm);
+        viewmodelCharacter.SetPart(loadout.leftArm, BodyComponent.LeftArm);
+        viewmodelCharacter.SetPart(loadout.rightArm, BodyComponent.RightArm);
         foreach (var r in viewmodelCharacter.GetComponentsInChildren<SkinnedMeshRenderer>(true))
         {
             r.gameObject.layer = viewmodelCharacter.gameObject.layer;   // drawn by the viewmodel camera only

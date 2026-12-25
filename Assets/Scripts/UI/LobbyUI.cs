@@ -22,7 +22,9 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private RectTransform playerDropArea;  // UI rect over the player on the right
     [SerializeField] private ModularCharacter character;    // the ModularCharacter on the lobby player
 
-    // A button that shows only one kind of part
+    [SerializeField] private Camera characterCamera;        // the camera that shows the lobby player
+
+    // A button that shows only one kind of part. Either arm = all arms.
     [System.Serializable]
     private struct PartFilter
     {
@@ -132,31 +134,64 @@ public class LobbyUI : MonoBehaviour
             image.sprite = bodyPart.icon;
             image.preserveAspect = true;
             var slot = newSlot.AddComponent<DraggableSlot>();
-            slot.Init(bodyPart, playerDropArea, EquipPart);
+            slot.Init(bodyPart, playerDropArea, EquipPart, AddLabel((RectTransform)newSlot.transform, bodyPart.displayName), EquipHint);
             slots.Add(slot);
-            AddLabel((RectTransform)newSlot.transform, bodyPart.displayName);
         }
     }
 
     // null = everything
     private void ShowParts(BodyComponent? only)
     {
-        foreach (DraggableSlot slot in slots) slot.gameObject.SetActive(only == null || slot.Part.bodyComponent == only);
+        foreach (DraggableSlot slot in slots) slot.gameObject.SetActive(only == null || slot.Part.Fits(only.Value));
         selectionInventory.anchoredPosition = Vector2.zero;   // back to the top of the list
 
         showAllButton.image.color = only == null ? activeFilterColor : filterColor;
         foreach (PartFilter filter in filters) filter.button.image.color = filter.shows == only ? activeFilterColor : filterColor;
     }
 
-    private void EquipPart(BodyPart part)
+    // An arm goes on the side of the player it's held over. They face us, so their right is on the left of the screen.
+    private BodyComponent SlotAt(BodyPart part, Vector2 screenPoint)
+    {
+        if (!part.IsArm) return part.bodyComponent;
+        Transform player = character.transform;
+        float middle = characterCamera.WorldToScreenPoint(player.position).x;
+        float right = characterCamera.WorldToScreenPoint(player.position + player.right).x;
+        return (screenPoint.x - middle) * (right - middle) > 0f ? BodyComponent.RightArm : BodyComponent.LeftArm;
+    }
+
+    private string EquipHint(BodyPart part, Vector2 screenPoint) => SlotAt(part, screenPoint) switch
+    {
+        BodyComponent.LeftArm => "Left hand",
+        BodyComponent.RightArm => "Right hand",
+        _ => part.displayName
+    };
+
+    private void EquipPart(BodyPart part, Vector2 screenPoint)
     {
         if (part.viewPrefab == null) return;
 
+        BodyComponent slot = SlotAt(part, screenPoint);
+        if (part.IsArm)
+        {
+            // Already on the other side? Then the two arms swap, because nobody can have the same one twice.
+            bool toRight = slot == BodyComponent.RightArm;
+            BodyPart replaced = toRight ? lobbyLoadout.rightArm : lobbyLoadout.leftArm;
+            BodyPart other = toRight ? lobbyLoadout.leftArm : lobbyLoadout.rightArm;
+            if (other == part && replaced != part) Wear(replaced, toRight ? BodyComponent.LeftArm : BodyComponent.RightArm);
+        }
+        Wear(part, slot);
+
+        if (MatchmakingManager.Instance != null)
+            MatchmakingManager.Instance.SubmitLoadout(lobbyLoadout.ToLoadout(library));
+    }
+
+    private void Wear(BodyPart part, BodyComponent slot)
+    {
         // 1. What you see in the lobby
-        character.SetPart(part);
+        character.SetPart(part, slot);
 
         // 2. What gets sent to the host
-        switch (part.bodyComponent)
+        switch (slot)
         {
             case BodyComponent.Head:     lobbyLoadout.head = part;     break;
             case BodyComponent.Body:     lobbyLoadout.body = part;     break;
@@ -164,12 +199,9 @@ public class LobbyUI : MonoBehaviour
             case BodyComponent.RightArm: lobbyLoadout.rightArm = part; break;
             case BodyComponent.Legs:     lobbyLoadout.legs = part;     break;
         }
-
-        if (MatchmakingManager.Instance != null)
-            MatchmakingManager.Instance.SubmitLoadout(lobbyLoadout.ToLoadout(library));
     }
 
-    private void AddLabel(RectTransform slot, string text)
+    private TMP_Text AddLabel(RectTransform slot, string text)
     {
         var go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
         var rect = (RectTransform)go.transform;
@@ -187,5 +219,6 @@ public class LobbyUI : MonoBehaviour
         label.alignment = TextAlignmentOptions.Top;   // centred horizontally
         label.overflowMode = TextOverflowModes.Ellipsis;
         label.raycastTarget = false;                   // so it doesn't block the slot's drag
+        return label;
     }
 }
