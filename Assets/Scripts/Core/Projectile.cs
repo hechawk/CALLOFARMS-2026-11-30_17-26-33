@@ -85,7 +85,7 @@ public class Projectile : NetworkBehaviour
             Run(data.onImpact, point, hit.collider.gameObject, hit.normal);
 
             // Only sticks to scenery: it would be left floating when a player moved away
-            if (data.stickOnImpact && hit.collider.GetComponentInParent<NetworkObject>() == null)
+            if (data.stickOnImpact && Building.IsScenery(hit.collider))
             {
                 stuck = true;
                 StuckNormal = hit.normal;

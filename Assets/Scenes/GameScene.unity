@@ -42900,6 +42900,7 @@ GameObject:
   - component: {fileID: 2054346916}
   - component: {fileID: 2054346914}
   - component: {fileID: 2054346915}
+  - component: {fileID: 2054346917}
   m_Layer: 0
   m_Name: MatchManager
   m_TagString: Untagged
@@ -42987,6 +42988,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2054346917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2054346913}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 673f6e20eb60bd1d09439a698c3c9089, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DestructibleMap
+  ShowTopMostFoldoutHeaderGroup: 1
+  pieces:
+  - {fileID: 582442998}
+  - {fileID: 1894820312}
+  - {fileID: 913576378}
+  - {fileID: 87806599}
+  - {fileID: 415571956}
+  - {fileID: 1081395024}
+  - {fileID: 1446725142}
+  - {fileID: 713860396}
+  - {fileID: 240873473}
+  - {fileID: 1200231337}
+  - {fileID: 1051337978}
+  - {fileID: 2114699404}
+  - {fileID: 1481012201}
+  - {fileID: 1730320808}
+  - {fileID: 1524232198}
+  - {fileID: 1348896966}
+  - {fileID: 1545489781}
+  - {fileID: 1091468279}
+  - {fileID: 1616046194}
+  - {fileID: 1375318004}
+  - {fileID: 1329868201}
+  - {fileID: 460326491}
+  - {fileID: 1619579053}
+  - {fileID: 345521289}
+  - {fileID: 1549439805}
+  - {fileID: 394861147}
+  - {fileID: 229785200}
+  - {fileID: 803069371}
+  - {fileID: 878684894}
+  - {fileID: 180717217}
+  - {fileID: 1275650780}
+  - {fileID: 1221747330}
+  - {fileID: 1948223095}
+  - {fileID: 361116078}
+  - {fileID: 3360584}
+  - {fileID: 1472960721}
+  - {fileID: 1196148150}
+  - {fileID: 2105709703}
+  - {fileID: 274370460}
+  - {fileID: 2078279790}
+  - {fileID: 1654497754}
+  - {fileID: 457351455}
+  - {fileID: 520838207}
+  - {fileID: 1830172687}
+  - {fileID: 2043151299}
+  returnTime: 20
+  debris: {fileID: 4710456665647599242, guid: b5e028e4235d4f136b4e8efbc78d6354, type: 3}
 --- !u!1 &2078279788
 GameObject:
   m_ObjectHideFlags: 0

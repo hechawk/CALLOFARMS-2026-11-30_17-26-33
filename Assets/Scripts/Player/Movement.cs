@@ -383,6 +383,39 @@ public class Movement : MonoBehaviour
         return !Physics.CheckCapsule(feet + Vector3.up * radius, top, radius, Scenery, QueryTriggerInteraction.Ignore) && !IsInsideSomething(feet);
     }
 
+    // Something solid just appeared: step out of it, or up on top if there's no room beside it
+    public void ServerMoveOutOf(Collider[] solids)
+    {
+        if (!net.IsServer || IsDead || Burrowed) return;
+
+        Vector3 position = transform.position;
+        bool stuck = false, moved = true;
+        for (int i = 0; i < 8 && moved; i++)
+        {
+            moved = false;
+            foreach (Collider solid in solids)
+            {
+                if (!Physics.ComputePenetration(cc, position, transform.rotation, solid, solid.transform.position, solid.transform.rotation, out Vector3 way, out float distance)) continue;
+                position += way * (distance + 0.02f);
+                stuck = moved = true;
+            }
+        }
+        if (!stuck) return;
+
+        float scale = transform.lossyScale.y, radius = cc.radius * scale * 0.95f;
+        Vector3 middle = position + cc.center * scale, half = Vector3.up * (cc.height * 0.5f * scale - radius);
+        if (moved || Physics.CheckCapsule(middle - half, middle + half, radius, Scenery, QueryTriggerInteraction.Ignore))
+        {
+            float top = float.MinValue;
+            var down = new Ray(transform.position + Vector3.up * 50f, Vector3.down);
+            foreach (Collider solid in solids)
+                if (solid.Raycast(down, out RaycastHit hit, 100f)) top = Mathf.Max(top, hit.point.y);
+            position = transform.position;
+            position.y = Mathf.Max(position.y, top + FeetOffset);
+        }
+        ServerTeleport(position);
+    }
+
     // Mesh colliders are hollow, so an overlap check misses them from the inside.
     // Inside means there's a top above us, but no underside.
     bool IsInsideSomething(Vector3 point)

@@ -59,7 +59,7 @@ public class PlaceObjectEffect : PowerEffect
         for (int i = 0; i < count; i++)
         {
             if (found && hits[i].distance >= nearest.distance) continue;
-            if (hits[i].collider.GetComponentInParent<NetworkObject>() != null) continue;
+            if (!Building.IsScenery(hits[i].collider)) continue;
             nearest = hits[i];
             found = true;
         }

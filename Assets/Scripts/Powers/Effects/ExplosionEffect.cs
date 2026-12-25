@@ -36,12 +36,15 @@ public class ExplosionEffect : PowerEffect
         var seen = new HashSet<GameObject>();
         bool hitSomeone = false;
 
+        // Just off the surface it hit: a ray starting inside a roof or wall would go straight through it
+        Vector3 centre = ctx.point + ctx.normal * 0.05f;
+
         int count = Physics.OverlapSphereNonAlloc(ctx.point, radius, near, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
             Collider body = near[i];
             var target = body.GetComponentInParent<IDamageable>() as Component;
-            if (target == null || !seen.Add(target.gameObject) || !IsExposed(ctx.point, body, target.transform)) continue;
+            if (target == null || !seen.Add(target.gameObject) || !IsExposed(centre, body, target.transform)) continue;
 
             bool isSelf = ctx.net != null && target.gameObject == ctx.net.gameObject;
             if (isSelf && !affectsSelf) continue;

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91dbf2678dc5cf8b4a8088f52a543ee5, type: 3}
+  m_Name: BuildRandomBuilding
+  m_EditorClassIdentifier: Assembly-CSharp::BuildEffect
+  buildings:
+  - {fileID: 8758983812550100213, guid: 19069571d02d2cbd9ac4e9da4e46fd7a, type: 3}
+  - {fileID: 8122156875090944669, guid: e2ea359391b42c8dda66581e93622537, type: 3}
+  - {fileID: 3540623684403428148, guid: 6bd8dc65e436e585ab39e33256c23b43, type: 3}
+  - {fileID: 4227318773584506988, guid: 14aafda55e3067a668029cd541e362c9, type: 3}
+  maxPerPlayer: 3
+  reach: 14
+  maxDrop: 10
+  spawnPointSpace: 2

@@ -23,7 +23,7 @@ public class SpawnObjectEffect : PowerEffect
         int count = Physics.RaycastNonAlloc(point + Vector3.up * 0.1f, Vector3.down, hits, dropToGround + 0.1f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
-            if (hits[i].distance > drop + 0.1f || hits[i].collider.GetComponentInParent<NetworkObject>() != null) continue;   // not on top of players
+            if (hits[i].distance > drop + 0.1f || !Building.IsScenery(hits[i].collider)) continue;   // not on top of players
             drop = Mathf.Max(0f, hits[i].distance - 0.1f);
             found = true;
         }
