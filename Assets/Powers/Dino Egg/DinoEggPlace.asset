@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DinoEggPlace
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 0.4
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,9 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 0564f85b2401acad1a4923467b9c2499, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: aaecbfa9611c15eb193e608466635f05, type: 2}

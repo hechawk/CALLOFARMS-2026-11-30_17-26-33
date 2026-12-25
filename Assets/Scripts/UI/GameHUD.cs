@@ -53,6 +53,7 @@ public class GameHUD : MonoBehaviour
     private Movement movement;
     private PlayerShield shield;
     private PlayerTurret turret;
+    private PlayerDino dino;
     private bool playerBound;
     private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
 
@@ -207,6 +208,7 @@ public class GameHUD : MonoBehaviour
         movement = obj.GetComponent<Movement>();
         shield = obj.GetComponent<PlayerShield>();
         turret = obj.GetComponent<PlayerTurret>();
+        dino = obj.GetComponent<PlayerDino>();
         if (health == null || net == null) return;
 
         health.Changed += OnHealthChanged;
@@ -432,8 +434,8 @@ public class GameHUD : MonoBehaviour
             var fill = cooldownFill[i];
             if (fill == null) continue;
 
-            // Fills up as the shield or turret wears down
-            float worn = shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : 0f;
+            // Fills up as the shield, turret or dino wears down
+            float worn = shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : 0f;
             if (worn > 0f && Time.time >= cooldownEnd[i])
             {
                 fill.gameObject.SetActive(true);

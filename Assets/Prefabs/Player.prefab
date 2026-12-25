@@ -2527,6 +2527,7 @@ GameObject:
   - component: {fileID: 63405159725161094}
   - component: {fileID: 8653148478084089628}
   - component: {fileID: 8934810316294080599}
+  - component: {fileID: 2205991935099710393}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3133,6 +3134,19 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   eye: {fileID: 8443913816848686841}
   tracerPrefab: {fileID: 9036274820921288166, guid: 717bfe32276f1ae86ab7689912786a77, type: 3}
+--- !u!114 &2205991935099710393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 803036798e84a0ce8be6e2cbb5b49757, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDino
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

@@ -30,7 +30,7 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     private SmoothSize shown;
     private PowerBeam tracer;
     private float returnedPart;     // 0 = just called, 1 = in the hand
-    private float fallSpeed;
+    private readonly Footing footing = new();
 
     private const float FiringAngle = 6f;
     private const float SmokeBelow = 0.4f;
@@ -59,7 +59,8 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     private void FixedUpdate()
     {
         if (!IsSpawned || returning.Value) return;
-        Fall();
+        footing.Step(transform, 0.3f, 0.05f, false);   // every client works this out by itself, from the same buildings
+        if (IsServer && transform.position.y < -40f) NetworkObject.Despawn();
         if (!IsServer || gun == null || !IsSpawned) return;
 
         bool found = gun.Track(head.position, head.forward, 180f, this);
@@ -70,36 +71,6 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     }
 
     private NetworkObject TargetObject => gun.Target.GetComponent<NetworkObject>();
-
-    // What it stands on, and where on it: a building can change size
-    private Transform floor;
-    private Matrix4x4 floorPlace;
-    private Vector3 floorSpot;
-
-    // If whatever it stands on is gone. Every client works this out by itself, from the same buildings.
-    private void Fall()
-    {
-        if (floor != null && floor.localToWorldMatrix != floorPlace)
-        {
-            transform.position = floor.TransformPoint(floorSpot);
-            Physics.SyncTransforms();
-        }
-
-        float step = fallSpeed * Time.fixedDeltaTime;
-        if (PlaceObjectEffect.TryHit(transform.position + Vector3.up * 0.3f, Vector3.down, 0.35f + step, out RaycastHit ground))
-        {
-            if (fallSpeed > 0f) transform.position = ground.point;
-            fallSpeed = 0f;
-            floor = ground.collider.transform;
-            floorPlace = floor.localToWorldMatrix;
-            floorSpot = floor.InverseTransformPoint(ground.point);
-            return;
-        }
-        floor = null;
-        fallSpeed += 20f * Time.fixedDeltaTime;
-        transform.position += Vector3.down * step;
-        if (IsServer && transform.position.y < -40f) NetworkObject.Despawn();
-    }
 
     // ---------------- Every client ----------------
 
