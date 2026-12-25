@@ -21,4 +21,4 @@ MonoBehaviour:
   powers:
   - {fileID: 11400000, guid: b506f787d64f61f22bb69b3058e80803, type: 2}
   - {fileID: 11400000, guid: a69cb98f1da3c5707b3f6c9ca22fc442, type: 2}
-  heldItem: {fileID: 0}
+  heldItem: {fileID: 8987164061393223178, guid: bda3a525b7cff566ba254f024d6058b1, type: 3}

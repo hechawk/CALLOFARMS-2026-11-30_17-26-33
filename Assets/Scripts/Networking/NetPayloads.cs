@@ -38,6 +38,8 @@ public struct InputPayload : INetworkSerializable
     public float yaw;
     public float pitch;
     public Buttons buttons;
+    public bool steering;          // the mouse turns a flying hand instead of the camera
+    public Vector2 steer;          // pitch and yaw it has been turned to, only sent while steering
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
@@ -49,6 +51,9 @@ public struct InputPayload : INetworkSerializable
         byte b = (byte)buttons;
         s.SerializeValue(ref b);
         buttons = (Buttons)b;
+
+        s.SerializeValue(ref steering);
+        if (steering) s.SerializeValue(ref steer);
     }
 }
 

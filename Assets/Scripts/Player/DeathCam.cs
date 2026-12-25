@@ -14,8 +14,6 @@ public class DeathCam : MonoBehaviour
     private bool active;
     private Vector3 frozenPosition;
     private Quaternion currentRotation;
-    private Vector3 savedLocalPosition;
-    private Quaternion savedLocalRotation;
     private Transform killer;
 
     private void Awake()
@@ -52,8 +50,7 @@ public class DeathCam : MonoBehaviour
         if (victim != self.OwnerClientId) return;
 
         var t = cam.transform;
-        savedLocalPosition = t.localPosition;
-        savedLocalRotation = t.localRotation;
+        ResetCamera();   // it may be following a missile or a flying hand
 
         killer = FindPlayer(killerClientId);
         frozenPosition = t.position;
@@ -84,9 +81,13 @@ public class DeathCam : MonoBehaviour
         active = false;
         killer = null;
 
-        var t = cam.transform;
-        t.localPosition = savedLocalPosition;
-        t.localRotation = savedLocalRotation;
+        ResetCamera();
+    }
+
+    private void ResetCamera()
+    {
+        cam.transform.localPosition = Vector3.zero;
+        cam.transform.localRotation = Quaternion.identity;
     }
 
     private void LateUpdate()

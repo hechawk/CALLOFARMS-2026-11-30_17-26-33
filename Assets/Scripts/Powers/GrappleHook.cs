@@ -260,7 +260,7 @@ public class GrappleHook : NetworkBehaviour
         LetGo();
         owner.ServerInputProcessed -= OnOwnerInput;
         owner.Hook = null;
-        owner.GetComponent<PowerController>().ServerStartCooldown(ownerSlot.Value);
+        if (owner.IsSpawned) owner.GetComponent<PowerController>().ServerStartCooldown(ownerSlot.Value);   // not when the match ends or they leave
     }
 
     private void LateUpdate()

@@ -127,6 +127,7 @@ public class TurretGun
     {
         if (self != null && collider.transform.IsChildOf(self.transform)) return true;
         if (collider.GetComponentInParent<Projectile>() != null) return true;
+        if (StretchFist.IsOwn(collider, owner)) return true;
         var soldier = collider.GetComponentInParent<ToySoldier>();
         if (soldier != null && soldier.OwnerClientId == owner.OwnerClientId) return true;
         var shield = collider.GetComponentInParent<PlacedShield>();

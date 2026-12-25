@@ -26,6 +26,9 @@ public class HeldItem : MonoBehaviour
     public GunAnimations Animations => animations;
     public ArmAnimations AwayPose => awayPose;
 
+    // Only for its poses: the arm is held up, but there's nothing in the hand
+    public bool IsEmpty => GetComponentInChildren<Renderer>(true) == null;
+
     public Vector3 FirstPersonArmOffset => firstPersonArmOffset;
 
     private Vector3 normalScale, normalPosition;

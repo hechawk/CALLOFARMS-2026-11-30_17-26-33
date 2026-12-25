@@ -38,6 +38,9 @@ public class PlayerNetwork : NetworkBehaviour
     // Server only. This player's grappling hook while it's out, otherwise null.
     public GrappleHook Hook { get; set; }
 
+    // Server only: the hands of a Stretchy Arm that are out, left and right
+    public readonly StretchFist[] Fists = new StretchFist[2];
+
     // Server only. What this player has standing in the world, by the effect that placed it. Destroyed ones become null.
     public readonly Dictionary<PlaceObjectEffect, NetworkObject> Placed = new();
 

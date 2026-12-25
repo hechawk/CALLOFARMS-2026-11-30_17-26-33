@@ -179,6 +179,8 @@ public class PowerController : MonoBehaviour
     {
         if ((health != null && health.IsDead) || !movement.CanAct || disarm.IsTaken(slot / ButtonsPerHand)) return;
 
+        if (net.Fists[slot / ButtonsPerHand] != null) return;   // the hand is on its way
+
         var power = equipped[slot];
         if (power == null) return;
 

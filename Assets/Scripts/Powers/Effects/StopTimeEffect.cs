@@ -17,6 +17,7 @@ public class StopTimeEffect : PowerEffect
         foreach (Tempo thing in Tempo.All)
         {
             if (thing.gameObject == ctx.net.gameObject || (ctx.net.Hook != null && thing.gameObject == ctx.net.Hook.gameObject)) continue;
+            if (thing.TryGetComponent(out StretchFist fist) && System.Array.IndexOf(ctx.net.Fists, fist) >= 0) continue;
             if (Vector3.Distance(thing.transform.position, centre) > reach) continue;
             thing.ServerStop(seconds);
             if (thing.Stopped && thing.TryGetComponent(out Movement _)) hitSomeone = true;

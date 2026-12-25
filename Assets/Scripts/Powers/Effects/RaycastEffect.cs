@@ -11,9 +11,7 @@ public class RaycastEffect : PowerEffect
     public override void ServerApply(PowerContext ctx)
     {
         ctx.targets.Clear();
-        bool found = radius > 0f
-            ? Physics.SphereCast(ctx.origin, radius, ctx.aim, out var hit, range, hitMask, QueryTriggerInteraction.Ignore)
-            : Physics.Raycast(ctx.origin, ctx.aim, out hit, range, hitMask);
+        bool found = Cast(ctx, ctx.origin, range, out RaycastHit hit);
         if (found)
         {
             ctx.point = hit.point;
@@ -25,5 +23,17 @@ public class RaycastEffect : PowerEffect
             ctx.point = ctx.origin + ctx.aim * range;
             ctx.normal = Vector3.zero;
         }
+    }
+
+    private bool Cast(PowerContext ctx, Vector3 from, float distance, out RaycastHit hit)
+    {
+        bool found = radius > 0f
+            ? Physics.SphereCast(from, radius, ctx.aim, out hit, distance, hitMask, QueryTriggerInteraction.Ignore)
+            : Physics.Raycast(from, ctx.aim, out hit, distance, hitMask);
+        if (!found || !StretchFist.IsOwn(hit.collider, ctx.net)) return found;
+
+        // Past the player's own stretched arm: from inside it, a cast doesn't see it again
+        float passed = hit.distance + 0.02f;
+        return passed < distance && Cast(ctx, from + ctx.aim * passed, distance - passed, out hit);
     }
 }

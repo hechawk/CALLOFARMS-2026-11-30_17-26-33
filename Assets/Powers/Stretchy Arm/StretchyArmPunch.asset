@@ -12,16 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: StretchyArmPunch
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 2
+  cooldown: 1.2
   cost: 0
-  chargeTime: 1
+  chargeTime: 0.8
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 57d74a42e9aadbceb896141e8256c20e, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
   itemLeavesHand: 0

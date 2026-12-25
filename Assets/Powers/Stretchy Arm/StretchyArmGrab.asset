@@ -13,15 +13,17 @@ MonoBehaviour:
   m_Name: StretchyArmGrab
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 8
   cost: 0
-  chargeTime: 1
+  chargeTime: 0.8
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 6c0c499a3ce3ac7e1a2efaa51df6de77, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: 04a4634de479c620ca70a7ebc597e7dc, type: 2}
