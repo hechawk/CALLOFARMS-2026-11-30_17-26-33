@@ -24,6 +24,7 @@ public class PlayerShield : NetworkBehaviour
     private PlayerHeldItems items;
     private Movement movement;
     private Health health;
+    private PlayerDisarm disarm;
 
     private ShieldBlockEffect settings;
     private ParticleSystem sparks;
@@ -54,6 +55,7 @@ public class PlayerShield : NetworkBehaviour
         items = GetComponent<PlayerHeldItems>();
         movement = GetComponent<Movement>();
         health = GetComponent<Health>();
+        disarm = GetComponent<PlayerDisarm>();
         net.ServerInputProcessed += OnServerInput;
         net.ClientEventReceived += OnPlayerEvent;
     }
@@ -196,7 +198,7 @@ public class PlayerShield : NetworkBehaviour
     {
         if (!IsSpawned || !IsServer || settings == null) return;
         if (health.IsDead && placed == null && size.Value != 1f) SetSize(1f);   // like the player
-        if (ServerBlocking && (health.IsDead || movement.Transformed)) StopBlocking();
+        if (ServerBlocking && (health.IsDead || movement.Transformed || disarm.IsTaken(Slot / 2))) StopBlocking();
         if (state.Value == State.Placed && placed == null) state.Value = State.Ready;
 
         if (ServerBlocking) Wear(settings.drain / settings.strength * Time.fixedDeltaTime, eye.position + aim * 0.7f);

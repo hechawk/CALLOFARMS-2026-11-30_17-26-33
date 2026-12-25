@@ -21,6 +21,11 @@ public class Projectile : NetworkBehaviour
 
     float expireAge;
 
+    // Server only: the ones in the air
+    public static readonly List<Projectile> Flying = new();
+    public bool IsMagnetic => launched && !stuck && data.magnetic;
+    public NetworkObject Thrower => ownerObject;
+
     readonly HashSet<Collider> alreadyHit = new();
     static readonly RaycastHit[] buffer = new RaycastHit[8];
 
@@ -37,7 +42,21 @@ public class Projectile : NetworkBehaviour
         nextTick = data.tickInterval;
         expireAge = data.lifetime;
         launched = true;
+        Flying.Add(this);
         ctx.net.LastProjectile = this;
+    }
+
+    public override void OnNetworkDespawn() => Flying.Remove(this);
+
+    // Server only. Bends the flight towards a point; call it every physics step.
+    public void ServerBendTowards(Vector3 point, float acceleration)
+    {
+        if (!IsServer || !IsMagnetic) return;
+        float speed = velocity.magnitude;
+        Vector3 wanted = (point - transform.position).normalized * Mathf.Max(speed, 12f);   // also picks up a grenade lying on the ground
+        acceleration *= Mathf.Max(1f, speed / 25f);   // fast ones have less time to turn
+        velocity = Vector3.MoveTowards(velocity, wanted, acceleration * Time.fixedDeltaTime);
+        if (data.gravityScale == 0f) velocity = velocity.normalized * speed;   // turns, without slowing down
     }
 
     void FixedUpdate()

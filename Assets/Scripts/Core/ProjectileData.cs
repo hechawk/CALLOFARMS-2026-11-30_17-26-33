@@ -9,6 +9,8 @@ public class ProjectileData : ScriptableObject
     public float lifetime = 5f;
     public float gravityScale = 0f;       // 0 = straight line, 1 = grenade arc
     public int maxPierce = 0;
+    [Tooltip("Curves towards an enemy who is using the Magnet Arm")]
+    public bool magnetic = true;
 
     [Tooltip("Stay in walls and scenery after hitting them. Players are still hit as normal.")]
     public bool stickOnImpact = false;

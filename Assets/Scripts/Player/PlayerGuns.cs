@@ -36,6 +36,7 @@ public class PlayerGuns : MonoBehaviour
     private readonly float[] hiddenUntil = new float[2];
     private readonly float[] reloadUntil = new float[2];
     private readonly float[] firingUntil = new float[2];
+    private readonly bool[] taken = new bool[2];
     private bool ready;
 
     private void Awake()
@@ -186,9 +187,23 @@ public class PlayerGuns : MonoBehaviour
         }
     }
 
+    // The gun this arm has, as others see it, or null. Also while it's put away for a cast.
+    public Transform InHand(int hand) => ready && bodyGuns[hand] != null && !taken[hand] ? bodyGuns[hand].transform : null;
+
+    // Pulled out of the hand by a magnet
+    public void SetTaken(int hand, bool value)
+    {
+        if (taken[hand] == value) return;
+        taken[hand] = value;
+        if (bodyGuns[hand] == null) return;
+        ShowGuns(hand, !value);
+        ForEach(a => a.SetBool(HasGun[hand], !value));
+        if (!value) PlayArm(hand, GunDraw, 0.05f);
+    }
+
     // Read by BodyArmAim. Not while reloading, casting or sprinting, when the gun isn't pointing at anything.
     public bool IsPointing(int hand) =>
-        bodyGuns[hand] != null && hiddenUntil[hand] <= 0f && Time.time >= reloadUntil[hand] &&
+        bodyGuns[hand] != null && !taken[hand] && hiddenUntil[hand] <= 0f && Time.time >= reloadUntil[hand] &&
         (playerAnimator.IsAiming(hand) || playerAnimator.MoveAmount < 1.3f || Time.time < firingUntil[hand]);
 
     // ---------------- Helpers ----------------
@@ -197,6 +212,7 @@ public class PlayerGuns : MonoBehaviour
 
     private void ShowGuns(int hand, bool visible)
     {
+        visible &= !taken[hand];
         if (bodyGuns[hand] != null) bodyGuns[hand].Show(visible);
         if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Show(visible);
     }

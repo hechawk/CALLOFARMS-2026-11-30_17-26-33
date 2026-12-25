@@ -44,6 +44,11 @@ public class PowerBeams : MonoBehaviour
         beams[slot].Fire(() => HandPosition(hand), end);
     }
 
+    // Where something floats in front of this hand. The player themselves sees it higher up, clear of the edge of the screen.
+    public Vector3 FloatPosition(int hand) => net.IsOwner
+        ? playerCamera.ViewportToWorldPoint(new Vector3(hand == 0 ? 0.27f : 0.73f, 0.33f, 1.1f * transform.lossyScale.x))
+        : bodyHands[hand].position + transform.forward * (0.25f * transform.lossyScale.x);
+
     // Where a ray or rope from this hand should start, as seen on this client
     public Vector3 HandPosition(int hand)
     {

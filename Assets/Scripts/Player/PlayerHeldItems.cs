@@ -25,6 +25,8 @@ public class PlayerHeldItems : MonoBehaviour
     private readonly HeldItem[] bodyItems = new HeldItem[2];
     private readonly HeldItem[] viewmodelItems = new HeldItem[2];
     private readonly float[] returnAt = new float[2];   // 0 = in the hand
+    private readonly bool[] wanted = new bool[2];      // would be in the hand if nobody had taken it
+    private readonly bool[] taken = new bool[2];
     private bool ready;
     public bool Ready => ready;   // the items are in the hands
     private PlayerAnimator playerAnimator;
@@ -106,6 +108,17 @@ public class PlayerHeldItems : MonoBehaviour
         return true;
     }
 
+    // The item in this hand right now, as others see it, or null
+    public Transform InHand(int hand) => ready && bodyItems[hand] != null && bodyItems[hand].gameObject.activeSelf ? bodyItems[hand].transform : null;
+
+    // Pulled out of the hand by a magnet. Whatever else happens to it, it stays gone until this is off again.
+    public void SetTaken(int hand, bool value)
+    {
+        if (taken[hand] == value) return;
+        taken[hand] = value;
+        if (ready && bodyItems[hand] != null) Refresh(hand);
+    }
+
     // Plays taking the item out again, if it's in the hand
     public void Redraw(int hand)
     {
@@ -152,6 +165,13 @@ public class PlayerHeldItems : MonoBehaviour
     private void SetHeld(int hand, bool held)
     {
         returnAt[hand] = 0f;
+        wanted[hand] = held;
+        Refresh(hand);
+    }
+
+    private void Refresh(int hand)
+    {
+        bool held = wanted[hand] && !taken[hand];
         bodyItems[hand].Show(held);
         if (viewmodelItems[hand] != null) viewmodelItems[hand].Show(held);
 

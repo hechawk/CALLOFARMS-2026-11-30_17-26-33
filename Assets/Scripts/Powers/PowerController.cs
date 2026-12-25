@@ -14,6 +14,7 @@ public class PowerController : MonoBehaviour
 
     Health health;
     Movement movement;
+    PlayerDisarm disarm;
     PlayerNetwork net;
     InputSystem_Actions controls;
 
@@ -44,6 +45,7 @@ public class PowerController : MonoBehaviour
         net = GetComponent<PlayerNetwork>();
         health = GetComponent<Health>();
         movement = GetComponent<Movement>();
+        disarm = GetComponent<PlayerDisarm>();
         controls = new InputSystem_Actions();
         playerLoadout = GetComponent<PlayerLoadout>();
 
@@ -85,7 +87,7 @@ public class PowerController : MonoBehaviour
     // Right click aims, but only if the arm has a gun and nothing else on right click
     int AimHand(int hand, bool held)
     {
-        if (!held || Time.time < shownReloadEnd[hand] || movement.Transformed || (health != null && health.IsDead)) return -1;
+        if (!held || Time.time < shownReloadEnd[hand] || movement.Transformed || disarm.IsTaken(hand) || (health != null && health.IsDead)) return -1;
         var part = hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm;
         return PowerAt(part, 1) == null && GunIn(part) != null ? hand : -1;
     }
@@ -151,7 +153,7 @@ public class PowerController : MonoBehaviour
         prev = input.buttons;               // update first so early returns can't skip it
 
         // Switching hands, dying or reloading drops the charge
-        if (chargingSlot >= 0 && (chargingSlot / ButtonsPerHand != hand || reloading[chargingSlot] || (health != null && health.IsDead)))
+        if (chargingSlot >= 0 && (chargingSlot / ButtonsPerHand != hand || reloading[chargingSlot] || disarm.IsTaken(hand) || (health != null && health.IsDead)))
             CancelCharge();
 
         for (int button = 0; button < ButtonsPerHand; button++)
@@ -164,7 +166,7 @@ public class PowerController : MonoBehaviour
 
     void TryUse(int slot, bool held, bool edge, InputPayload input)
     {
-        if ((health != null && health.IsDead) || movement.Transformed) return;
+        if ((health != null && health.IsDead) || movement.Transformed || disarm.IsTaken(slot / ButtonsPerHand)) return;
 
         var power = equipped[slot];
         if (power == null) return;
@@ -247,12 +249,25 @@ public class PowerController : MonoBehaviour
         if (cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
     }
 
+    // Shows on the HUD that this hand can't be used for a while. 0 = shows its real cooldowns again. PlayerDisarm does the blocking.
+    public void ServerShowBlocked(int hand, float seconds)
+    {
+        for (int b = 0; b < ButtonsPerHand; b++)
+        {
+            int slot = Slot(hand, b);
+            if (equipped[slot] == null) continue;
+            if (reloading[slot]) reloadEnd[slot] += seconds;   // carries on when the gun is back
+            float left = Mathf.Max(seconds, nextUse[slot] - serverClock, 0.01f);
+            net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, left, 0f));
+        }
+    }
+
     void OnServerAction(PlayerAction action, int arg)
     {
         if ((health != null && health.IsDead) || movement.Transformed) return;
         if (action != PlayerAction.Reload) return;
         for (int hand = 0; hand < Hands; hand++)
-            if ((arg & (1 << hand)) != 0)
+            if ((arg & (1 << hand)) != 0 && !disarm.IsTaken(hand))
                 for (int b = 0; b < ButtonsPerHand; b++)
                     StartReload(Slot(hand, b));
     }

@@ -17,6 +17,7 @@ MonoBehaviour:
   lifetime: 4
   gravityScale: 0
   maxPierce: 0
+  magnetic: 0
   stickOnImpact: 0
   stickTime: 5
   bounce: 0

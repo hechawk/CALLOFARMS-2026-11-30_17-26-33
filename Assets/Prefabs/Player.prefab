@@ -2524,6 +2524,8 @@ GameObject:
   - component: {fileID: 752926505543471083}
   - component: {fileID: 5665458390159492257}
   - component: {fileID: 668833844827176877}
+  - component: {fileID: 63405159725161094}
+  - component: {fileID: 8653148478084089628}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3085,6 +3087,35 @@ MonoBehaviour:
   lookDown: 50
   minPitch: 25
   maxPitch: 85
+--- !u!114 &63405159725161094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49fdd932ad3bf025ca0a8a73a6486843, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDisarm
+  ShowTopMostFoldoutHeaderGroup: 1
+  flyTime: 0.3
+--- !u!114 &8653148478084089628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11c9a29fd817496d3b60b44a4036ee4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMagnet
+  ShowTopMostFoldoutHeaderGroup: 1
+  attractLook: {fileID: 5331499170914534308, guid: a7a91f9e68a9256209cd20558b9a61a0, type: 3}
+  pullLook: {fileID: 4908306761263767599, guid: e53c90eaf3f400054b05176e51da6efb, type: 3}
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0
