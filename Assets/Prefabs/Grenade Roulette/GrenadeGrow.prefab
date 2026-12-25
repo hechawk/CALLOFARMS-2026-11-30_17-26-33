@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1974968033461359236}
   - component: {fileID: 8612708703489787443}
   - component: {fileID: 5885032799049551333}
+  - component: {fileID: 2239315050225775891}
   m_Layer: 0
   m_Name: GrenadeGrow
   m_TagString: Untagged
@@ -121,6 +122,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &2239315050225775891
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 453293617471671833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 6316756174042955852}
+  loose: 1
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1001 &1237795919058727049
 PrefabInstance:
   m_ObjectHideFlags: 0

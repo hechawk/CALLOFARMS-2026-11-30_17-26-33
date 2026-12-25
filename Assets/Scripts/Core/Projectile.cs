@@ -21,6 +21,12 @@ public class Projectile : NetworkBehaviour
 
     float expireAge;
 
+    SizeModifiable size;   // optional
+    float grownTo = 1f;
+    float Size => size != null ? size.Shown : 1f;
+
+    void Awake() => size = GetComponent<SizeModifiable>();
+
     // Server only: the ones in the air
     public static readonly List<Projectile> Flying = new();
     public bool IsMagnetic => launched && !stuck && data.magnetic;
@@ -82,6 +88,7 @@ public class Projectile : NetworkBehaviour
         }
 
         if (stuck) return;
+        if (data.bounce > 0f) MakeRoom();
 
         // Move, sweeping a sphere along the step so fast projectiles can't tunnel through things.
         velocity += Physics.gravity * (data.gravityScale * dt);
@@ -134,11 +141,26 @@ public class Projectile : NetworkBehaviour
         Tumble();
     }
 
+    // One that grew against the floor or a wall is moved off it, or it would be stuck inside
+    void MakeRoom()
+    {
+        float before = grownTo;
+        grownTo = Size;
+        if (grownTo <= before) return;
+
+        float room = data.radius * grownTo + 0.01f;
+        foreach (Vector3 way in Sides)
+            if (Physics.Raycast(transform.position, way, out RaycastHit hit, room, data.hitMask, QueryTriggerInteraction.Ignore) && Building.IsScenery(hit.collider))
+                transform.position -= way * (room - hit.distance);
+    }
+
+    static readonly Vector3[] Sides = { Vector3.down, Vector3.up, Vector3.left, Vector3.right, Vector3.back, Vector3.forward };
+
     void Tumble() => transform.Rotate(velocity.magnitude * 60f * Time.fixedDeltaTime, 0f, 0f);
 
     bool TryGetHit(Vector3 dir, float dist, out RaycastHit best)
     {
-        int n = Physics.SphereCastNonAlloc(transform.position, data.radius, dir, buffer, dist,
+        int n = Physics.SphereCastNonAlloc(transform.position, data.radius * Size, dir, buffer, dist,
                                            data.hitMask, QueryTriggerInteraction.Ignore);
         best = default;
         float bestDist = float.MaxValue;
@@ -168,6 +190,7 @@ public class Projectile : NetworkBehaviour
             point = point,
             from = transform.position - velocity.normalized * 3f,   // it's touching them by now, so go by where it flew in from
             normal = normal,
+            size = size != null ? size.Current.Value : 1f,
             aim = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : transform.forward
         };
         if (target != null) ctx.targets.Add(target);

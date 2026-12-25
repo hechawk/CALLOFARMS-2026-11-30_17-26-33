@@ -17,7 +17,7 @@ public class DamageEffect : PowerEffect
 
             bool dealt = target.ServerTakeDamage(new DamageInfo
             {
-                amount = Mathf.RoundToInt(amount),
+                amount = amount > 0f ? Mathf.Max(1, Mathf.RoundToInt(amount * ctx.size)) : 0,
                 attackerClientId = ctx.ownerClientId,
                 hitPoint = ctx.point,
                 from = ctx.from

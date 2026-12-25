@@ -12,6 +12,9 @@ public class ProjectileData : ScriptableObject
     [Tooltip("Curves towards an enemy who is using the Magnet Arm")]
     public bool magnetic = true;
 
+    [Tooltip("Thrown by someone big it's big too. Size changes the damage, or the radius of a blast.")]
+    public bool thrownAtPlayerSize = true;
+
     [Tooltip("Stay in walls and scenery after hitting them. Players are still hit as normal.")]
     public bool stickOnImpact = false;
     [Tooltip("Seconds it stays stuck before disappearing. On Expire runs then.")]

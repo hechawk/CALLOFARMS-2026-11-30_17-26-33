@@ -18,6 +18,7 @@ MonoBehaviour:
   gravityScale: 0
   maxPierce: 0
   magnetic: 0
+  thrownAtPlayerSize: 0
   stickOnImpact: 0
   stickTime: 5
   bounce: 0

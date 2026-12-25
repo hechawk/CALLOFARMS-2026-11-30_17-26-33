@@ -192,6 +192,7 @@ GameObject:
   - component: {fileID: -7687371793152655687}
   - component: {fileID: -4631614159766111797}
   - component: {fileID: 9033696417589136227}
+  - component: {fileID: 6202682539783292410}
   m_Layer: 0
   m_Name: KnifeProjectile
   m_TagString: Untagged
@@ -278,9 +279,9 @@ MonoBehaviour:
   SyncRotAngleX: 1
   SyncRotAngleY: 1
   SyncRotAngleZ: 1
-  SyncScaleX: 1
-  SyncScaleY: 1
-  SyncScaleZ: 1
+  SyncScaleX: 0
+  SyncScaleY: 0
+  SyncScaleZ: 0
   PositionThreshold: 0.001
   RotAngleThreshold: 0.01
   ScaleThreshold: 0.01
@@ -304,6 +305,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6202682539783292410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7445322260212735245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 3465761685106081805}
+  loose: 1
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1 &7664567046676795204
 GameObject:
   m_ObjectHideFlags: 0

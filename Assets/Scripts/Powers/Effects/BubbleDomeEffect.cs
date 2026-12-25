@@ -12,7 +12,7 @@ public class BubbleDomeEffect : PowerEffect
     public override void ServerApply(PowerContext ctx)
     {
         BubbleDome dome = Instantiate(prefab, ctx.net.transform.position, Quaternion.identity);
-        dome.ServerStart(time, strength);
+        dome.ServerStart(time, strength, ctx.UserSize);
         dome.NetworkObject.SpawnWithOwnership(ctx.ownerClientId);   // so it goes away if the player leaves
     }
 }

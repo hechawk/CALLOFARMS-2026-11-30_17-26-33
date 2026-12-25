@@ -1179,6 +1179,7 @@ GameObject:
   - component: {fileID: 3499293666545815428}
   - component: {fileID: 6862373128459921195}
   - component: {fileID: 3540623684403428148}
+  - component: {fileID: 5135425165574114293}
   m_Layer: 0
   m_Name: Bunker
   m_TagString: Untagged
@@ -1257,3 +1258,23 @@ MonoBehaviour:
     m_Extent: {x: 2.2, y: 1.45, z: 2.2}
   growTime: 0.35
   debris: {fileID: 4710456665647599242, guid: b5e028e4235d4f136b4e8efbc78d6354, type: 3}
+--- !u!114 &5135425165574114293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9116074401080078331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 3499293666545815428}
+  loose: 0
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1

@@ -10,11 +10,15 @@ public class PowerContext
     public Vector3 aim;              // built on the server from yaw and pitch
     public Vector3 point;            // where effects are centred; starts at origin
     public Vector3 normal;           // which way the surface at point faces; zero if point isn't on a surface
+    public float size = 1f;          // of the thing doing it, e.g. a grown grenade: scales damage or blast radius
     public float charge = 1f;        // 0 = barely charged, 1 = full; always 1 for powers that don't charge
     public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();
     public int hand;
     public int slot;                 // 0-1 = left hand, 2-3 = right
     public int animateSlot;          // whose arm animation to play; an effect can pick the hand's other power, or -1 for none
+    // How big the player is, for what they make or throw
+    public float UserSize => net != null && net.TryGetComponent(out SizeModifiable user) ? user.Current.Value : 1f;
+
     public bool cooldownLater;       // for powers that go on for a while: the effect starts the cooldown itself with ServerStartCooldown
 }

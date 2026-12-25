@@ -71,16 +71,31 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
 
     private NetworkObject TargetObject => gun.Target.GetComponent<NetworkObject>();
 
+    // What it stands on, and where on it: a building can change size
+    private Transform floor;
+    private Matrix4x4 floorPlace;
+    private Vector3 floorSpot;
+
     // If whatever it stands on is gone. Every client works this out by itself, from the same buildings.
     private void Fall()
     {
+        if (floor != null && floor.localToWorldMatrix != floorPlace)
+        {
+            transform.position = floor.TransformPoint(floorSpot);
+            Physics.SyncTransforms();
+        }
+
         float step = fallSpeed * Time.fixedDeltaTime;
         if (PlaceObjectEffect.TryHit(transform.position + Vector3.up * 0.3f, Vector3.down, 0.35f + step, out RaycastHit ground))
         {
             if (fallSpeed > 0f) transform.position = ground.point;
             fallSpeed = 0f;
+            floor = ground.collider.transform;
+            floorPlace = floor.localToWorldMatrix;
+            floorSpot = floor.InverseTransformPoint(ground.point);
             return;
         }
+        floor = null;
         fallSpeed += 20f * Time.fixedDeltaTime;
         transform.position += Vector3.down * step;
         if (IsServer && transform.position.y < -40f) NetworkObject.Despawn();

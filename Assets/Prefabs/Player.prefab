@@ -2734,11 +2734,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
   ShowTopMostFoldoutHeaderGroup: 1
   scalePoint: {fileID: 1821898054746590734}
+  loose: 0
   Current:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 1
 --- !u!114 &8211294179082086818
 MonoBehaviour:
   m_ObjectHideFlags: 0

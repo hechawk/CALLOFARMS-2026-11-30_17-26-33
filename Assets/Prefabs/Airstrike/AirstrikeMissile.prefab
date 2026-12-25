@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4976193695964541626}
   - component: {fileID: 3800716772320150272}
   - component: {fileID: 4670646334726964826}
+  - component: {fileID: 6799888832402024197}
   m_Layer: 0
   m_Name: AirstrikeMissile
   m_TagString: Untagged
@@ -122,6 +123,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &6799888832402024197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1528489836382556406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 788810001561191910}
+  loose: 1
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1 &7348188797257090320
 GameObject:
   m_ObjectHideFlags: 0

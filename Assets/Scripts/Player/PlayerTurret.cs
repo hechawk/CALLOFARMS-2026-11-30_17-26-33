@@ -112,8 +112,7 @@ public class PlayerTurret : NetworkBehaviour
     public void ServerResize(in SizeInfo info)
     {
         if (!IsServer) return;
-        float wanted = size.Value + info.sizeStep;
-        SetSize(info.sizeStep > 0f ? Mathf.Max(size.Value, Mathf.Min(wanted, info.maxSize)) : Mathf.Min(size.Value, Mathf.Max(wanted, info.minSize)));
+        SetSize(info.Apply(size.Value));
     }
 
     private void SetSize(float value)

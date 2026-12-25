@@ -12,7 +12,12 @@ public class SpawnObjectEffect : PowerEffect
 
     private static readonly RaycastHit[] hits = new RaycastHit[16];
 
-    public override void ServerApply(PowerContext ctx) => Instantiate(prefab, Position(ctx.point), Quaternion.identity).Spawn();
+    public override void ServerApply(PowerContext ctx)
+    {
+        NetworkObject made = Instantiate(prefab, Position(ctx.point), Quaternion.identity);
+        made.transform.localScale *= ctx.size;   // everyone gets this with the spawn
+        made.Spawn();
+    }
 
     private Vector3 Position(Vector3 point)
     {

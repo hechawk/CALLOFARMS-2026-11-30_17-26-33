@@ -416,13 +416,14 @@ public class Movement : MonoBehaviour
 
         Vector3 position = transform.position;
         bool stuck = false, moved = true;
+        float skin = cc.skinWidth * transform.lossyScale.y + 0.02f;   // Unity measures the controller without it
         for (int i = 0; i < 8 && moved; i++)
         {
             moved = false;
             foreach (Collider solid in solids)
             {
                 if (!Physics.ComputePenetration(cc, position, transform.rotation, solid, solid.transform.position, solid.transform.rotation, out Vector3 way, out float distance)) continue;
-                position += way * (distance + 0.02f);
+                position += way * (distance + skin);
                 stuck = moved = true;
             }
         }

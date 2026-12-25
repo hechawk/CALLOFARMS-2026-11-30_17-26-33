@@ -15,6 +15,15 @@ public class GrappleHook : NetworkBehaviour
     private readonly NetworkVariable<NetworkObjectReference> hookedPlayer = new();
     private readonly NetworkVariable<Vector3> hookedOffset = new();
 
+    private SizeModifiable size;
+    private float ropeWidth;
+
+    private void Awake()
+    {
+        size = GetComponent<SizeModifiable>();
+        ropeWidth = rope.widthMultiplier;
+    }
+
     // Server only
     private GrappleThrowEffect settings;
     private PlayerNetwork owner;
@@ -42,6 +51,7 @@ public class GrappleHook : NetworkBehaviour
         ownerHealth = owner.GetComponent<Health>();
         direction = ctx.aim.normalized;
         ownerSlot.Value = (byte)ctx.slot;
+        size.ServerStartAt(ctx.UserSize);
         NetworkObject.SpawnWithOwnership(ctx.ownerClientId);   // so it goes away if the player leaves
         owner.Hook = this;
         owner.ServerInputProcessed += OnOwnerInput;
@@ -125,7 +135,7 @@ public class GrappleHook : NetworkBehaviour
     {
         nearest = default;
         bool found = false;
-        int count = Physics.SphereCastNonAlloc(transform.position, settings.radius, direction, hits, distance, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        int count = Physics.SphereCastNonAlloc(transform.position, settings.radius * size.Shown, direction, hits, distance, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
             if (found && hits[i].distance >= nearest.distance) continue;
@@ -263,6 +273,7 @@ public class GrappleHook : NetworkBehaviour
     {
         rope.enabled = thrower != null;
         if (thrower == null) return;
+        rope.widthMultiplier = ropeWidth * size.Shown;
         rope.SetPosition(0, thrower.HandPosition(Hand));
         rope.SetPosition(1, ropeEnd.position);
     }

@@ -17,6 +17,10 @@ public class Building : NetworkBehaviour
     [SerializeField] private ParticleSystem debris;
 
     private float grown;
+    private SizeModifiable size;
+    private float pushedAt = 1f;
+
+    private void Awake() => size = GetComponent<SizeModifiable>();
 
     public Bounds Space => space;
 
@@ -42,6 +46,11 @@ public class Building : NetworkBehaviour
 
     private void Update()
     {
+        if (IsServer && IsSpawned && size.Shown != pushedAt)
+        {
+            if (size.Shown > pushedAt) ServerPushPlayersOut();
+            pushedAt = size.Shown;
+        }
         if (grown >= 1f) return;
         grown = Mathf.MoveTowards(grown, 1f, Time.deltaTime / growTime);
         float back = grown - 1f;   // overshoots a little, then settles

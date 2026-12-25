@@ -618,6 +618,7 @@ GameObject:
   - component: {fileID: 1638796171751861113}
   - component: {fileID: 4381168486285882275}
   - component: {fileID: 8758983812550100213}
+  - component: {fileID: 2622055749744287875}
   m_Layer: 0
   m_Name: Wall
   m_TagString: Untagged
@@ -693,6 +694,26 @@ MonoBehaviour:
     m_Extent: {x: 2.5, y: 1.5, z: 0.25}
   growTime: 0.35
   debris: {fileID: 4710456665647599242, guid: b5e028e4235d4f136b4e8efbc78d6354, type: 3}
+--- !u!114 &2622055749744287875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7517926444096894554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 1638796171751861113}
+  loose: 0
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1 &8148596246600775348
 GameObject:
   m_ObjectHideFlags: 0

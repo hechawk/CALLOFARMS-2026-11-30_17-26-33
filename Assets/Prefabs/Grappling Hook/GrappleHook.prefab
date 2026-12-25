@@ -218,6 +218,7 @@ GameObject:
   - component: {fileID: 8760021391724865218}
   - component: {fileID: 8070080075642872759}
   - component: {fileID: 3353053108875731052}
+  - component: {fileID: 3641086208330429907}
   m_Layer: 0
   m_Name: GrappleHook
   m_TagString: Untagged
@@ -331,6 +332,26 @@ MonoBehaviour:
   model: {fileID: 1162092771315800735}
   ropeEnd: {fileID: 7179222109930718761}
   rope: {fileID: 5957590469749507136}
+--- !u!114 &3641086208330429907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8031000658610885544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 1162092771315800735}
+  loose: 1
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1001 &6661087954524504876
 PrefabInstance:
   m_ObjectHideFlags: 0

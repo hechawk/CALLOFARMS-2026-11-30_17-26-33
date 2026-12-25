@@ -423,6 +423,7 @@ GameObject:
   - component: {fileID: 6885388840814450424}
   - component: {fileID: 386286089084480183}
   - component: {fileID: 8122156875090944669}
+  - component: {fileID: 6316679290382761591}
   m_Layer: 0
   m_Name: Tower
   m_TagString: Untagged
@@ -499,6 +500,26 @@ MonoBehaviour:
     m_Extent: {x: 1.5, y: 2, z: 4}
   growTime: 0.35
   debris: {fileID: 4710456665647599242, guid: b5e028e4235d4f136b4e8efbc78d6354, type: 3}
+--- !u!114 &6316679290382761591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3996368285248305499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 6885388840814450424}
+  loose: 0
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1 &4568921483966503271
 GameObject:
   m_ObjectHideFlags: 0

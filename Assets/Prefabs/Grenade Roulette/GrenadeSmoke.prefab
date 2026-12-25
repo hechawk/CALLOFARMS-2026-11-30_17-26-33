@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7684431422798161030}
   - component: {fileID: 2685404372985119831}
   - component: {fileID: 7838757567911205554}
+  - component: {fileID: 2606240045734102632}
   m_Layer: 0
   m_Name: GrenadeSmoke
   m_TagString: Untagged
@@ -121,6 +122,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &2606240045734102632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7113283385550739881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 6586196265395455302}
+  loose: 1
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1001 &6404055048266495540
 PrefabInstance:
   m_ObjectHideFlags: 0

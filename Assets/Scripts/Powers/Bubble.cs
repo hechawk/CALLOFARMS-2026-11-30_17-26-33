@@ -4,7 +4,7 @@ using UnityEngine;
 // A bubble from the Bubble Gun. The server flies it until it catches someone, then carries them up until it pops.
 // Its collider is on the Ignore Raycast layer: shots hit it, but it doesn't count as a wall and players walk through it.
 [DefaultExecutionOrder(1000)]
-public class Bubble : NetworkBehaviour, IDamageable
+public class Bubble : NetworkBehaviour, IDamageable, ISizeChangeable
 {
     [SerializeField] private Transform look;
     [SerializeField] private SphereCollider shell;
@@ -18,6 +18,7 @@ public class Bubble : NetworkBehaviour, IDamageable
     private PlayerNetwork owner;
     private Vector3 direction;
     private float speed, age;
+    private float size, normalRadius;
     private Movement caught;
     private Health caughtHealth;
     private bool popped;
@@ -37,7 +38,9 @@ public class Bubble : NetworkBehaviour, IDamageable
         owner = ctx.net;
         direction = ctx.aim.normalized;
         speed = Mathf.Lerp(effect.smallSpeed, effect.bigSpeed, ctx.charge);
-        radius.Value = Mathf.Lerp(effect.smallRadius, effect.bigRadius, ctx.charge);
+        normalRadius = Mathf.Lerp(effect.smallRadius, effect.bigRadius, ctx.charge);
+        size = ctx.UserSize;
+        radius.Value = normalRadius * size;
         NetworkObject.SpawnWithOwnership(ctx.ownerClientId);   // so it goes away if the player leaves
     }
 
@@ -46,6 +49,15 @@ public class Bubble : NetworkBehaviour, IDamageable
         if (!IsServer || popped) return false;
         ServerPop();
         return true;
+    }
+
+    // Shrinking it until the person inside doesn't fit any more pops it
+    public void ServerChangeScale(in SizeInfo info)
+    {
+        if (!IsServer || popped) return;
+        size = info.Apply(size);
+        radius.Value = normalRadius * size;
+        if (caught != null && radius.Value < RoomInside * 0.8f * caught.transform.lossyScale.y) ServerPop();
     }
 
     public void ServerPop()
@@ -109,6 +121,7 @@ public class Bubble : NetworkBehaviour, IDamageable
         caught.ServerSetFloating(settings.riseSpeed);
         inside.Value = player.GetComponent<NetworkObject>();
         radius.Value = Mathf.Max(radius.Value, RoomInside * player.transform.lossyScale.y);
+        normalRadius = radius.Value / size;
         transform.position = player.transform.position;
         age = 0f;
         owner.BroadcastEvent(PlayerEvent.Hit, transform.position);   // hit marker

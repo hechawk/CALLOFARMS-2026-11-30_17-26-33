@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 918506566626523985}
   - component: {fileID: 2709307264986786013}
   - component: {fileID: 2963635133419826613}
+  - component: {fileID: 2140888612722454570}
   m_Layer: 0
   m_Name: GrenadeExplosive
   m_TagString: Untagged
@@ -121,6 +122,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &2140888612722454570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2671716296743444764}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f0194981b43d984c872257f64de60d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SizeModifiable
+  ShowTopMostFoldoutHeaderGroup: 1
+  scalePoint: {fileID: 2667081950512661680}
+  loose: 1
+  Current:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
 --- !u!1001 &9016303446414952950
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -39,6 +39,9 @@ public class ExplosionEffect : PowerEffect
         // Just off the surface it hit: a ray starting inside a roof or wall would go straight through it
         Vector3 centre = ctx.point + ctx.normal * 0.05f;
 
+        float radius = this.radius * ctx.size;
+        if (sizeChange != 0f) ResizeThings(ctx.point, centre, radius);
+
         int count = Physics.OverlapSphereNonAlloc(ctx.point, radius, near, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
@@ -57,9 +60,14 @@ public class ExplosionEffect : PowerEffect
 
     private bool Affect(PowerContext ctx, Component target, float closeness, bool isSelf)
     {
-        // Any blast pops a bubble, which takes all of it
+        // Any blast pops a bubble, which takes all of it. One that only changes sizes does that to the bubble.
         Bubble bubble = target.TryGetComponent(out Health health) ? health.ServerBubble : target as Bubble;
-        if (bubble != null) { bubble.ServerPop(); return true; }
+        if (bubble != null)
+        {
+            if (sizeChange != 0f && damage <= 0f) bubble.ServerChangeScale(NewSize);
+            else bubble.ServerPop();
+            return true;
+        }
 
         // Check first: the damage can break the shield, which still protects from this one
         bool shielded = target.TryGetComponent(out PlayerShield shield) && shield.ServerCovers(ctx.point);
@@ -77,9 +85,8 @@ public class ExplosionEffect : PowerEffect
 
         if (sizeChange != 0f)
         {
-            var info = new SizeInfo { sizeStep = sizeChange, minSize = minScale, maxSize = maxScale };
-            if (shielded) shield.ServerAbsorbResize(ctx.point, info);
-            else if (target.TryGetComponent(out ISizeChangeable size)) { size.ServerChangeScale(info); affected = true; }
+            if (shielded) shield.ServerAbsorbResize(ctx.point, NewSize);
+            else if (target.TryGetComponent(out ISizeChangeable size)) { size.ServerChangeScale(NewSize); affected = true; }
         }
 
         if (!shielded && (knockBack > 0f || knockUp > 0f) && target.TryGetComponent(out Movement movement) && !movement.Transformed)
@@ -94,6 +101,24 @@ public class ExplosionEffect : PowerEffect
             affected = true;
         }
         return affected;
+    }
+
+    private SizeInfo NewSize => new() { sizeStep = sizeChange, minSize = minScale, maxSize = maxScale };
+
+    // What can't be damaged but does have a size: buildings, and things in the air
+    private void ResizeThings(Vector3 point, Vector3 centre, float radius)
+    {
+        var done = new HashSet<ISizeChangeable>();
+        int count = Physics.OverlapSphereNonAlloc(point, radius, near, Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            var thing = near[i].GetComponentInParent<ISizeChangeable>();
+            if (thing == null || done.Contains(thing) || near[i].GetComponentInParent<IDamageable>() != null) continue;
+            if (IsExposed(centre, near[i], ((Component)thing).transform)) done.Add(thing);
+        }
+        foreach (SizeModifiable loose in SizeModifiable.Loose)
+            if (Vector3.Distance(loose.transform.position, point) <= radius && !IsBlocked(centre, loose.transform.position, loose.transform)) done.Add(loose);
+        foreach (ISizeChangeable thing in done) thing.ServerChangeScale(NewSize);
     }
 
     // Reaching the head, the middle or the feet is enough

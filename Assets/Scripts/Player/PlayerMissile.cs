@@ -110,6 +110,7 @@ public class PlayerMissile : MonoBehaviour
 
         Vector3 feet = transform.position + Vector3.up * ((controller.center.y - controller.height * 0.5f) * transform.lossyScale.y + 0.2f);
         var ctx = new PowerContext { net = net, ownerClientId = net.OwnerClientId, origin = feet, point = feet, from = feet, normal = Vector3.up, aim = Vector3.down };
+        ctx.size = ctx.UserSize;
         foreach (PowerEffect effect in settings.onLand) effect.ServerApply(ctx);
         movement.ServerLaunch(Vector3.up * settings.hop);
     }
