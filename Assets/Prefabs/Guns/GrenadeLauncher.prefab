@@ -867,10 +867,12 @@ MonoBehaviour:
   muzzle: {fileID: 4616811741916793418}
   flash: {fileID: 8919749526789621088}
   flashTime: 0.04
+  tracer: {fileID: 0}
   animations: {fileID: 0}
   reloadClipLength: 1.5
   aimFov: 65
   hasScope: 0
+  scopePoint: {x: 0, y: 0.123, z: 0.05}
   kick: {x: 2.2, y: 0.4}
   stock: {fileID: 6023982474166245227}
   grip: {x: 0, y: 0.105, z: 0.06}

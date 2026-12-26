@@ -18,6 +18,7 @@ public class PowerController : MonoBehaviour
     Movement movement;
     PlayerDisarm disarm;
     PlayerDisguise disguise;
+    PlayerSpotter spotter;
     SizeModifiable size;
     PlayerNetwork net;
     InputSystem_Actions controls;
@@ -102,6 +103,7 @@ public class PowerController : MonoBehaviour
         movement = GetComponent<Movement>();
         disarm = GetComponent<PlayerDisarm>();
         disguise = GetComponent<PlayerDisguise>();
+        spotter = GetComponent<PlayerSpotter>();
         size = GetComponent<SizeModifiable>();
         controls = new InputSystem_Actions();
         playerLoadout = GetComponent<PlayerLoadout>();
@@ -294,6 +296,7 @@ public class PowerController : MonoBehaviour
             animateSlot = slot,
             size = gunSize[slot / ButtonsPerHand]
         };
+        spotter.ServerImprove(ctx);
         power.ServerUse(ctx);
         if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
 

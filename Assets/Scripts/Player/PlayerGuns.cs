@@ -243,6 +243,10 @@ public class PlayerGuns : MonoBehaviour
     // The gun in a hand, or null. -1 = no hand.
     public GunView Held(int hand) => hand < 0 || taken[hand] ? null : bodyGuns[hand];
 
+    // Also while they're put away
+    public GunView BodyGun(int hand) => bodyGuns[hand];
+    public GunView ViewmodelGun(int hand) => viewmodelGuns[hand];
+
     // Pulled out of the hand by a magnet
     public void SetTaken(int hand, bool value)
     {

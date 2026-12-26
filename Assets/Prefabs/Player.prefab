@@ -2534,6 +2534,7 @@ GameObject:
   - component: {fileID: 1117586948247482861}
   - component: {fileID: 3963154166557751752}
   - component: {fileID: 3467191896354743094}
+  - component: {fileID: 1641560334749463957}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3256,6 +3257,23 @@ MonoBehaviour:
   settings: {fileID: 11400000, guid: a9baa92c27fc6d93c8818eaca3d77b5f, type: 2}
   tapTime: 0.2
   emptyTime: 0.35
+--- !u!114 &1641560334749463957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffc9ba0865727d21b943f7eb40e62509, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSpotter
+  ShowTopMostFoldoutHeaderGroup: 1
+  mountedPrefab: {fileID: 5176358798765770724, guid: 8eb1a0fded9d3f5aa8e12d4bc850d19f, type: 3}
+  markMaterial: {fileID: 2100000, guid: b7e631a5305d8d98ab4211fe0798939d, type: 2}
+  glintPrefab: {fileID: 2522124368448124673, guid: 0de828928db09e040bcea2bb15d95385, type: 3}
+  glintAngle: 25
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

@@ -30,7 +30,7 @@ public class GunShotEffect : PowerEffect
     public override void ServerApply(PowerContext ctx)
     {
         bool aiming = ctx.net.TryGetComponent(out PowerController powers) && powers.AimingHand == ctx.hand;
-        float spread = Mathf.Tan((aiming ? aimSpread : hipSpread) * Mathf.Deg2Rad);
+        float spread = Mathf.Tan((aiming ? aimSpread * ctx.spread : hipSpread) * Mathf.Deg2Rad);
         Quaternion forward = Quaternion.LookRotation(ctx.aim);
         var hurt = new Dictionary<IDamageable, (float amount, Vector3 point)>();
 
@@ -54,7 +54,7 @@ public class GunShotEffect : PowerEffect
             if (target == null) continue;
 
             float far = Mathf.InverseLerp(fullDamageTo, leastDamageFrom, Vector3.Distance(ctx.origin, hit.point));
-            float amount = damage * ctx.size * Mathf.Lerp(1f, leastDamage, far) * (headshot != 1f && IsHead(hit) ? headshot : 1f);
+            float amount = damage * ctx.size * ctx.FarBonus(hit.point) * Mathf.Lerp(1f, leastDamage, far) * (headshot != 1f && IsHead(hit) ? headshot : 1f);
             hurt[target] = (hurt.TryGetValue(target, out var before) ? before.amount + amount : amount, hit.point);
         }
 

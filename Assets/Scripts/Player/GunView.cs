@@ -22,6 +22,8 @@ public class GunView : MonoBehaviour
     [SerializeField, Range(5f, 80f)] private float aimFov = 60f;
     [Tooltip("Shows the inside of a scope instead of the gun")]
     [SerializeField] private bool hasScope;
+    [Tooltip("Where the scope of a Scope arm is put on it, in metres from the grip")]
+    [SerializeField] private Vector3 scopePoint = new Vector3(0f, 0.117f, 0.03f);
     [Tooltip("Degrees every shot turns the view: up, and at most this much to a random side")]
     [SerializeField] private Vector2 kick = new Vector2(0.5f, 0.2f);
 
@@ -45,6 +47,7 @@ public class GunView : MonoBehaviour
     public void HideStock() { if (stock != null) stock.SetActive(false); }
     public float AimFov => aimFov;
     public bool HasScope => hasScope;
+    public Vector3 ScopePoint => scopePoint;
     public Vector2 Kick => kick;
     public GunAnimations Animations => animations;
 

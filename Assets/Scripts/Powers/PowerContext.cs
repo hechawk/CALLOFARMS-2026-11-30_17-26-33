@@ -11,6 +11,10 @@ public class PowerContext
     public Vector3 point;            // where effects are centred; starts at origin
     public Vector3 normal;           // which way the surface at point faces; zero if point isn't on a surface
     public float size = 1f;          // of the thing doing it, e.g. a grown grenade: scales damage or blast radius
+    public float spread = 1f;        // of a gun that's aimed; less = more accurate
+    public float farDamage = 1f;     // multiplies the damage of hits further away than farFrom, for a gun with a Scope on it
+    public float farFrom;
+    public float FarBonus(Vector3 hit) => Vector3.Distance(origin, hit) > farFrom ? farDamage : 1f;
     public float charge = 1f;        // 0 = barely charged, 1 = full; always 1 for powers that don't charge
     public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();

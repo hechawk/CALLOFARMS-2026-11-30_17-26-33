@@ -21,7 +21,12 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private TMP_Text disguiseText;
     [Tooltip("The inside of a scope, over the whole screen")]
     [SerializeField] private GameObject scopeView;
-    [Header("Gun-Gun")]
+    [Header("Scope")]
+    [Tooltip("Fills up while someone is being marked")]
+    [SerializeField] private GameObject markBar;
+    [SerializeField] private Image markFill;
+    [SerializeField] private Color markedColor = new Color(1f, 0.4f, 0.05f);
+    [Header("What a right click does (Gun-Gun, Scope)")]
     [SerializeField] private GameObject pickUpSign;
     [SerializeField] private TMP_Text pickUpText;
     [Header("Duel")]
@@ -71,6 +76,7 @@ public class GameHUD : MonoBehaviour
     private PlayerDisguise disguise;
     private PlayerScope scope;
     private PlayerFoundGuns foundGuns;
+    private PlayerSpotter spotter;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
@@ -233,8 +239,14 @@ public class GameHUD : MonoBehaviour
     private void UpdatePickUp()
     {
         FoundGun gun = foundGuns.InReach();
-        if (pickUpSign.activeSelf != (gun != null)) pickUpSign.SetActive(gun != null);
-        if (gun != null) pickUpText.text = $"Right click: {gun.Gun.gunName}";
+        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint();
+        if (pickUpSign.activeSelf != (hint != null)) pickUpSign.SetActive(hint != null);
+        if (hint != null && pickUpText.text != hint) pickUpText.text = hint;
+
+        float marking = spotter.MarkProgress;
+        if (markBar.activeSelf != (marking > 0f)) markBar.SetActive(marking > 0f);
+        markFill.rectTransform.anchorMax = new Vector2(marking, 1f);
+        markFill.color = marking >= 1f ? markedColor : Color.white;
     }
 
     private float duelSeconds, moreTimeUntil;
@@ -284,6 +296,7 @@ public class GameHUD : MonoBehaviour
         disguise = obj.GetComponent<PlayerDisguise>();
         scope = obj.GetComponent<PlayerScope>();
         foundGuns = obj.GetComponent<PlayerFoundGuns>();
+        spotter = obj.GetComponent<PlayerSpotter>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -593,7 +606,7 @@ public class GameHUD : MonoBehaviour
 
         bool ended = MatchManager.Instance != null && MatchManager.Instance.State.Value == MatchState.Ended;
         bool aiming = powers != null && powers.AimingHand >= 0;   // the gun's sights take over
-        bool show = !health.IsDead && !ended && !aiming && !movement.Transformed;
+        bool show = !health.IsDead && !ended && !aiming && !scope.IsOn && !movement.Transformed;
         if (crosshair.activeSelf != show) crosshair.SetActive(show);
         if (scopeView.activeSelf != scope.IsOn) scopeView.SetActive(scope.IsOn);
     }
