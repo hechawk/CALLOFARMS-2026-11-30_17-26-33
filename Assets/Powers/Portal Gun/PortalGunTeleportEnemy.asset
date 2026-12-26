@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: PortalGunTeleportEnemy
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 12
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 0fb1cad94b883f8a584029d790a76f06, type: 2}
   beamPrefab: {fileID: 0}
-  gunPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
+  gunPrefab: {fileID: 1414170765512874572, guid: 81066b1b182061e05b1d599095ddc22e, type: 3}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 0}

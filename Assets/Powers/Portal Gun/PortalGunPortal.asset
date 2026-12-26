@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: PortalGunPortal
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 15
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: bbbcb85ccf9c2103ebd88a88408985d7, type: 2}
   beamPrefab: {fileID: 0}
-  gunPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
+  gunPrefab: {fileID: 1414170765512874572, guid: 81066b1b182061e05b1d599095ddc22e, type: 3}
+  gunName: Portal Gun
+  itemLeavesHand: 0
   animations: {fileID: 0}

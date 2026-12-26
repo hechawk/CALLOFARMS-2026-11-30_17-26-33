@@ -96,9 +96,10 @@ public class GameHUD : MonoBehaviour
     private PlayerHealer healer;
     private PlayerFlag flag;
     private PlayerPaint paint;
+    private PlayerWarp warp;
     private int lastToys = -1;
     private Tempo tempo;
-    private Image slowTint, healTint, safeTint;
+    private Image slowTint, healTint, safeTint, warpTint;
     private bool playerBound;
     private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
 
@@ -359,6 +360,7 @@ public class GameHUD : MonoBehaviour
         healer = obj.GetComponent<PlayerHealer>();
         flag = obj.GetComponent<PlayerFlag>();
         paint = obj.GetComponent<PlayerPaint>();
+        warp = obj.GetComponent<PlayerWarp>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -638,6 +640,7 @@ public class GameHUD : MonoBehaviour
         ShowTint(ref slowTint, "Slow Tint", new Color(0.55f, 0.35f, 1f), tempo.Stopped ? 0.35f : 0.25f * (1f - tempo.Pace));
         ShowTint(ref healTint, "Heal Tint", new Color(0.2f, 1f, 0.35f), healer.IsBeingHealed ? 0.14f : 0f);
         ShowTint(ref safeTint, "Safe Tint", Color.white, flag.IsProtected ? 0.16f : 0f);
+        ShowTint(ref warpTint, "Warp Tint", new Color(0.75f, 0.4f, 1f), warp.IsFlashing ? 0.8f : 0f);
     }
 
     private void ShowTint(ref Image tint, string label, Color color, float wanted)
