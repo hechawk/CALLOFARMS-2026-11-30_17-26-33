@@ -6,13 +6,16 @@ Shader "Game/See Through"
         [HDR] _Color ("Edges", Color) = (1, 0.35, 0.05, 1)
         _Fill ("Inside", Range(0, 1)) = 0.25
         _Power ("Edge sharpness", Range(0.5, 6)) = 1.8
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Drawn where (Always = also through walls)", Float) = 8
+        _Offset ("Towards the camera, for when it's not drawn through walls", Float) = 0
     }
     SubShader
     {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent+100" "RenderPipeline" = "UniversalPipeline" }
         Pass
         {
-            ZTest Always
+            ZTest [_ZTest]
+            Offset [_Offset], [_Offset]
             ZWrite Off
             Cull Back
             Blend SrcAlpha OneMinusSrcAlpha

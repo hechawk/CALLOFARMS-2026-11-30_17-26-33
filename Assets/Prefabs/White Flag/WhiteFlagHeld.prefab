@@ -46,8 +46,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeldItem
   animations: {fileID: 0}
+  firstPersonArmOffset: {x: 0.05, y: -0.06, z: 0}
+  firstPersonMaxSize: 10
   position: {x: 0, y: 0, z: 0}
-  rotation: {x: 15, y: 0, z: 0}
+  rotation: {x: 15, y: 0, z: -20}
+  awayPose:
+    left:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
+    right:
+      firstPerson: {fileID: 0}
+      thirdPerson: {fileID: 0}
 --- !u!1001 &1318397159697787593
 PrefabInstance:
   m_ObjectHideFlags: 0

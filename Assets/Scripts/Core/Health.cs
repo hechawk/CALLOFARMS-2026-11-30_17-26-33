@@ -9,6 +9,7 @@ public class Health : NetworkBehaviour, IDamageable {
     [SerializeField, Range(0f, 1f)] float sizeEffect = 1f;
     PlayerShield shield;   // optional
     PlayerSaber saber;     // optional
+    PlayerFlag flag;       // optional
 
     SizeModifiable size;   // optional
     float exact;           // server only: health without rounding, so changing size and back loses nothing
@@ -16,6 +17,7 @@ public class Health : NetworkBehaviour, IDamageable {
     void Awake() {
         shield = GetComponent<PlayerShield>();
         saber = GetComponent<PlayerSaber>();
+        flag = GetComponent<PlayerFlag>();
         size = GetComponent<SizeModifiable>();
         if (size != null) size.Changed += OnSizeChanged;
     }
@@ -96,6 +98,8 @@ public class Health : NetworkBehaviour, IDamageable {
 
         // Before the shield, so allies don't wear it out. They can pop a bubble to free someone.
         if (PlayerTeam.IsFriendly(info.attackerClientId, this)) return false;
+
+        if (flag != null && info.attackerClientId != ulong.MaxValue && flag.ServerBlocks(info)) return false;
 
         if (shield != null && info.attackerClientId != ulong.MaxValue && shield.ServerAbsorb(info.from, info.amount)) return false;
 

@@ -2540,6 +2540,7 @@ GameObject:
   - component: {fileID: 1340669372254031547}
   - component: {fileID: 712421408359435256}
   - component: {fileID: 5046541020940671779}
+  - component: {fileID: 2918774069808491753}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3354,6 +3355,7 @@ MonoBehaviour:
   viewmodelCamera: {fileID: 3664847041312624827}
   bowSpot: {x: -0.03, y: -0.17, z: 0.56}
   bowTilt: 42
+  arrowLift: 0.05
   bodyBowSpot: {x: -0.06, y: -0.12, z: 0.62}
   bodyBowTilt: 12
   pullLength: 0.2
@@ -3362,6 +3364,20 @@ MonoBehaviour:
   stayUp: 0.3
   daggerTime: 0.55
   zoom: 14
+--- !u!114 &2918774069808491753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e6a289391c7d7253b7a920f7dc5f638, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFlag
+  ShowTopMostFoldoutHeaderGroup: 1
+  glow: {fileID: 2100000, guid: c1d24e492f217592196f161c95ab1f67, type: 2}
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0
