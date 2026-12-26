@@ -96,10 +96,10 @@ public class PlayerTurret : NetworkBehaviour
         return true;
     }
 
-    // Its owner can't hurt it, so an airstrike next to it is fine
+    // Its owner and their allies can't hurt it, so an airstrike next to it is fine
     public bool ServerDamagePlaced(Turret turret, in DamageInfo info)
     {
-        if (turret != placed || state.Value != State.Placed || info.amount <= 0 || info.attackerClientId == OwnerClientId) return false;
+        if (turret != placed || state.Value != State.Placed || info.amount <= 0 || info.attackerClientId == OwnerClientId || PlayerTeam.IsFriendly(info.attackerClientId, this)) return false;
         strength -= info.amount / (Settings.health * size.Value);
         if (strength > 0f) return true;
 

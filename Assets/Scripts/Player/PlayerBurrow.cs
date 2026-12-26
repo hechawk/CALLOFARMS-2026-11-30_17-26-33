@@ -123,7 +123,7 @@ public class PlayerBurrow : MonoBehaviour
         if (!burstOut) return;
 
         foreach (Movement other in FindObjectsByType<Movement>())
-            if (other != movement && !other.Transformed) Knock(other);
+            if (other != movement && !other.Transformed && !PlayerTeam.Allied(other, this)) Knock(other);
         movement.ServerLaunch(Vector3.up * settings.hop);
     }
 

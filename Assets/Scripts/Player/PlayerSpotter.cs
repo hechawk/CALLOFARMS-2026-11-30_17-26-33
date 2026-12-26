@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 // The Scope arm: looking through it, marking enemies, and putting it on the gun in the other hand.
 // The server decides; every client shows the scope on the gun and its glint. Only the player themselves sees who is marked.
@@ -53,8 +52,7 @@ public class PlayerSpotter : NetworkBehaviour
         public GameObject player;
         public Health health;
         public float until;
-        public GameObject root;
-        public readonly List<(Transform copy, Transform original)> follow = new();
+        public SeeThroughCopy copy;
     }
     private readonly List<Mark> marks = new();
 
@@ -89,8 +87,7 @@ public class PlayerSpotter : NetworkBehaviour
     public override void OnDestroy()
     {
         net.ServerInputProcessed -= OnServerInput;
-        foreach (Mark mark in marks)
-            if (mark.root != null) Destroy(mark.root);
+        foreach (Mark mark in marks) mark.copy.Destroy();
         if (glint != null) Destroy(glint);
         base.OnDestroy();
     }
@@ -242,44 +239,8 @@ public class PlayerSpotter : NetworkBehaviour
 
     public bool IsMarked(GameObject player) => marks.Exists(m => m.player == player);
 
-    // Copies of everything they're made of, in the see-through material. Not on the player, or a disguise would copy them too.
-    private Mark MakeMark(GameObject player)
-    {
-        var mark = new Mark { player = player, health = player.GetComponent<Health>(), root = new GameObject("Mark") };
-        int viewmodel = LayerMask.NameToLayer("Viewmodel");
-        foreach (Renderer original in player.GetComponentsInChildren<Renderer>())
-        {
-            if (original.gameObject.layer == viewmodel) continue;
-            var copy = new GameObject(original.name);
-            copy.transform.SetParent(mark.root.transform, false);
-
-            Renderer shown;
-            Mesh mesh;
-            if (original is SkinnedMeshRenderer skin)
-            {
-                var s = copy.AddComponent<SkinnedMeshRenderer>();
-                s.sharedMesh = mesh = skin.sharedMesh;
-                s.bones = skin.bones;
-                s.rootBone = skin.rootBone;
-                s.updateWhenOffscreen = true;
-                shown = s;
-            }
-            else if (original is MeshRenderer && original.TryGetComponent(out MeshFilter filter))
-            {
-                copy.AddComponent<MeshFilter>().sharedMesh = mesh = filter.sharedMesh;
-                shown = copy.AddComponent<MeshRenderer>();
-            }
-            else { Destroy(copy); continue; }
-
-            var materials = new Material[mesh != null ? mesh.subMeshCount : 1];
-            System.Array.Fill(materials, markMaterial);
-            shown.sharedMaterials = materials;
-            shown.shadowCastingMode = ShadowCastingMode.Off;
-            shown.receiveShadows = false;
-            mark.follow.Add((copy.transform, original.transform));
-        }
-        return mark;
-    }
+    private Mark MakeMark(GameObject player) =>
+        new() { player = player, health = player.GetComponent<Health>(), copy = new SeeThroughCopy(player, markMaterial) };
 
     private void UpdateMarks()
     {
@@ -288,18 +249,11 @@ public class PlayerSpotter : NetworkBehaviour
             Mark mark = marks[i];
             if (mark.player == null || mark.health.IsDead || Time.time >= mark.until)
             {
-                Destroy(mark.root);
+                mark.copy.Destroy();
                 marks.RemoveAt(i);
                 continue;
             }
-            foreach (var (copy, original) in mark.follow)
-            {
-                bool there = original != null && original.gameObject.activeInHierarchy;   // a gun can be put away
-                if (copy.gameObject.activeSelf != there) copy.gameObject.SetActive(there);
-                if (!there) continue;
-                copy.SetPositionAndRotation(original.position, original.rotation);
-                copy.localScale = original.lossyScale;
-            }
+            mark.copy.Follow();
         }
     }
 

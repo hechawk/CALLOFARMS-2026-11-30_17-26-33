@@ -36,7 +36,7 @@ public class TeleportEffect : PowerEffect
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
     // Finds where the player fits next to point, without ending up inside walls, floors or other players.
-    static bool TryFindRoom(CharacterController cc, Vector3 point, Vector3 normal, out Vector3 position)
+    public static bool TryFindRoom(CharacterController cc, Vector3 point, Vector3 normal, out Vector3 position)
     {
         const float gap = 0.05f;
         Transform player = cc.transform;

@@ -13,15 +13,17 @@ public struct PlayerScore : INetworkSerializable, IEquatable<PlayerScore>
     public ulong clientId;
     public int kills;
     public int deaths;
+    public byte team;     // 0 = none
 
     public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
     {
         s.SerializeValue(ref clientId);
         s.SerializeValue(ref kills);
         s.SerializeValue(ref deaths);
+        s.SerializeValue(ref team);
     }
 
-    public bool Equals(PlayerScore o) => clientId == o.clientId && kills == o.kills && deaths == o.deaths;
+    public bool Equals(PlayerScore o) => clientId == o.clientId && kills == o.kills && deaths == o.deaths && team == o.team;
 }
 
 public class MatchManager : NetworkBehaviour
@@ -30,6 +32,10 @@ public class MatchManager : NetworkBehaviour
 
     [Header("Rules")]
     [SerializeField] private int killLimit = 10;
+    [Tooltip("Kills a whole team needs in team deathmatch")]
+    [SerializeField] private int teamKillLimit = 20;
+    [Tooltip("Players on the same side can hurt each other")]
+    [SerializeField] private bool friendlyFire;
     [SerializeField] private float timeLimitSeconds = 300f;   // 0 = no time limit
     [SerializeField] private float respawnDelay = 3f;
     [SerializeField] private float killHeight = -20f;         // falling below this kills you
@@ -41,6 +47,9 @@ public class MatchManager : NetworkBehaviour
     public NetworkVariable<int> SecondsLeft = new();
     public NetworkVariable<ulong> WinnerClientId = new(ulong.MaxValue);   // MaxValue = nobody
     public NetworkList<PlayerScore> Scores = new();
+    public NetworkVariable<GameMode> Mode = new();
+    public NetworkVariable<byte> WinnerTeam = new();      // 0 = a draw, or no teams
+    public NetworkList<int> TeamKills = new();            // for team 1, 2, ... Empty without teams
 
     // ---- Events ----
     public event Action<ulong, ulong> KillFeed;           // all clients: killer, victim (killer = MaxValue for no killer)
@@ -53,7 +62,10 @@ public class MatchManager : NetworkBehaviour
     private SpawnPoint[] spawnPoints = Array.Empty<SpawnPoint>();
     private float timeRemaining;
 
-    public int KillLimit => killLimit;
+    public bool HasTeams => Mode.Value == GameMode.TeamDeathmatch;
+    public bool FriendlyFire => friendlyFire;
+    public int KillLimit => HasTeams ? teamKillLimit : killLimit;
+    public int KillsOf(byte team) => team >= 1 && team <= TeamKills.Count ? TeamKills[team - 1] : 0;
     public float RespawnDelay => respawnDelay;
 
     public override void OnNetworkSpawn()
@@ -85,12 +97,21 @@ public class MatchManager : NetworkBehaviour
     // Called by MatchmakingManager when it spawns the players
     // ------------------------------------------------------------------
 
-    public void ServerRegisterPlayer(ulong clientId, Health health)
+    // Before the players are registered
+    public void ServerSetMode(GameMode mode)
+    {
+        if (!IsServer) return;
+        Mode.Value = mode;
+        TeamKills.Clear();
+        for (int i = 0; HasTeams && i < Teams.Count; i++) TeamKills.Add(0);
+    }
+
+    public void ServerRegisterPlayer(ulong clientId, Health health, byte team = 0)
     {
         if (!IsServer || players.ContainsKey(clientId)) return;
 
         players[clientId] = health;
-        Scores.Add(new PlayerScore { clientId = clientId });
+        Scores.Add(new PlayerScore { clientId = clientId, team = team });
 
         Action<ulong> handler = attacker => OnPlayerDied(clientId, attacker);
         handlers[clientId] = handler;
@@ -119,7 +140,11 @@ public class MatchManager : NetworkBehaviour
         int secs = Mathf.Max(0, Mathf.CeilToInt(timeRemaining));
         if (secs != SecondsLeft.Value) SecondsLeft.Value = secs;   // only write when it changes, to save bandwidth
 
-        if (timeRemaining <= 0f) EndMatch(TopScorer());
+        if (timeRemaining <= 0f)
+        {
+            if (HasTeams) EndMatch(ulong.MaxValue, TopTeam());
+            else EndMatch(TopScorer());
+        }
     }
 
     private void FixedUpdate()
@@ -146,14 +171,25 @@ public class MatchManager : NetworkBehaviour
 
         AddScore(victim, 0, 1);
 
-        // Suicides and non-player damage give no kill
-        bool credited = attacker != victim && players.ContainsKey(attacker);
+        // Suicides, non-player damage and killing someone on your own side give no kill
+        bool credited = attacker != victim && players.TryGetValue(attacker, out Health killer) &&
+                        !(players.TryGetValue(victim, out Health victimHealth) && PlayerTeam.Allied(killer, victimHealth));
         if (credited) AddScore(attacker, 1, 0);
 
         KillRpc(credited ? attacker : ulong.MaxValue, victim);
         ServerPlayerDied?.Invoke(victim);
 
-        if (credited && GetKills(attacker) >= killLimit)
+        if (credited && HasTeams)
+        {
+            // For the side they're on now: someone taken over by a Team-Builder scores for that team
+            byte team = PlayerTeam.Of(attacker) is PlayerTeam scorer && scorer != null ? scorer.FightsFor : (byte)0;
+            if (Teams.Exists(team))
+            {
+                TeamKills[team - 1]++;
+                if (TeamKills[team - 1] >= teamKillLimit) { EndMatch(ulong.MaxValue, team); return; }
+            }
+        }
+        else if (credited && GetKills(attacker) >= killLimit)
         {
             EndMatch(attacker);
             return;
@@ -184,11 +220,12 @@ public class MatchManager : NetworkBehaviour
         ServerPlayerRespawned?.Invoke(clientId);
     }
 
-    private void EndMatch(ulong winner)
+    private void EndMatch(ulong winner, byte team = 0)
     {
         if (State.Value == MatchState.Ended) return;
 
         WinnerClientId.Value = winner;
+        WinnerTeam.Value = team;
         State.Value = MatchState.Ended;
 
         StopAllCoroutines();   // cancels any pending respawns
@@ -225,11 +262,12 @@ public class MatchManager : NetworkBehaviour
     // Helpers
     // ------------------------------------------------------------------
 
-    // Picks the spawn point furthest from any living player
+    // Picks the spawn point furthest from any living enemy
     public Vector3 ServerPickSpawn(ulong forClient)
     {
         if (spawnPoints.Length == 0) return Vector3.zero;
 
+        players.TryGetValue(forClient, out Health self);
         SpawnPoint best = null;
         float bestDistance = -1f;
 
@@ -238,14 +276,14 @@ public class MatchManager : NetworkBehaviour
             float nearest = float.MaxValue;
             foreach (var kv in players)
             {
-                if (kv.Key == forClient || kv.Value == null || kv.Value.IsDead) continue;
+                if (kv.Key == forClient || kv.Value == null || kv.Value.IsDead || PlayerTeam.Allied(self, kv.Value)) continue;
                 nearest = Mathf.Min(nearest, Vector3.Distance(sp.transform.position, kv.Value.transform.position));
             }
 
             if (nearest > bestDistance) { bestDistance = nearest; best = sp; }
         }
 
-        // Nobody else alive: every point ties, so pick one at random
+        // No enemies alive: every point ties, so pick one at random
         if (bestDistance == float.MaxValue)
             best = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
 
@@ -281,6 +319,20 @@ public class MatchManager : NetworkBehaviour
             if (Scores[i].kills > bestKills) { bestKills = Scores[i].kills; best = Scores[i].clientId; }
         }
         return best;
+    }
+
+    // 0 = a draw
+    private byte TopTeam()
+    {
+        int best = 0, bestKills = -1;
+        for (int i = 0; i < TeamKills.Count; i++)
+        {
+            if (TeamKills[i] == bestKills) best = 0;
+            if (TeamKills[i] <= bestKills) continue;
+            bestKills = TeamKills[i];
+            best = i + 1;
+        }
+        return (byte)best;
     }
 
     [Rpc(SendTo.ClientsAndHost)]

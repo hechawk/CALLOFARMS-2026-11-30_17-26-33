@@ -29,6 +29,12 @@ public class GameHUD : MonoBehaviour
     [Header("What a right click does (Gun-Gun, Scope)")]
     [SerializeField] private GameObject pickUpSign;
     [SerializeField] private TMP_Text pickUpText;
+    [Header("Teams")]
+    [Tooltip("Who you're in an alliance with, and for how long")]
+    [SerializeField] private GameObject allySign;
+    [SerializeField] private TMP_Text allyText;
+    [Tooltip("Kills of team 1 and team 2, only shown when there are teams")]
+    [SerializeField] private TMP_Text[] teamScoreTexts;
     [Header("Duel")]
     [SerializeField] private GameObject duelSign;
     [SerializeField] private TMP_Text duelText;
@@ -86,6 +92,7 @@ public class GameHUD : MonoBehaviour
     private PlayerFoundGuns foundGuns;
     private PlayerSpotter spotter;
     private PlayerAds ads;
+    private PlayerTeam team;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
@@ -159,6 +166,7 @@ public class GameHUD : MonoBehaviour
             UpdatePowers();
             UpdateDisguise();
             UpdateDuel();
+            UpdateAlly();
             UpdatePickUp();
             UpdateTempo();
             UpdateCooldowns();
@@ -249,7 +257,7 @@ public class GameHUD : MonoBehaviour
     private void UpdatePickUp()
     {
         FoundGun gun = foundGuns.InReach();
-        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint();
+        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint();
         if (pickUpSign.activeSelf != (hint != null)) pickUpSign.SetActive(hint != null);
         if (hint != null && pickUpText.text != hint) pickUpText.text = hint;
 
@@ -257,6 +265,42 @@ public class GameHUD : MonoBehaviour
         if (markBar.activeSelf != (marking > 0f)) markBar.SetActive(marking > 0f);
         markFill.rectTransform.anchorMax = new Vector2(marking, 1f);
         markFill.color = marking >= 1f ? markedColor : Color.white;
+    }
+
+    // With a Team-Builder: who a right click would bring here
+    private string CallHint()
+    {
+        if (!body.Applied || health.IsDead) return null;
+        Power power = PowerController.PowerAt(powers.ActiveHand == 0 ? loadout.leftArm : loadout.rightArm, 1);
+        if (power == null || power.effects == null || power.effects.Length == 0 || power.effects[0] is not CallAllyEffect call) return null;
+        PlayerTeam ally = team.FindCallable(call.range * net.transform.lossyScale.y, Quaternion.Euler(net.Pitch.Value, net.transform.eulerAngles.y, 0f) * Vector3.forward);
+        return ally != null ? $"Right click: bring {NameOf(ally.OwnerClientId)} here" : null;
+    }
+
+    private bool wasAllied;
+    private float allyOverUntil;
+
+    private void UpdateAlly()
+    {
+        PlayerTeam partner = team.Partner;
+        bool allied = partner != null && !health.IsDead;
+        if (wasAllied && !allied) allyOverUntil = Time.time + 2f;
+        wasAllied = allied;
+
+        bool show = allied || Time.time < allyOverUntil;
+        if (allySign.activeSelf != show) allySign.SetActive(show);
+        if (!show) return;
+
+        string text = "<color=#FF6A5A>You're enemies again!</color>";
+        if (allied)
+        {
+            string who = NameOf(partner.OwnerClientId);
+            int left = Mathf.CeilToInt(team.AllianceSecondsLeft);
+            text = !team.WasJoined ? $"{who} is your ally  {left}"
+                 : team.FightsFor != 0 ? $"{who} put you on team {Teams.Colored(team.FightsFor, Teams.Name(team.FightsFor))}  {left}"
+                 : $"{who} made you their ally  {left}";
+        }
+        if (allyText.text != text) allyText.text = text;
     }
 
     private float duelSeconds, moreTimeUntil;
@@ -308,6 +352,7 @@ public class GameHUD : MonoBehaviour
         foundGuns = obj.GetComponent<PlayerFoundGuns>();
         spotter = obj.GetComponent<PlayerSpotter>();
         ads = obj.GetComponent<PlayerAds>();
+        team = obj.GetComponent<PlayerTeam>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -487,7 +532,17 @@ public class GameHUD : MonoBehaviour
         if (killCountText != null && kills != lastKills)
         {
             lastKills = kills;
-            killCountText.text = $"Kills: {kills} / {m.KillLimit}";
+            killCountText.text = m.HasTeams ? $"Kills: {kills}" : $"Kills: {kills} / {m.KillLimit}";
+        }
+
+        for (int i = 0; i < teamScoreTexts.Length; i++)
+        {
+            TMP_Text text = teamScoreTexts[i];
+            if (text.gameObject.activeSelf != m.HasTeams) text.gameObject.SetActive(m.HasTeams);
+            if (!m.HasTeams) continue;
+            byte t = (byte)(i + 1);
+            string score = Teams.Colored(t, i == 0 ? $"{Teams.Name(t)}  <b>{m.KillsOf(t)}</b>" : $"<b>{m.KillsOf(t)}</b>  {Teams.Name(t)}");
+            if (text.text != score) text.text = score;
         }
     }
 
@@ -515,8 +570,11 @@ public class GameHUD : MonoBehaviour
             if (endText != null)
             {
                 ulong w = m.WinnerClientId.Value;
-                endText.text = (w == ulong.MaxValue ? "No winner" : $"{NameOf(w)} wins!")
-                               + "\n\n" + BuildScoreText() + "\nReturning to lobby...";
+                byte t = m.WinnerTeam.Value;
+                string result = m.HasTeams ? (t == 0 ? "It's a draw!" : Teams.Colored(t, $"Team {Teams.Name(t)} wins!"))
+                              : w == ulong.MaxValue ? "No winner" : $"{NameOf(w)} wins!";
+                endText.text = result
+                               + "\n\n<align=left>" + BuildScoreText() + "</align>\nReturning to lobby...";
             }
         }
     }
@@ -754,12 +812,23 @@ public class GameHUD : MonoBehaviour
 
         sb.Clear();
         sb.AppendLine("<b>PLAYER<pos=60%>KILLS<pos=80%>DEATHS</b>");
-        foreach (var s in sorted)
+        if (!m.HasTeams) AddRows(0, me);
+        for (byte t = 1; m.HasTeams && t <= Teams.Count; t++)
         {
-            string row = $"{NameOf(s.clientId)}<pos=60%>{s.kills}<pos=80%>{s.deaths}";
-            sb.AppendLine(s.clientId == me ? $"<color=#FFD54A>{row}</color>" : row);
+            sb.AppendLine($"<b>{Teams.Colored(t, $"Team {Teams.Name(t)}<pos=60%>{m.KillsOf(t)}")}</b>");
+            AddRows(t, me);
         }
         return sb.ToString();
+    }
+
+    private void AddRows(byte ofTeam, ulong me)
+    {
+        foreach (var s in sorted)
+        {
+            if (s.team != ofTeam) continue;
+            string row = $"{(ofTeam == 0 ? "" : "  ")}{NameOf(s.clientId)}<pos=60%>{s.kills}<pos=80%>{s.deaths}";
+            sb.AppendLine(s.clientId == me ? $"<color=#FFD54A>{row}</color>" : row);
+        }
     }
 
     private int KillsOf(ulong clientId)

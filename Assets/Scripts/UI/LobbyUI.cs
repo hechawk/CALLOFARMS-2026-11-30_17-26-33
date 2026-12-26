@@ -12,6 +12,12 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] private Button startButton;
     [SerializeField] private TMP_Text playerCountText;
     [SerializeField] private TMP_Text playerListText;
+    [Tooltip("The host picks the game mode, the others only read it")]
+    [SerializeField] private Button modeButton;
+    [SerializeField] private TMP_Text modeText;
+    [Tooltip("Only there in team deathmatch")]
+    [SerializeField] private Button teamButton;
+    [SerializeField] private TMP_Text teamText;
     [SerializeField] private PlayerLoadout lobbyLoadout;   // the Player object in the lobby scene
     [SerializeField] private BodyPartLibrary library;
     [SerializeField] private RectTransform selectionInventory;
@@ -35,6 +41,7 @@ public class LobbyUI : MonoBehaviour
     private readonly List<DraggableSlot> slots = new();
     private ISession session;
     private NetworkManager network;
+    private MatchmakingManager lobby;
 
     private void Awake()
     {
@@ -60,6 +67,11 @@ public class LobbyUI : MonoBehaviour
 
         startButton.gameObject.SetActive(session.IsHost);
         startButton.onClick.AddListener(OnStartClicked);
+        modeButton.interactable = session.IsHost;
+        modeButton.onClick.AddListener(SwitchMode);
+        teamButton.onClick.AddListener(SwitchTeam);
+        lobby = MatchmakingManager.Instance;
+        lobby.LobbyChanged += Refresh;
 
         ListBodyParts();
         showAllButton.onClick.AddListener(() => ShowParts(null));
@@ -91,6 +103,12 @@ public class LobbyUI : MonoBehaviour
         MatchmakingManager.Instance.StartGame();
     }
 
+    private void SwitchMode() => lobby.SetMode(lobby.Mode == GameMode.FreeForAll ? GameMode.TeamDeathmatch : GameMode.FreeForAll);
+
+    private void SwitchTeam() => lobby.PickTeam(NextTeam);
+
+    private byte NextTeam => (byte)(lobby.TeamOf(network.LocalClientId) % Teams.Count + 1);
+
     private void OnChanged(string playerId) => Refresh();
 
     private void OnConnectionChanged(NetworkManager manager, ConnectionEventData data) => Refresh();
@@ -103,23 +121,39 @@ public class LobbyUI : MonoBehaviour
         var ids = new List<ulong>(network.ConnectedClientsIds);
         ids.Sort();
         if (playerCountText != null) playerCountText.text = $"Players {ids.Count} / {session.MaxPlayers}";
+        bool hasTeams = lobby.Mode == GameMode.TeamDeathmatch;
+        modeText.text = hasTeams ? "Mode: Team Deathmatch" : "Mode: Free for All";
+        teamButton.gameObject.SetActive(hasTeams);
+        teamText.text = $"Join {Teams.Name(NextTeam)}";
+        teamButton.image.color = Color.Lerp(Color.black, Teams.ColorOf(NextTeam), 0.65f);
         if (playerListText == null) return;
 
         var list = new StringBuilder();
-        foreach (ulong id in ids)
-        {
-            bool you = id == network.LocalClientId, host = id == NetworkManager.ServerClientId;
-            string name = you ? $"<b>{GameHUD.NameOf(id)}</b>" : GameHUD.NameOf(id);
-            string note = you && host ? "you, host" : you ? "you" : host ? "host" : "";
-            list.AppendLine(note == "" ? name : $"{name} <color=#FFFFFF90>({note})</color>");
-        }
+        if (hasTeams)
+            for (int team = 1; team <= Teams.Count; team++)
+            {
+                list.AppendLine($"<b>{Teams.Colored(team, Teams.Name(team).ToUpper())}</b>");
+                foreach (ulong id in ids)
+                    if (lobby.TeamOf(id) == team) list.AppendLine("  " + Describe(id));
+            }
+        else
+            foreach (ulong id in ids) list.AppendLine(Describe(id));
         for (int i = ids.Count; i < session.MaxPlayers; i++) list.AppendLine("<color=#FFFFFF50>Waiting for player...</color>");
         playerListText.text = list.ToString();
+    }
+
+    private string Describe(ulong id)
+    {
+        bool you = id == network.LocalClientId, host = id == NetworkManager.ServerClientId;
+        string name = you ? $"<b>{GameHUD.NameOf(id)}</b>" : GameHUD.NameOf(id);
+        string note = you && host ? "you, host" : you ? "you" : host ? "host" : "";
+        return note == "" ? name : $"{name} <color=#FFFFFF90>({note})</color>";
     }
 
     private void OnDestroy()
     {
         if (network != null) network.OnConnectionEvent -= OnConnectionChanged;
+        if (lobby != null) lobby.LobbyChanged -= Refresh;
         if (session == null) return;
         session.PlayerJoined -= OnChanged;
         session.PlayerHasLeft -= OnChanged;

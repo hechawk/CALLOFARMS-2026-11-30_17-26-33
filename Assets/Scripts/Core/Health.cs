@@ -93,11 +93,12 @@ public class Health : NetworkBehaviour, IDamageable {
 
         if (ServerBubble != null && info.attackerClientId != ulong.MaxValue) { ServerBubble.ServerPop(); return false; }
 
+        // Before the shield, so allies don't wear it out. They can pop a bubble to free someone.
+        if (PlayerTeam.IsFriendly(info.attackerClientId, this)) return false;
+
         if (shield != null && info.attackerClientId != ulong.MaxValue && shield.ServerAbsorb(info.from, info.amount)) return false;
 
         if (saber != null && info.shot && info.attackerClientId != ulong.MaxValue && saber.ServerDeflects(info.from)) return false;
-
-        // extra rules here : friendly fire and stuff, match setting maybe?
 
         SetHealth(Current.Value - info.amount <= 0 ? 0f : Mathf.Max(1f, exact - info.amount));
 

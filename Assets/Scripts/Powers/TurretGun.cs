@@ -104,7 +104,7 @@ public class TurretGun
     private bool CanSee(Movement player, Vector3 from, Vector3 forward, float maxAngle, Component self, out Vector3 point)
     {
         point = player.transform.position;
-        if (player.gameObject == owner.gameObject || player.Transformed || player.GetComponent<Health>().IsDead || PlayerDisguise.Fools(player, owner)) return false;
+        if (player.gameObject == owner.gameObject || PlayerTeam.Allied(player, owner) || player.Transformed || player.GetComponent<Health>().IsDead || PlayerDisguise.Fools(player, owner)) return false;
         Vector3 to = point - from;
         if (to.magnitude > range || Vector3.Angle(to, forward) > maxAngle) return false;
         if (IsClear(from, point, self)) return true;
@@ -130,7 +130,7 @@ public class TurretGun
         if (collider.GetComponentInParent<Projectile>() != null) return true;
         if (StretchFist.IsOwn(collider, owner)) return true;
         var soldier = collider.GetComponentInParent<ToySoldier>();
-        if (soldier != null && soldier.OwnerClientId == owner.OwnerClientId) return true;
+        if (soldier != null && (soldier.OwnerClientId == owner.OwnerClientId || PlayerTeam.Allied(soldier.OwnerClientId, owner))) return true;
         var shield = collider.GetComponentInParent<PlacedShield>();
         return shield != null && shield.Owner != null && shield.Owner == ownerShield;
     }

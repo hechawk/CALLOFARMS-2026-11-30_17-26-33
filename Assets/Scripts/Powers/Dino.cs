@@ -74,10 +74,10 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
         RoarRpc();
     }
 
-    // Its owner can't hurt it
+    // Its owner and their allies can't hurt it
     public bool ServerTakeDamage(in DamageInfo info)
     {
-        if (!IsServer || !IsSpawned || settings == null || info.amount <= 0 || info.attackerClientId == OwnerClientId) return false;
+        if (!IsServer || !IsSpawned || settings == null || info.amount <= 0 || info.attackerClientId == OwnerClientId || PlayerTeam.IsFriendly(info.attackerClientId, owner)) return false;
         Strength -= info.amount / ((hatched.Value ? settings.health : settings.eggHealth) * size.Value);
         if (Strength <= 0f) NetworkObject.Despawn();
         return true;
@@ -206,7 +206,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     }
 
     private bool CanHunt(Movement player) =>
-        (owner == null || player.gameObject != owner.gameObject) && !player.Transformed && !player.GetComponent<Health>().IsDead && !PlayerDisguise.Fools(player, owner) &&
+        (owner == null || player.gameObject != owner.gameObject) && !PlayerTeam.Allied(player, owner) && !player.Transformed && !player.GetComponent<Health>().IsDead && !PlayerDisguise.Fools(player, owner) &&
         Vector3.Distance(transform.position, player.transform.position) <= settings.huntRange;
 
     private bool CanBite(Movement player, float margin)

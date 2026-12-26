@@ -89,7 +89,9 @@ public class ExplosionEffect : PowerEffect
             else if (target.TryGetComponent(out ISizeChangeable size)) { size.ServerChangeScale(NewSize); affected = true; }
         }
 
-        if (!shielded && (knockBack > 0f || knockUp > 0f) && target.TryGetComponent(out Movement movement) && !movement.Transformed)
+        // An attack doesn't throw allies around either, but a harmless one bounces everybody
+        bool spared = damage > 0f && PlayerTeam.IsFriendly(ctx.ownerClientId, target);
+        if (!shielded && !spared && (knockBack > 0f || knockUp > 0f) && target.TryGetComponent(out Movement movement) && !movement.Transformed)
         {
             // A direct hit pushes them the way it was flying, otherwise it's away from the blast
             bool direct = ctx.targets.Exists(t => t != null && t.transform.IsChildOf(target.transform));

@@ -34,7 +34,7 @@ public class PhotoTargetEffect : PowerEffect
 
         foreach (Health player in FindObjectsByType<Health>())
         {
-            if (player.gameObject == ctx.net.gameObject || player.IsDead) continue;
+            if (player.gameObject == ctx.net.gameObject || player.IsDead || PlayerTeam.Allied(player, ctx.net)) continue;
             if (IsInPhoto(player, camera, rotation)) ctx.targets.Add(player.gameObject);
         }
     }

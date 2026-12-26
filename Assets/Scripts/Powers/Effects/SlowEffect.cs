@@ -22,6 +22,7 @@ public class SlowEffect : PowerEffect
         {
             var target = hit.GetComponentInParent<Tempo>();
             if (target == null || !seen.Add(target)) continue;
+            if (PlayerTeam.Allied(target, ctx.net)) continue;
             if (target.TryGetComponent(out PlayerShield shield) && shield.ServerCovers(ctx.from)) continue;
             target.ServerSlow(amount, slowest, recoverDelay, recoverTime);
         }

@@ -70,10 +70,10 @@ public class ToySoldier : NetworkBehaviour, IDamageable, ISizeChangeable
         return called = true;
     }
 
-    // Its owner can't hurt it
+    // Its owner and their allies can't hurt it
     public bool ServerTakeDamage(in DamageInfo info)
     {
-        if (!IsServer || !IsSpawned || state.Value == State.FlyingHome || info.amount <= 0 || info.attackerClientId == OwnerClientId) return false;
+        if (!IsServer || !IsSpawned || state.Value == State.FlyingHome || info.amount <= 0 || info.attackerClientId == OwnerClientId || PlayerTeam.IsFriendly(info.attackerClientId, owner)) return false;
         strength -= info.amount / (settings.health * size.Value);
         if (strength <= 0f) NetworkObject.Despawn();
         return true;
@@ -261,7 +261,7 @@ public class ToySoldier : NetworkBehaviour, IDamageable, ISizeChangeable
     }
 
     private bool CanHunt(Movement player) =>
-        player.gameObject != owner.gameObject && !player.Transformed && !player.GetComponent<Health>().IsDead && !PlayerDisguise.Fools(player, owner) &&
+        player.gameObject != owner.gameObject && !PlayerTeam.Allied(player, owner) && !player.Transformed && !player.GetComponent<Health>().IsDead && !PlayerDisguise.Fools(player, owner) &&
         Vector3.Distance(transform.position, player.transform.position) <= settings.huntRange;
 
     // Longer legs, but not that much faster

@@ -32,14 +32,14 @@ public class PlayerMagnet : NetworkBehaviour
 
     // ---------------- Server ----------------
 
-    // Everyone else in range who isn't behind a wall. maxAngle: how far off the aim they can be, 180 = all around.
+    // Everyone in range who isn't on their side or behind a wall. maxAngle: how far off the aim they can be, 180 = all around.
     public static List<Movement> FindEnemies(PowerContext ctx, float range, float maxAngle)
     {
         var found = new List<Movement>();
         int scenery = ~((1 << ctx.net.gameObject.layer) | (1 << 2));
         foreach (Movement other in FindObjectsByType<Movement>())
         {
-            if (other.gameObject == ctx.net.gameObject || other.Transformed || other.GetComponent<Health>().IsDead) continue;
+            if (other.gameObject == ctx.net.gameObject || PlayerTeam.Allied(other, ctx.net) || other.Transformed || other.GetComponent<Health>().IsDead) continue;
 
             Vector3 to = other.transform.position - ctx.origin;
             if (to.magnitude > range || Vector3.Angle(to, ctx.aim) > maxAngle) continue;

@@ -13,15 +13,17 @@ MonoBehaviour:
   m_Name: Team-BuilderConvert
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 12
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 3279004f6a9c1a638ac03aefa03e78e9, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: 97ccb1219543da51789afdb49d2d81e4, type: 2}

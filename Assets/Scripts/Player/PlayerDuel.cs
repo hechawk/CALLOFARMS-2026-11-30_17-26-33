@@ -48,7 +48,7 @@ public class PlayerDuel : MonoBehaviour
         if (ctx.targets.Count == 0) return;
         if (ctx.targets[0].TryGetComponent(out Bubble bubble)) { bubble.ServerPop(); return; }   // saves whoever is inside
         var other = ctx.targets[0].GetComponentInParent<PlayerDuel>();
-        if (other == null || other == this || DuelArena.Instance == null) return;
+        if (other == null || other == this || DuelArena.Instance == null || PlayerTeam.Allied(this, other)) return;
         if (other.Health.ServerProtected || other.shield.ServerAbsorb(ctx.from, 0f)) return;
         if (!DuelArena.Instance.ServerChallenge(this, other)) return;
 
@@ -68,6 +68,7 @@ public class PlayerDuel : MonoBehaviour
     public void ServerEntered()
     {
         ServerLetGo();
+        if (TryGetComponent(out PlayerTeam team)) team.ServerEndAlliance();   // or two of them might not be able to fight
         // Too late for their own challenge, if someone else's brought them here
         if (shot != null && shot.IsSpawned) shot.NetworkObject.Despawn();
         shotOut = false;

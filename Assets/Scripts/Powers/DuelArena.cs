@@ -176,17 +176,21 @@ public class DuelArena : NetworkBehaviour
             Remove(g);
         }
 
-        int fighting = 0;
+        bool oneSide = true;
         Guest last = null;
         foreach (Guest g in guests)
         {
             if (g.waiting && Now >= g.freeAt) SetFree(g);
             if (!g.Fighting) continue;
-            fighting++;
+            if (last != null && !PlayerTeam.Allied(last.player, g.player)) oneSide = false;
             last = g;
         }
 
-        if (fighting == 1) Win(last);
+        if (last != null && oneSide)
+        {
+            foreach (Guest g in guests)
+                if (g.Fighting) Win(g);
+        }
         else if (Now >= endsAt.Value)
             foreach (Guest g in guests)
                 if (g.Fighting) g.leaveAt = Now;

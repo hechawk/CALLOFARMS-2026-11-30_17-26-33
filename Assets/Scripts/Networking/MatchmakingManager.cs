@@ -17,6 +17,17 @@ public class MatchmakingManager : MonoBehaviour
 
     [SerializeField] private GameObject playerPrefab; // the GAME player: NetworkObject + controls + PlayerBody
 
+    [Tooltip("How many can join a lobby. Every one of them needs a spawn point in the map.")]
+    [SerializeField, Range(2, 16)] private int maxPlayers = 4;
+
+    // The lobby as the host decided it, on every client
+    public GameMode Mode { get; private set; }
+    public byte TeamOf(ulong clientId) => teams.TryGetValue(clientId, out byte team) ? team : (byte)0;
+    public event Action LobbyChanged;
+
+    private readonly Dictionary<ulong, byte> teams = new();
+    private const string LobbyMsg = "LobbyState", TeamMsg = "PickTeam";
+
     private ISession currentSession;
     private bool isSearching;
     private bool isStarting;
@@ -68,7 +79,7 @@ public class MatchmakingManager : MonoBehaviour
 
             var sessionOptions = new SessionOptions
             {
-                MaxPlayers = 4
+                MaxPlayers = maxPlayers
             }.WithRelayNetwork();
 
             currentSession = await MultiplayerService.Instance.MatchmakeSessionAsync(
@@ -76,8 +87,16 @@ public class MatchmakingManager : MonoBehaviour
 
             Debug.Log($"Session {currentSession.Id}, host: {currentSession.IsHost}, players: {currentSession.PlayerCount}");
 
+            teams.Clear();
+            Mode = GameMode.FreeForAll;
+            if (!currentSession.IsHost) nm.CustomMessagingManager.RegisterNamedMessageHandler(LobbyMsg, OnLobbyReceived);
+
             if (currentSession.IsHost)
             {
+                nm.CustomMessagingManager.RegisterNamedMessageHandler(TeamMsg, OnTeamPicked);
+                nm.OnConnectionEvent += OnConnectionChanged;
+                GiveTeams();
+
                 NetworkManager.Singleton.CustomMessagingManager
                     .RegisterNamedMessageHandler(LoadoutMsg, OnLoadoutReceived);
 
@@ -118,6 +137,7 @@ public class MatchmakingManager : MonoBehaviour
         currentSession = null;
         isStarting = false;
         loadouts.Clear();
+        teams.Clear();
 
         try
         {
@@ -182,6 +202,147 @@ public class MatchmakingManager : MonoBehaviour
     {
         reader.ReadNetworkSerializable(out Loadout l);
         loadouts[senderClientId] = l;
+        SendLobby();   // everyone sends this when they enter the lobby, so now they're ready to hear about it
+    }
+
+    // ---------------- Game mode and teams ----------------
+
+    // Host only
+    public void SetMode(GameMode mode)
+    {
+        if (currentSession == null || !currentSession.IsHost || isStarting) return;
+        Mode = mode;
+        GiveTeams();
+        SendLobby();
+    }
+
+    public void PickTeam(byte team)
+    {
+        var nm = NetworkManager.Singleton;
+        if (nm == null || !nm.IsListening || !Teams.Exists(team)) return;
+        if (nm.IsServer) { SetTeam(nm.LocalClientId, team); return; }
+
+        using var writer = new FastBufferWriter(1, Allocator.Temp);
+        writer.WriteValueSafe(team);
+        nm.CustomMessagingManager.SendNamedMessage(TeamMsg, NetworkManager.ServerClientId, writer);
+    }
+
+    private void OnTeamPicked(ulong senderClientId, FastBufferReader reader)
+    {
+        reader.ReadValueSafe(out byte team);
+        SetTeam(senderClientId, team);
+    }
+
+    private void SetTeam(ulong clientId, byte team)
+    {
+        if (!Teams.Exists(team) || isStarting) return;
+        teams[clientId] = team;
+        SendLobby();
+    }
+
+    private void OnConnectionChanged(NetworkManager nm, ConnectionEventData data)
+    {
+        if (!nm.IsServer || nm.ShutdownInProgress) return;
+        if (data.EventType == ConnectionEvent.ClientDisconnected) teams.Remove(data.ClientId);
+        else if (data.EventType == ConnectionEvent.ClientConnected) GiveTeams();
+        else return;
+        SendLobby();
+    }
+
+    // Whoever has no team yet joins the smallest one
+    private void GiveTeams()
+    {
+        foreach (ulong id in NetworkManager.Singleton.ConnectedClientsIds)
+        {
+            if (teams.ContainsKey(id)) continue;
+            var sizes = new int[Teams.Count + 1];
+            foreach (byte team in teams.Values) sizes[team]++;
+            byte smallest = 1;
+            for (byte team = 2; team <= Teams.Count; team++)
+                if (sizes[team] < sizes[smallest]) smallest = team;
+            teams[id] = smallest;
+        }
+    }
+
+    private void SendLobby()
+    {
+        LobbyChanged?.Invoke();
+        var nm = NetworkManager.Singleton;
+        if (nm == null || !nm.IsServer || nm.ConnectedClientsIds.Count < 2) return;
+
+        using var writer = new FastBufferWriter(8 + teams.Count * 9, Allocator.Temp);
+        writer.WriteValueSafe((byte)Mode);
+        writer.WriteValueSafe(teams.Count);
+        foreach (var kv in teams)
+        {
+            writer.WriteValueSafe(kv.Key);
+            writer.WriteValueSafe(kv.Value);
+        }
+        foreach (ulong id in nm.ConnectedClientsIds)
+            if (id != nm.LocalClientId) nm.CustomMessagingManager.SendNamedMessage(LobbyMsg, id, writer);
+    }
+
+    private void OnLobbyReceived(ulong senderClientId, FastBufferReader reader)
+    {
+        reader.ReadValueSafe(out byte mode);
+        reader.ReadValueSafe(out int count);
+        Mode = (GameMode)mode;
+        teams.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            reader.ReadValueSafe(out ulong id);
+            reader.ReadValueSafe(out byte team);
+            teams[id] = team;
+        }
+        LobbyChanged?.Invoke();
+    }
+
+    // Everyone gets a point of their own. Teams start together, far away from each other.
+    private List<SpawnPoint> PlanSpawns(List<ulong> clients)
+    {
+        var free = new List<SpawnPoint>(FindObjectsByType<SpawnPoint>());
+        var plan = new List<SpawnPoint>();
+        if (free.Count == 0) return plan;
+
+        var starts = new List<SpawnPoint>();
+        if (Mode == GameMode.TeamDeathmatch)
+        {
+            starts.Add(free[UnityEngine.Random.Range(0, free.Count)]);
+            while (starts.Count < Teams.Count) starts.Add(Furthest(free, starts));
+            starts[0] = Furthest(free, starts.GetRange(1, starts.Count - 1));   // the first was only somewhere to measure from
+            if (UnityEngine.Random.value < 0.5f) starts.Reverse();
+        }
+
+        var all = new List<SpawnPoint>(free);
+        foreach (ulong id in clients)
+        {
+            if (free.Count == 0) free.AddRange(all);   // more players than points
+            SpawnPoint best = free[0];
+            int team = TeamOf(id);
+            if (starts.Count > 0 && Teams.Exists(team))
+                foreach (SpawnPoint point in free)
+                    if (Apart(point, starts[team - 1]) < Apart(best, starts[team - 1])) best = point;
+            free.Remove(best);
+            plan.Add(best);
+        }
+        return plan;
+    }
+
+    private static float Apart(SpawnPoint a, SpawnPoint b) => Vector3.Distance(a.transform.position, b.transform.position);
+
+    private static SpawnPoint Furthest(List<SpawnPoint> points, List<SpawnPoint> from)
+    {
+        SpawnPoint best = points[0];
+        float bestDistance = -1f;
+        foreach (SpawnPoint point in points)
+        {
+            float nearest = float.MaxValue;
+            foreach (SpawnPoint other in from) nearest = Mathf.Min(nearest, Apart(point, other));
+            if (nearest <= bestDistance) continue;
+            bestDistance = nearest;
+            best = point;
+        }
+        return best;
     }
 
     public async void StartGame()
@@ -221,12 +382,16 @@ public class MatchmakingManager : MonoBehaviour
         NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnGameSceneLoaded;
         isStarting = false;
 
-        var points = FindObjectsByType<SpawnPoint>();
+        bool hasTeams = Mode == GameMode.TeamDeathmatch;
+        if (hasTeams) GiveTeams();
+        if (MatchManager.Instance != null) MatchManager.Instance.ServerSetMode(Mode);
+
+        List<SpawnPoint> points = PlanSpawns(clientsCompleted);
         int i = 0;
         foreach (var clientId in clientsCompleted)
         {
-            Vector3 pos = points.Length > 0 ? points[i % points.Length].transform.position : Vector3.zero;
-            Quaternion rot = points.Length > 0 ? points[i % points.Length].transform.rotation : Quaternion.identity;
+            Vector3 pos = i < points.Count ? points[i].transform.position : Vector3.zero;
+            Quaternion rot = i < points.Count ? points[i].transform.rotation : Quaternion.identity;
 
             var loadout = loadouts.TryGetValue(clientId, out var l) ? l : default;
 
@@ -237,9 +402,11 @@ public class MatchmakingManager : MonoBehaviour
             body.PrepareServer(loadout);
             player.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId);
             body.loadout.Value = loadout;
+            byte team = hasTeams ? TeamOf(clientId) : (byte)0;
+            player.GetComponent<PlayerTeam>().ServerSetTeam(team);
 
             if (MatchManager.Instance != null) {
-                MatchManager.Instance.ServerRegisterPlayer(clientId, player.GetComponent<Health>());
+                MatchManager.Instance.ServerRegisterPlayer(clientId, player.GetComponent<Health>(), team);
             } else {
                 Debug.LogWarning("No MatchManager in GameScene");
             }

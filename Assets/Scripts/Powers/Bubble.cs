@@ -108,7 +108,7 @@ public class Bubble : NetworkBehaviour, IDamageable, ISizeChangeable
         int count = Physics.OverlapSphereNonAlloc(transform.position, radius.Value, near, players, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < count; i++)
         {
-            if (!near[i].TryGetComponent(out Movement player) || player.gameObject == owner.gameObject || !player.CanAct) continue;
+            if (!near[i].TryGetComponent(out Movement player) || player.gameObject == owner.gameObject || PlayerTeam.Allied(player, owner) || !player.CanAct) continue;
             if (Physics.Linecast(transform.position, player.transform.position, scenery, QueryTriggerInteraction.Ignore)) continue;   // behind a wall
 
             if (player.TryGetComponent(out PlayerShield shield) && shield.ServerAbsorb(transform.position - direction * 3f, 0f)) { ServerPop(); return; }

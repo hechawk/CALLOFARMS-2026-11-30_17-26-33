@@ -111,7 +111,7 @@ public class StretchFist : NetworkBehaviour, IDamageable
 
     public bool ServerTakeDamage(in DamageInfo info)
     {
-        if (!IsServer || !IsSpawned || info.amount <= 0 || info.attackerClientId == OwnerClientId || (phase == Phase.Returning && held == null)) return false;
+        if (!IsServer || !IsSpawned || info.amount <= 0 || info.attackerClientId == OwnerClientId || PlayerTeam.IsFriendly(info.attackerClientId, owner) || (phase == Phase.Returning && held == null)) return false;
         damageTaken += info.amount;
         if (damageTaken >= settings.health * size.Current.Value) { LetGo(); ComeBack(); }
         return true;
