@@ -87,6 +87,7 @@ public class GameHUD : MonoBehaviour
     private PlayerTurret turret;
     private PlayerDino dino;
     private PlayerDog dog;
+    private PlayerHawk hawk;
     private PlayerToys toys;
     private PlayerDisguise disguise;
     private PlayerScope scope;
@@ -410,6 +411,7 @@ public class GameHUD : MonoBehaviour
         turret = obj.GetComponent<PlayerTurret>();
         dino = obj.GetComponent<PlayerDino>();
         dog = obj.GetComponent<PlayerDog>();
+        hawk = obj.GetComponent<PlayerHawk>();
         toys = obj.GetComponent<PlayerToys>();
         disguise = obj.GetComponent<PlayerDisguise>();
         scope = obj.GetComponent<PlayerScope>();
@@ -730,8 +732,8 @@ public class GameHUD : MonoBehaviour
             var fill = cooldownFill[i];
             if (fill == null) continue;
 
-            // Fills up as the shield, turret, dino or dog wears down or the HP-Gun gets hot, or when the Toygun is empty
-            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : dog != null && dog.Slot == i ? dog.Worn : healer.Slot == i ? healer.Heat : flag.Slot == i ? flag.Worn : paint.Slot == i ? paint.Worn : 0f;
+            // Fills up as the shield, turret, dino, dog or hawk wears down or the HP-Gun gets hot, or when the Toygun is empty
+            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : dog != null && dog.Slot == i ? dog.Worn : hawk != null && hawk.Slot == i ? hawk.Worn : healer.Slot == i ? healer.Heat : flag.Slot == i ? flag.Worn : paint.Slot == i ? paint.Worn : 0f;
             if (worn > 0f && Time.time >= cooldownEnd[i])
             {
                 fill.gameObject.SetActive(true);

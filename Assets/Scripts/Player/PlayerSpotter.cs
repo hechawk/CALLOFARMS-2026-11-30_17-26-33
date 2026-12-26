@@ -235,6 +235,12 @@ public class PlayerSpotter : NetworkBehaviour
         mark.until = Mathf.Max(mark.until, Time.time + seconds);
     }
 
+    // For a hawk, theirs or an ally's
+    public void ServerShowSpotted(NetworkObject who, float seconds)
+    {
+        if (IsServer) MarkRpc(who, seconds);
+    }
+
     // For a Wall Scanner, theirs or an ally's
     public void ServerShowScanned(NetworkObject who, float delay, float seconds)
     {

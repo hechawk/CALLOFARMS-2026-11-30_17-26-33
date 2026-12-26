@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33f147408ed49f09cbe9b6826a471188, type: 3}
+  m_Name: HawkinsSpotEffect
+  m_EditorClassIdentifier: Assembly-CSharp::HawkSpotEffect
+  prefab: {fileID: 106054111548980395, guid: bf59d051b104c5d74a80cf064e0e2e30, type: 3}
+  reach: 40
+  flightTime: 20
+  restTime: 6
+  newHawkTime: 15
+  health: 40
+  speed: 13
+  turnSpeed: 200
+  height: 11
+  circleRadius: 7
+  spotRange: 28
+  markedFor: 2.5
+  damage: 24
+  diveSpeed: 24
+  attackRange: 40
+  clawReach: 0.8

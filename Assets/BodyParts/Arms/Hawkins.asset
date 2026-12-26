@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Hawkins
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Hawkins
+  bodyComponent: 2
+  icon: {fileID: 21300000, guid: 8ab239cf453806e918b7564a6717110f, type: 3}
+  viewPrefab: {fileID: 7107071488493154673, guid: bf3925763ef2940ac9dc825d8aac119f, type: 3}
+  otherSidePrefab: {fileID: 4185180664203201312, guid: 4012753a057443366a5ad00c409f0b85, type: 3}
+  powers:
+  - {fileID: 11400000, guid: 149d6618a02565ab6aa9eaf7ff1e3b09, type: 2}
+  - {fileID: 11400000, guid: 81b08927d667cf1ad9aefd95e76ad194, type: 2}
+  twoHanded: 0
+  moveSpeed: 1
+  jumpHeight: 1
+  heldItem: {fileID: 1660935732700540019, guid: 3b51101e1fc45232a858d8b57d974631, type: 3}
+  leftHeldItem: {fileID: 0}
