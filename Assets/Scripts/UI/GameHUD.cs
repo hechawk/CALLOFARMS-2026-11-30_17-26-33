@@ -19,6 +19,8 @@ public class GameHUD : MonoBehaviour
     [Tooltip("Tells the player what they look like while disguised")]
     [SerializeField] private GameObject disguiseSign;
     [SerializeField] private TMP_Text disguiseText;
+    [Tooltip("The inside of a scope, over the whole screen")]
+    [SerializeField] private GameObject scopeView;
     [Header("Duel")]
     [SerializeField] private GameObject duelSign;
     [SerializeField] private TMP_Text duelText;
@@ -64,6 +66,7 @@ public class GameHUD : MonoBehaviour
     private PlayerDino dino;
     private PlayerToys toys;
     private PlayerDisguise disguise;
+    private PlayerScope scope;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
@@ -267,6 +270,7 @@ public class GameHUD : MonoBehaviour
         dino = obj.GetComponent<PlayerDino>();
         toys = obj.GetComponent<PlayerToys>();
         disguise = obj.GetComponent<PlayerDisguise>();
+        scope = obj.GetComponent<PlayerScope>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -576,6 +580,7 @@ public class GameHUD : MonoBehaviour
         bool aiming = powers != null && powers.AimingHand >= 0;   // the gun's sights take over
         bool show = !health.IsDead && !ended && !aiming && !movement.Transformed;
         if (crosshair.activeSelf != show) crosshair.SetActive(show);
+        if (scopeView.activeSelf != scope.IsOn) scopeView.SetActive(scope.IsOn);
     }
 
     // Pops in during the first third, fades out during the last half

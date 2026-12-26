@@ -21,7 +21,6 @@ public class Power : ScriptableObject
     public bool usesAmmo;
     public int magazineSize = 30;
     public float reloadTime = 1.5f;
-    public int pellets = 1;
 
     [Header("Behaviour")]
     public PowerEffect[] effects;     // run in order, e.g. RayTarget then DamageEffect

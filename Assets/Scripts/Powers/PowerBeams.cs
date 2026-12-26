@@ -46,13 +46,20 @@ public class PowerBeams : MonoBehaviour
     }
 
     // Owner: while their camera is somewhere else they see their body's arms instead of the first person ones
-    private bool viewedFromAway;
-    private bool SeesViewmodel => net.IsOwner && !viewedFromAway;
+    private bool viewedFromAway, scoped;
+    public bool SeesViewmodel => net.IsOwner && !viewedFromAway;
 
     public void SetViewedFromAway(bool value)
     {
         viewedFromAway = value;
-        viewmodelCamera.enabled = !value;
+        viewmodelCamera.enabled = !viewedFromAway && !scoped;
+    }
+
+    // Looking through a scope, without the arms in view
+    public void SetScoped(bool value)
+    {
+        scoped = value;
+        viewmodelCamera.enabled = !viewedFromAway && !scoped;
     }
 
     // For a hand that has flown off: the bone shrinks into the wrist, and the palm with it
@@ -87,7 +94,8 @@ public class PowerBeams : MonoBehaviour
         return InView(Vector3.Lerp(wrist.position, wrist.parent.position, 0.4f));
     }
 
-    private Vector3 InView(Vector3 position)
+    // Where something on the first person arms appears to be in the world
+    public Vector3 InView(Vector3 position)
     {
         if (!SeesViewmodel) return position;
 

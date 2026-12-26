@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
+  m_Name: AssaultRifle
+  m_EditorClassIdentifier: Assembly-CSharp::Power
+  trigger: 1
+  cooldown: 0.095
+  cost: 1
+  chargeTime: 1
+  minCharge: 0
+  usesAmmo: 1
+  magazineSize: 30
+  reloadTime: 1.9
+  effects:
+  - {fileID: 11400000, guid: d1cca1fe76337a549ad7f02ade77a2e1, type: 2}
+  beamPrefab: {fileID: 0}
+  gunPrefab: {fileID: 4206947198609747883, guid: 5f8a4d753566709c6a012d3463724366, type: 3}
+  itemLeavesHand: 0
+  animations: {fileID: 0}

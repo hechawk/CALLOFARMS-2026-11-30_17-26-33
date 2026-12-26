@@ -20,7 +20,6 @@ MonoBehaviour:
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
   effects:
   - {fileID: 11400000, guid: 694b1001c7c664415b190c0758d412fd, type: 2}
   beamPrefab: {fileID: 0}

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Gun
   m_EditorClassIdentifier: Assembly-CSharp::BodyPart
   id: 0
-  displayName: Gun
+  displayName: Pistol
   bodyComponent: 3
   icon: {fileID: 21300000, guid: 339020bc17621e3029e31f5719fca1e0, type: 3}
   viewPrefab: {fileID: 4185180664203201312, guid: 4012753a057443366a5ad00c409f0b85, type: 3}

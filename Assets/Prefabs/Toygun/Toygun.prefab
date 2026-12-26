@@ -75,6 +75,10 @@ MonoBehaviour:
   flashTime: 0.04
   animations: {fileID: 0}
   reloadClipLength: 1.5
+  aimFov: 60
+  hasScope: 0
+  kick: {x: 0, y: 0}
+  stock: {fileID: 0}
   grip: {x: 0, y: 0.105, z: 0.06}
 --- !u!1 &6174685049283919002
 GameObject:

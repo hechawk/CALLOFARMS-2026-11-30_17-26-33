@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,6 +15,7 @@ public class PlayerGuns : MonoBehaviour
     [SerializeField] private Transform[] viewmodelHands;
 
     private const float FiringTime = 0.4f;   // keeps the gun up between shots while sprinting
+    private const float AimedKick = 0.7f;
     private const float CastTime = 0.92f;   // how long the hand is busy when an arm with a gun casts another power
 
     private static readonly int[] HasGun = { Animator.StringToHash("GunL"), Animator.StringToHash("GunR") };
@@ -30,6 +32,7 @@ public class PlayerGuns : MonoBehaviour
     private PlayerAnimator playerAnimator;
     private Movement movement;
     private Health health;
+    private PlayerLook look;
 
     private readonly GunView[] bodyGuns = new GunView[2];
     private readonly GunView[] viewmodelGuns = new GunView[2];
@@ -38,6 +41,8 @@ public class PlayerGuns : MonoBehaviour
     private readonly float[] firingUntil = new float[2];
     private readonly bool[] taken = new bool[2];
     private bool ready;
+    private PowerBeams beams;
+    private readonly List<(BulletTracer prefab, BulletTracer copy)> tracers = new();   // reused
 
     private void Awake()
     {
@@ -47,13 +52,19 @@ public class PlayerGuns : MonoBehaviour
         playerAnimator = GetComponent<PlayerAnimator>();
         movement = GetComponent<Movement>();
         health = GetComponent<Health>();
+        look = GetComponent<PlayerLook>();
+        beams = GetComponent<PowerBeams>();
         net.ClientEventReceived += OnPlayerEvent;
+        net.BulletsFired += OnBulletsFired;
         health.Changed += OnHealthChanged;
     }
 
     private void OnDestroy()
     {
         net.ClientEventReceived -= OnPlayerEvent;
+        net.BulletsFired -= OnBulletsFired;
+        foreach (var t in tracers)
+            if (t.copy != null) Destroy(t.copy.gameObject);
         health.Changed -= OnHealthChanged;
     }
 
@@ -88,6 +99,7 @@ public class PlayerGuns : MonoBehaviour
                 bodyGuns[hand].HideFlash();
 
                 viewmodelGuns[hand] = Spawn(prefab, viewmodelHands[hand], hand);
+                viewmodelGuns[hand].HideStock();
                 foreach (var r in viewmodelGuns[hand].GetComponentsInChildren<Renderer>(true))
                 {
                     r.gameObject.layer = viewmodel.gameObject.layer;
@@ -133,6 +145,7 @@ public class PlayerGuns : MonoBehaviour
         else playerAnimator.PlayPower(slot, a => a.CrossFadeInFixedTime(GunFire, 0.02f, 1 + hand, 0f));
         bodyGuns[hand].Fire();
         if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Fire();
+        if (net.IsOwner) look.Kick(bodyGuns[hand].Kick * (playerAnimator.IsAiming(hand) ? AimedKick : 1f));
         return true;
     }
 
@@ -174,6 +187,27 @@ public class PlayerGuns : MonoBehaviour
         if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Reload(seconds);
     }
 
+    private void OnBulletsFired(int slot, Vector3[] ends)
+    {
+        int hand = slot / 2;
+        GunView gun = bodyGuns[hand];
+        if (gun == null || gun.Tracer == null) return;
+        foreach (Vector3 end in ends) NextTracer(gun.Tracer).Fire(() => MuzzlePosition(hand), end, transform.lossyScale.x);
+    }
+
+    private Vector3 MuzzlePosition(int hand) => beams.SeesViewmodel && viewmodelGuns[hand] != null
+        ? beams.InView(viewmodelGuns[hand].Muzzle.position)
+        : bodyGuns[hand].Muzzle.position;
+
+    private BulletTracer NextTracer(BulletTracer prefab)
+    {
+        foreach (var t in tracers)
+            if (t.prefab == prefab && !t.copy.gameObject.activeSelf) return t.copy;
+        var copy = Instantiate(prefab);
+        tracers.Add((prefab, copy));
+        return copy;
+    }
+
     private void OnHealthChanged(int previous, int current)
     {
         if (previous > 0 || current <= 0) return;   // only on respawn
@@ -189,6 +223,9 @@ public class PlayerGuns : MonoBehaviour
 
     // The gun this arm has, as others see it, or null. Also while it's put away for a cast.
     public Transform InHand(int hand) => ready && bodyGuns[hand] != null && !taken[hand] ? bodyGuns[hand].transform : null;
+
+    // The gun in a hand, or null. -1 = no hand.
+    public GunView Held(int hand) => hand < 0 || taken[hand] ? null : bodyGuns[hand];
 
     // Pulled out of the hand by a magnet
     public void SetTaken(int hand, bool value)

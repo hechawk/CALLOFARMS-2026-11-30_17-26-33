@@ -11,7 +11,7 @@ public class RaycastEffect : PowerEffect
     public override void ServerApply(PowerContext ctx)
     {
         ctx.targets.Clear();
-        bool found = Cast(ctx, ctx.origin, range, out RaycastHit hit);
+        bool found = Cast(ctx.net, ctx.origin, ctx.aim, range, radius, hitMask, out RaycastHit hit);
         if (found)
         {
             ctx.point = hit.point;
@@ -25,15 +25,15 @@ public class RaycastEffect : PowerEffect
         }
     }
 
-    private bool Cast(PowerContext ctx, Vector3 from, float distance, out RaycastHit hit)
+    public static bool Cast(PlayerNetwork shooter, Vector3 from, Vector3 way, float distance, float radius, LayerMask hitMask, out RaycastHit hit)
     {
         bool found = radius > 0f
-            ? Physics.SphereCast(from, radius, ctx.aim, out hit, distance, hitMask, QueryTriggerInteraction.Ignore)
-            : Physics.Raycast(from, ctx.aim, out hit, distance, hitMask);
-        if (!found || !StretchFist.IsOwn(hit.collider, ctx.net)) return found;
+            ? Physics.SphereCast(from, radius, way, out hit, distance, hitMask, QueryTriggerInteraction.Ignore)
+            : Physics.Raycast(from, way, out hit, distance, hitMask);
+        if (!found || !StretchFist.IsOwn(hit.collider, shooter)) return found;
 
         // Past the player's own stretched arm: from inside it, a cast doesn't see it again
         float passed = hit.distance + 0.02f;
-        return passed < distance && Cast(ctx, from + ctx.aim * passed, distance - passed, out hit);
+        return passed < distance && Cast(shooter, from + way * passed, way, distance - passed, radius, hitMask, out hit);
     }
 }

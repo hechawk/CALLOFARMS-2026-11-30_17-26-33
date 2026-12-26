@@ -19,6 +19,8 @@ public class PlayerNetwork : NetworkBehaviour
 
     public event Action<int, Vector3> BeamFired;                  // all clients: power slot, end point
 
+    public event Action<int, Vector3[]> BulletsFired;            // all clients: power slot, where each bullet ended
+
     // Replicated state that isn't tied to one module.
     public NetworkVariable<float> Pitch = new();
     public NetworkVariable<PoseFlags> Pose = new();
@@ -30,6 +32,7 @@ public class PlayerNetwork : NetworkBehaviour
     public void SendAction(PlayerAction a, int arg = 0) { if (IsOwner) ActionRpc(a, arg); }
     public void BroadcastEvent(PlayerEvent e, Vector3 pos) { if (IsServer) EventRpc(e, pos); }
 
+    public void BroadcastBullets(int slot, Vector3[] ends) { if (IsServer) BulletsRpc((byte)slot, ends); }
     public void BroadcastBeam(int slot, Vector3 end) { if (IsServer) BeamRpc((byte)slot, end); }
 
     // Server only. The newest projectile this player threw; null once it has despawned.
@@ -124,4 +127,7 @@ public class PlayerNetwork : NetworkBehaviour
     // Unreliable: held powers send this constantly, and a lost one is replaced straight away
     [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
     void BeamRpc(byte slot, Vector3 end) => BeamFired?.Invoke(slot, end);
+
+    [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
+    void BulletsRpc(byte slot, Vector3[] ends) => BulletsFired?.Invoke(slot, ends);
 }

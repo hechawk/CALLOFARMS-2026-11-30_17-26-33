@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 193dffa7d2819641895222f45a85938f, type: 3}
   m_Name: GunDamage
   m_EditorClassIdentifier: Assembly-CSharp::DamageEffect
-  amount: 20
+  amount: 25

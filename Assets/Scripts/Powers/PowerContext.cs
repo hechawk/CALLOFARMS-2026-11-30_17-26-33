@@ -14,6 +14,7 @@ public class PowerContext
     public float charge = 1f;        // 0 = barely charged, 1 = full; always 1 for powers that don't charge
     public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();
+    public readonly List<Vector3> bulletEnds = new();   // where each bullet of a gun ended up, for the tracers
     public int hand;
     public int slot;                 // 0-1 = left hand, 2-3 = right
     public int animateSlot;          // whose arm animation to play; an effect can pick the hand's other power, or -1 for none

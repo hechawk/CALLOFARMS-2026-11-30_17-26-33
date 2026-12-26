@@ -31,20 +31,11 @@ public class PlayerDuel : MonoBehaviour
         settings = effect;
         slot = ctx.slot;
 
-        // From beside the head, unless there's a wall, to where the crosshair is
-        float size = ctx.UserSize;
-        Vector3 from = ctx.origin, side = Vector3.Cross(Vector3.up, ctx.aim).normalized * (slot < 2 ? -0.25f : 0.25f);
-        Vector3 to = (side + Vector3.down * 0.2f + ctx.aim * 0.8f) * size;
-        Vector3 aim = ctx.aim;
-        if (!PlaceObjectEffect.TryHit(from, to.normalized, to.magnitude + 0.3f * size, out _))
-        {
-            aim = (from + ctx.aim * 15f - (from + to)).normalized;
-            from += to;
-        }
+        SpawnProjectileEffect.MoveToHand(ctx);
 
         // A thrown shuriken stays the one to teleport to
         Projectile previous = Net.LastProjectile;
-        SpawnProjectileEffect.Launch(effect.projectile, new PowerContext { net = Net, ownerClientId = ctx.ownerClientId, origin = from, aim = aim }, 1f);
+        SpawnProjectileEffect.Launch(effect.projectile, ctx, 1f);
         shot = Net.LastProjectile;
         Net.LastProjectile = previous;
         shotOut = true;

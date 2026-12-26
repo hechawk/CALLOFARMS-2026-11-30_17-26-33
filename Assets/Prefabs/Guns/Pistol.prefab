@@ -686,6 +686,13 @@ MonoBehaviour:
   muzzle: {fileID: 3488649598408028848}
   flash: {fileID: 2347714274130124828}
   flashTime: 0.04
+  tracer: {fileID: 3376701451192508077, guid: ecd83ccc19698133eb368da6658621a1, type: 3}
+  animations: {fileID: 0}
+  reloadClipLength: 1.5
+  aimFov: 60
+  hasScope: 0
+  kick: {x: 1, y: 0.25}
+  stock: {fileID: 0}
   grip: {x: 0, y: 0.105, z: 0.06}
 --- !u!4 &3488649598408028848 stripped
 Transform:

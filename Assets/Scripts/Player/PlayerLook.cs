@@ -11,6 +11,8 @@ public class PlayerLook : MonoBehaviour
     [SerializeField] float sensitivity = 0.1f;
     [SerializeField] float minPitch = -85f, maxPitch = 85f;
 
+    const float NormalAimFov = 60f;
+
     PlayerNetwork net;
     NetworkTransform netTransform;
     Health health;
@@ -56,6 +58,28 @@ public class PlayerLook : MonoBehaviour
     {
         Yaw = yaw;
         Pitch = 0f;
+        kick = kickBack = Vector2.zero;
+    }
+
+    // Owner: a gun's recoil. Most of it comes back by itself.
+    public void Kick(Vector2 degrees)
+    {
+        kick += new Vector2(degrees.x, Random.Range(-degrees.y, degrees.y));
+    }
+
+    const float KickReturns = 0.7f;
+    Vector2 kick, kickBack;    // still to come, and to be undone
+
+    void ApplyKick(float lookedDown)
+    {
+        Vector2 now = kick * (1f - Mathf.Exp(-35f * Time.deltaTime));
+        kick -= now;
+        kickBack += now * KickReturns;
+        kickBack.x = Mathf.Max(0f, kickBack.x - Mathf.Max(0f, lookedDown));   // already pulled down with the mouse
+        Vector2 back = kickBack * (1f - Mathf.Exp(-7f * Time.deltaTime));
+        kickBack -= back;
+        Pitch = Mathf.Clamp(Pitch - now.x + back.x, minPitch, maxPitch);
+        Yaw += now.y - back.y;
     }
 
     InputSystem_Actions controls;
@@ -128,13 +152,14 @@ public class PlayerLook : MonoBehaviour
         if (net.IsOwner)
         {
             // Mouse delta is already per frame, so don't multiply by deltaTime.
-            Vector2 look = PauseMenu.IsOpen ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>() * sensitivity;
+            Vector2 look = PauseMenu.IsOpen ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>() * (sensitivity * Mathf.Min(1f, cam.fieldOfView / NormalAimFov));   // slower through a scope
             if (steered != null)
                 steer = new Vector2(Mathf.Clamp(steer.x - look.y, minPitch, maxPitch), steer.y + look.x);
             else
             {
                 Yaw += look.x;
                 Pitch = Mathf.Clamp(Pitch - look.y, minPitch, maxPitch);
+                ApplyKick(-look.y);
             }
 
             transform.rotation = Quaternion.Euler(0f, Yaw, 0f);

@@ -8,11 +8,25 @@ public class GunView : MonoBehaviour
     [SerializeField] private GameObject flash;          // optional, shown for a moment on every shot
     [SerializeField] private float flashTime = 0.04f;
 
+    [Tooltip("Optional streak that flies to where each bullet hits")]
+    [SerializeField] private BulletTracer tracer;
+
     [Header("Animations")]
     [Tooltip("How the arms hold and use this gun. Empty = like the pistol.")]
     [SerializeField] private GunAnimations animations;
     [Tooltip("Length in seconds of the reload clip on this gun's own animator (slide, magazine)")]
     [SerializeField, Min(0.05f)] private float reloadClipLength = 1.5f;
+
+    [Header("Aiming and recoil")]
+    [Tooltip("Field of view while aiming down the sights. Lower = zooms in more. Normal is 80.")]
+    [SerializeField, Range(5f, 80f)] private float aimFov = 60f;
+    [Tooltip("Shows the inside of a scope instead of the gun")]
+    [SerializeField] private bool hasScope;
+    [Tooltip("Degrees every shot turns the view: up, and at most this much to a random side")]
+    [SerializeField] private Vector2 kick = new Vector2(0.5f, 0.2f);
+
+    [Tooltip("Optional. Not shown in your own hands, because it would be right in front of the camera.")]
+    [SerializeField] private GameObject stock;
 
     [Header("Where the gun sits in the hand (metres, in the hand bone's own axes)")]
     [SerializeField] private Vector3 grip = new Vector3(0f, 0.105f, 0.06f);
@@ -27,6 +41,11 @@ public class GunView : MonoBehaviour
     private int flashFrame;
 
     public Transform Muzzle => muzzle;
+    public BulletTracer Tracer => tracer;
+    public void HideStock() { if (stock != null) stock.SetActive(false); }
+    public float AimFov => aimFov;
+    public bool HasScope => hasScope;
+    public Vector2 Kick => kick;
     public GunAnimations Animations => animations;
 
     // hand: 0 = left, 1 = right. playerScale: the player's current size, so the gun grows and shrinks with them.

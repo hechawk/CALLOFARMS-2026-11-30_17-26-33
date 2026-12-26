@@ -2532,6 +2532,7 @@ GameObject:
   - component: {fileID: 5065208959478289179}
   - component: {fileID: 8470250561865473921}
   - component: {fileID: 1117586948247482861}
+  - component: {fileID: 3963154166557751752}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3225,6 +3226,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c32352167bf535b4693159971cdde643, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDuel
+--- !u!114 &3963154166557751752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2cd7c4ff514c5744a32ad9bf47c30f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScope
+  raiseTime: 0.15
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0
@@ -3280,7 +3294,6 @@ MonoBehaviour:
   tiltDegrees: 2
   baseFov: 80
   sprintFovBoost: 8
-  aimFovChange: -20
   powers: {fileID: 8798125402550027945}
   landingDipPerSpeed: 0.01
   maxLandingDip: 0.15

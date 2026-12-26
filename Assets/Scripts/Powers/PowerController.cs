@@ -98,7 +98,7 @@ public class PowerController : MonoBehaviour
     // Right click aims, but only if the arm has a gun and nothing else on right click
     int AimHand(int hand, bool held)
     {
-        if (!held || Time.time < shownReloadEnd[hand] || !movement.CanAct || disarm.IsTaken(hand) || (health != null && health.IsDead)) return -1;
+        if (!held || Time.time < shownReloadEnd[hand] || !movement.CanAct || disarm.IsTaken(hand) || disguise.IsObject || (health != null && health.IsDead)) return -1;
         var part = hand == 0 ? playerLoadout.leftArm : playerLoadout.rightArm;
         return PowerAt(part, 1) == null && GunIn(part) != null ? hand : -1;
     }
@@ -256,6 +256,11 @@ public class PowerController : MonoBehaviour
         if (ctx.animateSlot >= 0) net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(ctx.animateSlot, 0f, 0f));   // plays the cast animation
         if (!ctx.cooldownLater && power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
         if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point);   // the raycast moved point to what it hit
+        if (power.gunPrefab != null && power.gunPrefab.Tracer != null)
+        {
+            if (ctx.bulletEnds.Count == 0) ctx.bulletEnds.Add(ctx.point);
+            net.BroadcastBullets(slot, ctx.bulletEnds.ToArray());
+        }
         return true;
     }
 
