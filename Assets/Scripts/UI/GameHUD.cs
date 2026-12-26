@@ -97,6 +97,7 @@ public class GameHUD : MonoBehaviour
     private PlayerFlag flag;
     private PlayerPaint paint;
     private PlayerWarp warp;
+    private PlayerScanner scanner;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint, healTint, safeTint, warpTint;
@@ -172,6 +173,7 @@ public class GameHUD : MonoBehaviour
             UpdateDuel();
             UpdateAlly();
             UpdatePickUp();
+            UpdateScanned();
             UpdateTempo();
             UpdateCooldowns();
             UpdateDeath();
@@ -261,7 +263,7 @@ public class GameHUD : MonoBehaviour
     private void UpdatePickUp()
     {
         FoundGun gun = foundGuns.InReach();
-        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint();
+        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint() ?? WallHint();
         if (pickUpSign.activeSelf != (hint != null)) pickUpSign.SetActive(hint != null);
         if (hint != null && pickUpText.text != hint) pickUpText.text = hint;
 
@@ -279,6 +281,39 @@ public class GameHUD : MonoBehaviour
         if (power == null || power.effects == null || power.effects.Length == 0 || power.effects[0] is not CallAllyEffect call) return null;
         PlayerTeam ally = team.FindCallable(call.range * net.transform.lossyScale.y, Quaternion.Euler(net.Pitch.Value, net.transform.eulerAngles.y, 0f) * Vector3.forward);
         return ally != null ? $"Right click: bring {NameOf(ally.OwnerClientId)} here" : null;
+    }
+
+    // With a Wall Scanner: whether a right click would work here
+    private bool canPass;
+    private float nextPassCheck;
+
+    private string WallHint()
+    {
+        if (!body.Applied || health.IsDead || !movement.CanAct) return null;
+        Power power = PowerController.PowerAt(powers.ActiveHand == 0 ? loadout.leftArm : loadout.rightArm, 1);
+        if (power == null || power.effects == null || power.effects.Length == 0 || power.effects[0] is not PassWallEffect pass) return null;
+        if (Time.time >= nextPassCheck)
+        {
+            nextPassCheck = Time.time + 0.1f;
+            canPass = pass.TryFind(movement, powers.EyePosition, Quaternion.Euler(net.Pitch.Value, net.transform.eulerAngles.y, 0f) * Vector3.forward, out _);
+        }
+        return canPass ? "Right click: go through the wall" : null;
+    }
+
+    private GameObject scannedSign;
+
+    private void UpdateScanned()
+    {
+        bool show = scanner.IsNoticing && !health.IsDead;
+        if (scannedSign == null)
+        {
+            if (!show) return;
+            scannedSign = Instantiate(allySign, allySign.transform.parent);   // looks the same, just below it
+            scannedSign.name = "Scanned Sign";
+            ((RectTransform)scannedSign.transform).anchoredPosition += Vector2.down * 70f;
+            scannedSign.GetComponentInChildren<TMP_Text>(true).text = "<color=#5AE6FF>You've been scanned!</color>";
+        }
+        if (scannedSign.activeSelf != show) scannedSign.SetActive(show);
     }
 
     private bool wasAllied;
@@ -361,6 +396,7 @@ public class GameHUD : MonoBehaviour
         flag = obj.GetComponent<PlayerFlag>();
         paint = obj.GetComponent<PlayerPaint>();
         warp = obj.GetComponent<PlayerWarp>();
+        scanner = obj.GetComponent<PlayerScanner>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 

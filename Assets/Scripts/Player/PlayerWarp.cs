@@ -1,7 +1,7 @@
 using Unity.Netcode;
 using UnityEngine;
 
-// Being teleported by a Portal Gun. Every player has it. The server moves them; every client shows it.
+// Being teleported by a Portal Gun or through a wall. Every player has it. The server moves them; every client shows it.
 public class PlayerWarp : NetworkBehaviour
 {
     [Tooltip("Where they disappear and where they appear")]
@@ -72,14 +72,21 @@ public class PlayerWarp : NetworkBehaviour
                 }
                 if (!TeleportEffect.TryFindRoom(body, at + Vector3.up * middle, Vector3.zero, out Vector3 position)) continue;
 
-                Vector3 from = transform.position;
-                warpedAt = Time.time;
-                GetComponent<PlayerDuel>().ServerLetGo();   // a hook or fist would pull them back
-                movement.ServerTeleport(position);
-                WarpedRpc(from, position);
+                ServerWarpTo(position);
                 return true;
             }
         return false;
+    }
+
+    // position: exactly where they'll be, so check that there's room
+    public void ServerWarpTo(Vector3 position)
+    {
+        if (!IsServer) return;
+        Vector3 from = transform.position;
+        warpedAt = Time.time;
+        GetComponent<PlayerDuel>().ServerLetGo();   // a hook or fist would pull them back
+        movement.ServerTeleport(position);
+        WarpedRpc(from, position);
     }
 
     [Rpc(SendTo.ClientsAndHost)]

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
@@ -11,6 +12,8 @@ public class PlayerSpotter : NetworkBehaviour
     [SerializeField] private GameObject mountedPrefab;
     [Tooltip("Drawn over marked enemies, also through walls")]
     [SerializeField] private Material markMaterial;
+    [Tooltip("The same for enemies found by a Wall Scanner")]
+    [SerializeField] private Material scanMaterial;
     [Tooltip("Flash on the lens that others see when it points at them")]
     [SerializeField] private GameObject glintPrefab;
     [SerializeField] private float glintAngle = 25f;
@@ -227,8 +230,26 @@ public class PlayerSpotter : NetworkBehaviour
     {
         if (ads.IsJammed || !who.TryGet(out NetworkObject player)) return;
         Mark mark = marks.Find(m => m.player == player.gameObject);
-        if (mark == null) marks.Add(mark = MakeMark(player.gameObject));
-        mark.until = Time.time + seconds;
+        if (mark == null) marks.Add(mark = MakeMark(player.gameObject, markMaterial));
+        mark.until = Mathf.Max(mark.until, Time.time + seconds);
+    }
+
+    // For a Wall Scanner, theirs or an ally's
+    public void ServerShowScanned(NetworkObject who, float delay, float seconds)
+    {
+        if (IsServer) ScannedRpc(who, delay, seconds);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void ScannedRpc(NetworkObjectReference who, float delay, float seconds) => StartCoroutine(ShowScanned(who, delay, seconds));
+
+    private IEnumerator ShowScanned(NetworkObjectReference who, float delay, float seconds)
+    {
+        yield return new WaitForSeconds(delay);
+        if (ads.IsJammed || !who.TryGet(out NetworkObject player)) yield break;
+        Mark mark = marks.Find(m => m.player == player.gameObject);
+        if (mark == null) marks.Add(mark = MakeMark(player.gameObject, scanMaterial));
+        mark.until = Mathf.Max(mark.until, Time.time + seconds);
     }
 
     // Owner: while the HUD is jammed
@@ -239,8 +260,8 @@ public class PlayerSpotter : NetworkBehaviour
 
     public bool IsMarked(GameObject player) => marks.Exists(m => m.player == player);
 
-    private Mark MakeMark(GameObject player) =>
-        new() { player = player, health = player.GetComponent<Health>(), copy = new SeeThroughCopy(player, markMaterial) };
+    private Mark MakeMark(GameObject player, Material material) =>
+        new() { player = player, health = player.GetComponent<Health>(), copy = new SeeThroughCopy(player, material) };
 
     private void UpdateMarks()
     {

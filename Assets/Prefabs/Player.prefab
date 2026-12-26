@@ -2543,6 +2543,7 @@ GameObject:
   - component: {fileID: 2918774069808491753}
   - component: {fileID: 940073504648826321}
   - component: {fileID: 5207763690898236111}
+  - component: {fileID: 3300131986669938064}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3281,6 +3282,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   mountedPrefab: {fileID: 5176358798765770724, guid: 8eb1a0fded9d3f5aa8e12d4bc850d19f, type: 3}
   markMaterial: {fileID: 2100000, guid: b7e631a5305d8d98ab4211fe0798939d, type: 2}
+  scanMaterial: {fileID: 2100000, guid: 9bd43b6d65c893d20bc52b963f394e8a, type: 2}
   glintPrefab: {fileID: 2522124368448124673, guid: 0de828928db09e040bcea2bb15d95385, type: 3}
   glintAngle: 25
 --- !u!114 &5248799103275638492
@@ -3433,6 +3435,22 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   puff: {fileID: 492329540395038233, guid: 5026df863f3b49777bf53ca334c9a8ba, type: 3}
   pause: 1
+--- !u!114 &3300131986669938064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2ad839b9863d221ebbb63556f0b598c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScanner
+  ShowTopMostFoldoutHeaderGroup: 1
+  wave: {fileID: 7426221969564780962, guid: b9e6aa143fa8cdd128680a00ebbbf8ab, type: 3}
+  waveSpeed: 40
+  noticeTime: 2
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0
