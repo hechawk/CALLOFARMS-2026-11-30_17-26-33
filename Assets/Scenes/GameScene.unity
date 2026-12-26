@@ -15559,7 +15559,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 1
 --- !u!1 &529147774
 GameObject:
   m_ObjectHideFlags: 0
@@ -48231,7 +48231,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 1
 --- !u!43 &1846338949
 Mesh:
   m_ObjectHideFlags: 0
@@ -51376,7 +51376,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 1
 --- !u!1 &2054346913
 GameObject:
   m_ObjectHideFlags: 0
