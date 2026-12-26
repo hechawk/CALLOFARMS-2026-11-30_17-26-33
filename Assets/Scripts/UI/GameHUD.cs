@@ -43,6 +43,14 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private Color cooldownColor = new Color(0f, 0f, 0f, 0.65f);
     [SerializeField] private bool showCooldownText = true;
 
+    [Header("Pop-Up Ads")]
+    [SerializeField] private AdsView adsView;
+    [Tooltip("While jammed: how far the crosshair jumps around, in parts of the screen height")]
+    [SerializeField] private float jamJump = 0.06f;
+    [Tooltip("Seconds between the jumps")]
+    [SerializeField] private float jamStep = 0.09f;
+    [SerializeField] private Color jamColor = new Color(1f, 0.25f, 0.3f);
+
     [Header("Match")]
     [SerializeField] private TMP_Text matchTimerText;
     [SerializeField] private TMP_Text killCountText;
@@ -77,6 +85,7 @@ public class GameHUD : MonoBehaviour
     private PlayerScope scope;
     private PlayerFoundGuns foundGuns;
     private PlayerSpotter spotter;
+    private PlayerAds ads;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
@@ -155,6 +164,7 @@ public class GameHUD : MonoBehaviour
             UpdateCooldowns();
             UpdateDeath();
             UpdateCrosshair();
+            UpdateJam();   // last, over the real values
         }
 
         UpdateFades();
@@ -297,6 +307,7 @@ public class GameHUD : MonoBehaviour
         scope = obj.GetComponent<PlayerScope>();
         foundGuns = obj.GetComponent<PlayerFoundGuns>();
         spotter = obj.GetComponent<PlayerSpotter>();
+        ads = obj.GetComponent<PlayerAds>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -307,6 +318,7 @@ public class GameHUD : MonoBehaviour
         foundGuns.Changed += RefreshAmmo;
         net.AmmoRight.OnValueChanged += OnAmmoChanged;
 
+        adsView.Bind(obj.gameObject);
         playerBound = true;
         RefreshHealth();
         RefreshAmmo();   // hides both ammo texts until the loadout is applied
@@ -609,6 +621,68 @@ public class GameHUD : MonoBehaviour
         bool show = !health.IsDead && !ended && !aiming && !scope.IsOn && !movement.Transformed;
         if (crosshair.activeSelf != show) crosshair.SetActive(show);
         if (scopeView.activeSelf != scope.IsOn) scopeView.SetActive(scope.IsOn);
+    }
+
+    // Nonsense instead of the real values while someone jams the HUD
+    private bool jamShown;
+    private float jamNext, jamHealth;
+    private readonly string[] jamText = new string[8];
+    private Vector3 crosshairHome, crosshairJump;
+    private Color healthColor, ammoLeftColor, ammoRightColor;
+
+    private void UpdateJam()
+    {
+        bool on = ads.IsJammed;
+        if (on != jamShown)
+        {
+            jamShown = on;
+            if (on)
+            {
+                crosshairHome = crosshair.transform.localPosition;
+                healthColor = healthText.color; ammoLeftColor = ammoLeftText.color; ammoRightColor = ammoRightText.color;
+                healthText.color = ammoLeftText.color = ammoRightText.color = jamColor;
+                jamNext = 0f;
+            }
+            else
+            {
+                crosshair.transform.localPosition = crosshairHome;
+                healthText.color = healthColor; ammoLeftText.color = ammoLeftColor; ammoRightText.color = ammoRightColor;
+                RefreshHealth();
+                RefreshAmmo();
+            }
+        }
+        if (!on) return;
+
+        if (Time.time >= jamNext)
+        {
+            jamNext = Time.time + jamStep;
+            jamHealth = Random.value;
+            for (int i = 0; i < jamText.Length; i++) jamText[i] = Nonsense(i < 2 ? 5 : 3);
+            crosshairJump = (Vector3)Random.insideUnitCircle * (jamJump * ((RectTransform)crosshair.transform.parent).rect.height);
+        }
+
+        if (healthSlider != null) healthSlider.value = jamHealth;
+        if (healthFill != null) healthFill.fillAmount = jamHealth;
+        healthText.text = jamText[2];
+        ammoLeftText.text = jamText[0];
+        ammoRightText.text = jamText[1];
+        crosshair.transform.localPosition = crosshairHome + crosshairJump;
+
+        for (int i = 0; i < cooldownFill.Length; i++)   // UpdateCooldowns puts them right again
+        {
+            if (cooldownFill[i] == null) continue;
+            cooldownFill[i].gameObject.SetActive(true);
+            cooldownFill[i].fillAmount = Mathf.Repeat(jamHealth + i * 0.37f, 1f);
+            if (cooldownLabel[i] != null) cooldownLabel[i].text = jamText[4 + i];
+        }
+    }
+
+    private string Nonsense(int length)
+    {
+        const string signs = "0123456789#?!%&$/";
+        sb.Clear();
+        for (int i = 0; i < length; i++) sb.Append(signs[Random.Range(0, signs.Length)]);
+        return sb.ToString();
     }
 
     // Pops in during the first third, fades out during the last half

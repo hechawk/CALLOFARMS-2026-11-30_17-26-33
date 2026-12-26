@@ -92,6 +92,8 @@ public class PowerController : MonoBehaviour
     public float CooldownFor(float seconds) =>
         seconds < MinCooldownToShow ? seconds : seconds * Mathf.LerpUnclamped(1f, size.Current.Value, sizeEffect);
 
+    public event System.Action LeftClicked;   // owner only
+
     // Hand that is aiming down its sights, or -1. Known by the owner and the server; everyone else gets it from the pose.
     public int AimingHand { get; private set; } = -1;
     readonly float[] shownReloadEnd = new float[Hands];   // from the reload event, so the owner knows too
@@ -171,7 +173,7 @@ public class PowerController : MonoBehaviour
         if (controls.Player.EquipLeftHand.WasPressedThisFrame())  activeHand = 0;
         if (controls.Player.EquipRightHand.WasPressedThisFrame()) activeHand = 1;
 
-        if (controls.Player.AttackLeft.WasPressedThisFrame())  queued[0] = true;
+        if (controls.Player.AttackLeft.WasPressedThisFrame())  { queued[0] = true; LeftClicked?.Invoke(); }
         if (controls.Player.AttackRight.WasPressedThisFrame()) queued[1] = true;
 
         if (controls.Player.Reload.WasPressedThisFrame())

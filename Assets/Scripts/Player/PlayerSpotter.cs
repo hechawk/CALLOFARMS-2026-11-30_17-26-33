@@ -30,6 +30,7 @@ public class PlayerSpotter : NetworkBehaviour
     private PlayerDisarm disarm;
     private Movement movement;
     private Health health;
+    private PlayerAds ads;
 
     private ScopeLookEffect look;
     private ScopeMountEffect mount;
@@ -81,6 +82,7 @@ public class PlayerSpotter : NetworkBehaviour
         disarm = GetComponent<PlayerDisarm>();
         movement = GetComponent<Movement>();
         health = GetComponent<Health>();
+        ads = GetComponent<PlayerAds>();
         net.ServerInputProcessed += OnServerInput;
     }
 
@@ -226,10 +228,16 @@ public class PlayerSpotter : NetworkBehaviour
     [Rpc(SendTo.Owner)]
     private void MarkRpc(NetworkObjectReference who, float seconds)
     {
-        if (!who.TryGet(out NetworkObject player)) return;
+        if (ads.IsJammed || !who.TryGet(out NetworkObject player)) return;
         Mark mark = marks.Find(m => m.player == player.gameObject);
         if (mark == null) marks.Add(mark = MakeMark(player.gameObject));
         mark.until = Time.time + seconds;
+    }
+
+    // Owner: while the HUD is jammed
+    public void ForgetMarks()
+    {
+        foreach (Mark mark in marks) mark.until = 0f;
     }
 
     public bool IsMarked(GameObject player) => marks.Exists(m => m.player == player);
