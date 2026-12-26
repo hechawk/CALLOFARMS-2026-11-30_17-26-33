@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e63f066b7dad4c19aa02712ccf99afa, type: 3}
+  m_Name: DogTrackerUnleashEffect
+  m_EditorClassIdentifier: Assembly-CSharp::DogUnleashEffect
+  prefab: {fileID: 7614878167808624383, guid: ff892bd2be1edf9cb922cb65c467f960, type: 3}
+  newDogTime: 12
+  health: 70
+  damage: 14
+  speed: 9
+  returnSpeed: 13
+  turnSpeed: 600
+  biteReach: 1.1
+  biteInterval: 0.8
+  windUp: 0.2
+  huntRange: 30
+  heelDistance: 0.9
+  longestReturn: 6

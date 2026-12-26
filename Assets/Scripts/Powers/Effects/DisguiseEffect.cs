@@ -62,7 +62,7 @@ public class DisguiseEffect : PowerEffect
         if (target == null || target == ctx.net.NetworkObject) return false;
         if (target.TryGetComponent(out Movement player)) return asPlayer && CanCopy(player);
         if (asPlayer) return false;
-        bool isObject = target.TryGetComponent(out Building _) || target.TryGetComponent(out Turret _) || target.TryGetComponent(out Dino _) || target.TryGetComponent(out PlacedShield _)
+        bool isObject = target.TryGetComponent(out Building _) || target.TryGetComponent(out Turret _) || target.TryGetComponent(out Dino _) || target.TryGetComponent(out Dog _) || target.TryGetComponent(out PlacedShield _)
             || target.TryGetComponent(out ToySoldier _)
             || (target.TryGetComponent(out SizeModifiable _) && !target.TryGetComponent(out Projectile _) && !target.TryGetComponent(out StretchFist _) && !target.TryGetComponent(out GrappleHook _) && !target.TryGetComponent(out Bubble _));
         if (!isObject) return false;
