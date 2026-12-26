@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: SpraycanThrow
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 12
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: f1536025e3bbbc9dc9598deea18bd37a, type: 2}
   beamPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 1
   animations: {fileID: 11400000, guid: 5566001cc9b177af685bbb6b91e7e7bd, type: 2}

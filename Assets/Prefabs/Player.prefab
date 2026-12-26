@@ -2541,6 +2541,7 @@ GameObject:
   - component: {fileID: 712421408359435256}
   - component: {fileID: 5046541020940671779}
   - component: {fileID: 2918774069808491753}
+  - component: {fileID: 940073504648826321}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3378,6 +3379,44 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFlag
   ShowTopMostFoldoutHeaderGroup: 1
   glow: {fileID: 2100000, guid: c1d24e492f217592196f161c95ab1f67, type: 2}
+--- !u!114 &940073504648826321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72194db0530cbc50ba296caa13ef5d03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerPaint
+  ShowTopMostFoldoutHeaderGroup: 1
+  mist: {fileID: 2753372682875911119, guid: b342b913140903415b894360cc3fe398, type: 3}
+  burst: {fileID: 4854514039342840114, guid: ff516e8d1e627896e8e99d1c1e498740, type: 3}
+  splats:
+  - {fileID: 2100000, guid: 3db5ecb3e0129e9ffa1b6523134e6fb1, type: 2}
+  - {fileID: 2100000, guid: 324a56a11dcf03a5a984d0fd0829a7f8, type: 2}
+  - {fileID: 2100000, guid: 6baada0edad7bd0589c5171cbae3c98c, type: 2}
+  - {fileID: 2100000, guid: 78977292e527b1e78b4ddd12b6b24a32, type: 2}
+  coat: {fileID: 2100000, guid: 474d4accf762c90599e26f302556956d, type: 2}
+  screenSplats:
+  - {fileID: 21300000, guid: a112a0f626caf2f968cb08a60a08d934, type: 3}
+  - {fileID: 21300000, guid: 4e712ed0a01322d5588460552d9c18ec, type: 3}
+  - {fileID: 21300000, guid: 9cbf044bb13e6b503a12cb92d6480453, type: 3}
+  - {fileID: 21300000, guid: ddbbf71e1f43d6fd2a0485816de9d7e8, type: 3}
+  screenDrip: {fileID: 21300000, guid: 8a7915193ab8e1674b46b69a6c40ca17, type: 3}
+  stayTime: 3
+  fadeTime: 2
+  colors:
+  - {r: 1, g: 0.2, b: 0.65, a: 1}
+  - {r: 0.25, g: 0.9, b: 0.2, a: 1}
+  - {r: 1, g: 0.6, b: 0.05, a: 1}
+  - {r: 0.1, g: 0.75, b: 1, a: 1}
+  - {r: 0.65, g: 0.3, b: 1, a: 1}
+  - {r: 1, g: 0.9, b: 0.1, a: 1}
+  - {r: 0.1, g: 0.9, b: 0.7, a: 1}
+  - {r: 1, g: 0.3, b: 0.2, a: 1}
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

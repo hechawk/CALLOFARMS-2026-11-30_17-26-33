@@ -95,6 +95,7 @@ public class GameHUD : MonoBehaviour
     private PlayerTeam team;
     private PlayerHealer healer;
     private PlayerFlag flag;
+    private PlayerPaint paint;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint, healTint, safeTint;
@@ -357,6 +358,7 @@ public class GameHUD : MonoBehaviour
         team = obj.GetComponent<PlayerTeam>();
         healer = obj.GetComponent<PlayerHealer>();
         flag = obj.GetComponent<PlayerFlag>();
+        paint = obj.GetComponent<PlayerPaint>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -368,6 +370,7 @@ public class GameHUD : MonoBehaviour
         net.AmmoRight.OnValueChanged += OnAmmoChanged;
 
         adsView.Bind(obj.gameObject);
+        PaintView.Create(healthSlider != null ? healthSlider.GetComponentInParent<Canvas>().transform : transform, paint);
         playerBound = true;
         RefreshHealth();
         RefreshAmmo();   // hides both ammo texts until the loadout is applied
@@ -663,7 +666,7 @@ public class GameHUD : MonoBehaviour
             if (fill == null) continue;
 
             // Fills up as the shield, turret or dino wears down or the HP-Gun gets hot, or when the Toygun is empty
-            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : healer.Slot == i ? healer.Heat : flag.Slot == i ? flag.Worn : 0f;
+            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : healer.Slot == i ? healer.Heat : flag.Slot == i ? flag.Worn : paint.Slot == i ? paint.Worn : 0f;
             if (worn > 0f && Time.time >= cooldownEnd[i])
             {
                 fill.gameObject.SetActive(true);

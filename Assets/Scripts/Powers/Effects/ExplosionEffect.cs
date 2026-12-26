@@ -124,7 +124,7 @@ public class ExplosionEffect : PowerEffect
     }
 
     // Reaching the head, the middle or the feet is enough
-    private static bool IsExposed(Vector3 from, Collider body, Transform target)
+    public static bool IsExposed(Vector3 from, Collider body, Transform target)
     {
         Bounds b = body.bounds;
         for (int i = -1; i <= 1; i++)
