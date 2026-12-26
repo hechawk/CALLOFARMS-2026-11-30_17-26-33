@@ -13,15 +13,18 @@ MonoBehaviour:
   m_Name: ZombieDrain
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 3
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: d46bd7f9a2f92ed1eb14cc90a1191835, type: 2}
   beamPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: 04a4634de479c620ca70a7ebc597e7dc, type: 2}

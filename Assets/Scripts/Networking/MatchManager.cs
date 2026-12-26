@@ -210,7 +210,12 @@ public class MatchManager : NetworkBehaviour
         if (size != null) size.ServerResetScale();
 
         var movement = health.GetComponent<Movement>();
-        if (movement != null) movement.ServerTeleport(ServerPickSpawn(clientId));
+        bool rises = health.TryGetComponent(out PlayerZombies zombies) && zombies.ServerRise();
+        if (movement != null)
+        {
+            if (rises) movement.ServerMoveToFreeSpot(ServerPickSpawn(clientId));   // up again where they fell
+            else movement.ServerTeleport(ServerPickSpawn(clientId));
+        }
 
         health.ServerResetHealth();
 

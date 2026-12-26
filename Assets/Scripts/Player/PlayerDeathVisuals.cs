@@ -41,7 +41,7 @@ public class PlayerDeathVisuals : MonoBehaviour
     {
         yield return new WaitForSeconds(hideDelay);
         pendingHide = null;
-        Hide();
+        if (!TryGetComponent(out PlayerZombies zombies) || !zombies.IsRising) Hide();   // they get up again right here
     }
 
     private void Hide()

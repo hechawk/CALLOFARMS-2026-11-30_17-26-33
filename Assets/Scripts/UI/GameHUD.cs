@@ -88,6 +88,7 @@ public class GameHUD : MonoBehaviour
     private PlayerDino dino;
     private PlayerDog dog;
     private PlayerHawk hawk;
+    private PlayerZombies zombies;
     private PlayerToys toys;
     private PlayerDisguise disguise;
     private PlayerScope scope;
@@ -267,7 +268,7 @@ public class GameHUD : MonoBehaviour
     private void UpdatePickUp()
     {
         FoundGun gun = foundGuns.InReach();
-        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint() ?? WallHint();
+        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint() ?? WallHint() ?? RaiseHint();
         if (pickUpSign.activeSelf != (hint != null)) pickUpSign.SetActive(hint != null);
         if (hint != null && pickUpText.text != hint) pickUpText.text = hint;
 
@@ -302,6 +303,18 @@ public class GameHUD : MonoBehaviour
             canPass = pass.TryFind(movement, powers.EyePosition, Quaternion.Euler(net.Pitch.Value, net.transform.eulerAngles.y, 0f) * Vector3.forward, out _);
         }
         return canPass ? "Right click: go through the wall" : null;
+    }
+
+    // With a Zombie arm: whose body a left click would raise
+    private string RaiseHint()
+    {
+        if (zombies.Settings == null || zombies.Slot / 2 != powers.ActiveHand || health.IsDead || !movement.CanAct) return null;
+        Zombie found = zombies.FindBody(zombies.Settings, powers.EyePosition, Quaternion.Euler(net.Pitch.Value, net.transform.eulerAngles.y, 0f) * Vector3.forward);
+        if (found == null) return null;
+        int mine = 0;
+        foreach (Zombie zombie in Zombie.All)
+            if (zombie.IsUp && zombie.OwnerClientId == net.OwnerClientId) mine++;
+        return mine >= zombies.Settings.most ? $"You already have {mine} zombies" : $"Left click: raise {NameOf(found.Who)}";
     }
 
     private GameObject scannedSign;
@@ -412,6 +425,7 @@ public class GameHUD : MonoBehaviour
         dino = obj.GetComponent<PlayerDino>();
         dog = obj.GetComponent<PlayerDog>();
         hawk = obj.GetComponent<PlayerHawk>();
+        zombies = obj.GetComponent<PlayerZombies>();
         toys = obj.GetComponent<PlayerToys>();
         disguise = obj.GetComponent<PlayerDisguise>();
         scope = obj.GetComponent<PlayerScope>();
@@ -772,7 +786,7 @@ public class GameHUD : MonoBehaviour
             if (left != lastDeathSecs)
             {
                 lastDeathSecs = left;
-                deathText.text = $"Killed by {lastKiller}\nRespawning in {left}";
+                deathText.text = $"Killed by {lastKiller}\n{(zombies.IsRising ? "Rising as a zombie" : "Respawning")} in {left}";
             }
         }
     }
