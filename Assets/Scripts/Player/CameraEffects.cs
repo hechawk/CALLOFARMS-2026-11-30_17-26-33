@@ -26,6 +26,7 @@ public class CameraEffects : MonoBehaviour
 
     private PlayerGuns guns;
     private PlayerScope scope;
+    private PlayerBow bow;
     private Vector3 basePos;
     private float phase, bobBlend, tilt, fovBoost;
     private float landOffset, landVel, fallSpeed;
@@ -37,6 +38,7 @@ public class CameraEffects : MonoBehaviour
         if (powers == null) return;
         guns = powers.GetComponent<PlayerGuns>();
         scope = powers.GetComponent<PlayerScope>();
+        bow = powers.GetComponent<PlayerBow>();
     }
 
     private void LateUpdate()
@@ -75,6 +77,7 @@ public class CameraEffects : MonoBehaviour
         GunView aimed = powers != null ? guns.Held(powers.AimingHand) : null;
         if (scope != null && scope.Fov > 0f) fovTarget = scope.Fov - baseFov;
         else if (aimed != null) fovTarget = aimed.AimFov - baseFov;
+        else if (bow != null && bow.ZoomedBy > 0f) fovTarget = -bow.ZoomedBy;
         fovBoost = Mathf.Lerp(fovBoost, fovTarget, 1f - Mathf.Exp(-(fovTarget < 0f || fovBoost < 0f ? 14f : 6f) * dt));
         cam.fieldOfView = baseFov + fovBoost;
 

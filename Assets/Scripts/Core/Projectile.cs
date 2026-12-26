@@ -15,6 +15,7 @@ public class Projectile : NetworkBehaviour
     int pierced;
     bool launched;
     bool stuck;
+    float damage = 1f;
 
     // Which way the surface it stuck to faces; zero while flying
     public Vector3 StuckNormal { get; private set; }
@@ -49,6 +50,7 @@ public class Projectile : NetworkBehaviour
         data = projectileData;
         ownerNet = ctx.net;                         // copy what we need: ctx won't outlive this tick
         ownerId = ctx.ownerClientId;
+        damage = ctx.damage;
         ownerObject = ctx.net.NetworkObject;
         velocity = ctx.aim.normalized * (data.speed * speedMultiplier);
         nextTick = data.tickInterval;
@@ -194,6 +196,7 @@ public class Projectile : NetworkBehaviour
             net = ownerNet,
             ownerClientId = ownerId,
             shot = true,
+            damage = damage,
             origin = transform.position,
             point = point,
             from = transform.position - velocity.normalized * 3f,   // it's touching them by now, so go by where it flew in from

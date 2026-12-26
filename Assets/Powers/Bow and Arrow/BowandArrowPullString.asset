@@ -12,16 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: BowandArrowPullString
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 1
+  cooldown: 0.1
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: dc71ce3ae607806f6a2970ba345b4f9b, type: 2}
   beamPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 0}

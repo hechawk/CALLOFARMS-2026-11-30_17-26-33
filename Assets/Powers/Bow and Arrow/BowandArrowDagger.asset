@@ -13,15 +13,20 @@ MonoBehaviour:
   m_Name: BowandArrowDagger
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 0.8
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 826f7a23e60d4ec66936d24b77dac448, type: 2}
+  - {fileID: 11400000, guid: 75c3743261662b74b8f6f86b001b70ad, type: 2}
+  - {fileID: 11400000, guid: 5538d2c04625a73ca8c6847e93dc2f93, type: 2}
   beamPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: 5fef9a26f25a7eacab770312cb5aac2e, type: 2}

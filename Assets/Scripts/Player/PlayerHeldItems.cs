@@ -113,6 +113,15 @@ public class PlayerHeldItems : MonoBehaviour
     // The item in this hand right now, as others see it, or null
     public Transform InHand(int hand) => ready && bodyItems[hand] != null && bodyItems[hand].gameObject.activeSelf && !bodyItems[hand].IsEmpty ? bodyItems[hand].transform : null;
 
+    // Null while it's not in the hand
+    public HeldItem Item(int hand, bool firstPerson)
+    {
+        HeldItem item = (firstPerson ? viewmodelItems : bodyItems)[hand];
+        return item != null && item.gameObject.activeSelf ? item : null;
+    }
+
+    public Transform HandBone(int hand, bool firstPerson) => (firstPerson ? viewmodelHands : bodyHands)[hand];
+
     // Pulled out of the hand by a magnet. Whatever else happens to it, it stays gone until this is off again.
     public void SetTaken(int hand, bool value)
     {

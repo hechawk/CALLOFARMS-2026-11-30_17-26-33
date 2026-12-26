@@ -23,13 +23,15 @@ public class BodyPart : ScriptableObject
     [Header("Held")]
     [Tooltip("Arms only. Optional thing carried in the hand, like a knife. Not used if a power has a gun.")]
     public HeldItem heldItem;
+    [Tooltip("Two-handed arms only. What the left hand carries.")]
+    public HeldItem leftHeldItem;
 
     // In a match every arm has two powers, so a two-handed one is split up
     public BodyPart Half(bool right)
     {
         BodyPart half = Instantiate(this);
         half.powers = new[] { PowerController.PowerAt(this, right ? 2 : 0), PowerController.PowerAt(this, right ? 3 : 1) };
-        if (!right) half.heldItem = null;
+        if (!right) half.heldItem = leftHeldItem;
         return half;
     }
 

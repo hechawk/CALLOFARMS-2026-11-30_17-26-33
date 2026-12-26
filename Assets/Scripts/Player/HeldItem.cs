@@ -34,11 +34,13 @@ public class HeldItem : MonoBehaviour
     private Vector3 normalScale, normalPosition;
     private float top;   // how far the item reaches above the hand
 
+    // How an upright item is turned in the hand bone's axes. The hold clips keep the thumb on top, with the knuckles facing forwards.
+    public static Quaternion Facing(int hand) => Quaternion.LookRotation(Vector3.up, hand == 0 ? Vector3.right : Vector3.left);
+
     // hand: 0 = left, 1 = right. playerScale: the player's current size, so the item grows and shrinks with them.
     public void AttachTo(Transform handBone, int hand, float playerScale)
     {
-        // The hold clips keep the thumb on top, with the knuckles facing forwards
-        Quaternion facing = Quaternion.LookRotation(Vector3.up, hand == 0 ? Vector3.right : Vector3.left);
+        Quaternion facing = Facing(hand);
         Vector3 offset = position;
         Quaternion turn = Quaternion.Euler(rotation);
         if (hand == 0)

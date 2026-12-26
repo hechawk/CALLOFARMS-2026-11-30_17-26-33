@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: Bow and Arrow
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: Bow and Arrow
+  bodyComponent: 2
+  icon: {fileID: 21300000, guid: 7bacab597718a5f0eaa4c6084d10d8bf, type: 3}
+  viewPrefab: {fileID: 4455701247496226878, guid: 07f61e32f5ee440c08b179f07e92cd9b, type: 3}
+  otherSidePrefab: {fileID: 4452472199290988714, guid: 2e36346cc1fea987ba28d9f72a183882, type: 3}
+  powers:
+  - {fileID: 11400000, guid: 6c2f2dd049d6ce15f918fd1e27c398a0, type: 2}
+  - {fileID: 11400000, guid: 8a4e1fcaec89910889e2c2ead4a4582e, type: 2}
+  - {fileID: 11400000, guid: 30a789f7049b2ce82aeab412ed1161fe, type: 2}
+  - {fileID: 11400000, guid: 0882fd33f494b9315b0c4e4f0575e004, type: 2}
+  twoHanded: 1
+  moveSpeed: 1
+  jumpHeight: 1
+  heldItem: {fileID: 507355438674312751, guid: 05f9deeec8c607665b41d241286f7890, type: 3}
+  leftHeldItem: {fileID: 3882886298730492636, guid: 3d353fdc270082b8f9621374e2aa452f, type: 3}
