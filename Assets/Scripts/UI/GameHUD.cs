@@ -89,6 +89,7 @@ public class GameHUD : MonoBehaviour
     private PlayerDog dog;
     private PlayerHawk hawk;
     private PlayerZombies zombies;
+    private PlayerCloner cloner;
     private PlayerToys toys;
     private PlayerDisguise disguise;
     private PlayerScope scope;
@@ -268,7 +269,7 @@ public class GameHUD : MonoBehaviour
     private void UpdatePickUp()
     {
         FoundGun gun = foundGuns.InReach();
-        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint() ?? WallHint() ?? RaiseHint();
+        string hint = gun != null ? $"Right click: {gun.Gun.gunName}" : spotter.Hint() ?? CallHint() ?? WallHint() ?? RaiseHint() ?? cloner.Hint();
         if (pickUpSign.activeSelf != (hint != null)) pickUpSign.SetActive(hint != null);
         if (hint != null && pickUpText.text != hint) pickUpText.text = hint;
 
@@ -426,6 +427,7 @@ public class GameHUD : MonoBehaviour
         dog = obj.GetComponent<PlayerDog>();
         hawk = obj.GetComponent<PlayerHawk>();
         zombies = obj.GetComponent<PlayerZombies>();
+        cloner = obj.GetComponent<PlayerCloner>();
         toys = obj.GetComponent<PlayerToys>();
         disguise = obj.GetComponent<PlayerDisguise>();
         scope = obj.GetComponent<PlayerScope>();

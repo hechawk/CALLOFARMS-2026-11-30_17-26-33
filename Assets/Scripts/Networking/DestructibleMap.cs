@@ -47,6 +47,10 @@ public class DestructibleMap : NetworkBehaviour
         broken.OnListChanged -= OnBrokenChanged;
     }
 
+    // For copies of a piece. -1 = it isn't one.
+    public int IndexOf(Collider piece) => indexOf.TryGetValue(piece, out int i) ? i : -1;
+    public Collider Piece(int index) => pieces[index];
+
     public bool CanBreak(Collider piece) => indexOf.TryGetValue(piece, out int i) && !hidden[i];
 
     public void ServerBreak(Collider piece)

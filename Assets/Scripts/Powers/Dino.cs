@@ -3,7 +3,7 @@ using UnityEngine;
 
 // A dino egg, and the dino that comes out of it. The server grows it, walks it and bites; every client animates it.
 // Once hatched it follows its owner, and on command hunts enemies.
-public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
+public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     [SerializeField] private Transform egg;
     [SerializeField] private Collider eggSolid;
@@ -32,6 +32,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     private readonly Footing footing = new();   // of the egg
     private Walker walker;
     private bool hunting, following;
+    private bool alone;                         // a copy: nobody hatches or commands it, so it does that by itself
     private Movement target, unreachable;
     private float ignoreUntil, triedSince;      // for someone it can't get to
     private float grown, nextLook, nextBite, biteAt, inViewTime;
@@ -58,6 +59,23 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
         ownerHealth = player.GetComponent<Health>();
         size.Value = startSize;
         walker = new Walker(transform);   // now, so the walk map is ready when it hatches
+    }
+
+    public string CopyName => hatched.Value ? "dino" : "dino egg";
+
+    public CopyRecipe ServerCopy()
+    {
+        DinoEggEffect effect = settings;
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Value;
+        bool isOut = hatched.Value;
+        return (by, ground, facing) => Copies.Spawn(prefab, by, ground, facing, o =>
+        {
+            var copy = o.GetComponent<Dino>();
+            copy.ServerSetUp(by.GetComponent<PlayerDino>(), effect, was);
+            copy.alone = copy.hunting = true;
+            copy.hatched.Value = isOut;
+        });
     }
 
     public void ServerHatch()
@@ -106,7 +124,11 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
 
     private void Grow()
     {
-        if (size.Value >= settings.fullSize) return;
+        if (size.Value >= settings.fullSize)
+        {
+            if (alone) ServerHatch();
+            return;
+        }
         grown += (settings.fullSize - settings.startSize) / settings.growTime * Time.fixedDeltaTime * tempo.Pace;
         if (grown < GrowStep) return;
         size.Value = Mathf.Min(size.Value + grown, settings.fullSize);

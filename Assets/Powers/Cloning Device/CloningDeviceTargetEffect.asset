@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec5738555b009beeaf161d752c8e0de, type: 3}
+  m_Name: CloningDeviceTargetEffect
+  m_EditorClassIdentifier: Assembly-CSharp::CloneTargetEffect
+  range: 25
+  aimRadius: 0.3
+  maxSize: 9
+  copyTime: 0.4
+  reach: 10
+  most: 3
+  lifetime: 40
+  placeCooldown: 6
+  decoy: {fileID: 403571917726965460, guid: 680f9d1bba2dca2ec80366a944e7dafc, type: 3}
+  decoyHealth: 60
+  mapPiece: {fileID: 5323843391428528534, guid: c5866e24f5163690ebbc1d7672a86b7d, type: 3}
+  puff: {fileID: 5352511615360947723, guid: 7daf80e202e8041f8bb479a2665795ac, type: 3}

@@ -4,7 +4,7 @@ using UnityEngine;
 
 // A plastic soldier from the Toygun. The server flies it, walks it and shoots; every client makes it waddle.
 // It hunts by itself, stays with its owner when there's nobody around, and goes back into the gun when called.
-public class ToySoldier : NetworkBehaviour, IDamageable, ISizeChangeable
+public class ToySoldier : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     private enum State : byte { Flying, GettingUp, Fighting, Returning, FlyingHome }
 
@@ -61,6 +61,16 @@ public class ToySoldier : NetworkBehaviour, IDamageable, ISizeChangeable
         place = Random.Range(0f, 360f);
         walker = new Walker(transform);
         gun = new TurretGun(owner, Random.Range(effect.minRange, effect.maxRange), effect.aimTime, effect.spread, effect.damage);
+    }
+
+    public string CopyName => "toy soldier";
+
+    public CopyRecipe ServerCopy()
+    {
+        ToyShootEffect effect = settings;
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Value;
+        return (by, ground, facing) => Copies.Spawn(prefab, by, ground + Vector3.up * 0.3f, facing, o => o.GetComponent<ToySoldier>().ServerSetUp(by.GetComponent<PlayerToys>(), effect, was, Vector3.zero));
     }
 
     // False if it was already on its way

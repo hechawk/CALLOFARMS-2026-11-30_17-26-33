@@ -2549,6 +2549,7 @@ GameObject:
   - component: {fileID: 711736030211125624}
   - component: {fileID: 4525752807800186889}
   - component: {fileID: 8131913986537469696}
+  - component: {fileID: 5061943204221606380}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3530,6 +3531,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85c27a78b4076c718b3e504a2b4e0454, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerZombies
+  ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &5061943204221606380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c0b8674c353b2d008534b18fb3453ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCloner
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5173345208264032733
 GameObject:

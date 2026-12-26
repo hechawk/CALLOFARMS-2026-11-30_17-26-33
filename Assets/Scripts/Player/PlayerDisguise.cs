@@ -198,7 +198,7 @@ public class PlayerDisguise : NetworkBehaviour
         bool found = !now.isProp && now.source.TryGet(out source);
         if (now.kind == Kind.Player)
         {
-            if (found) CopyPlayer(source.GetComponent<PlayerDisguise>());
+            if (found) playerAnimator.Double = CopyLook(source.GetComponent<PlayerDisguise>(), copy, IsOwner);   // walks like us, holding what they hold
             if (IsServer && now.scale > 1.01f) AddBiggerBody();
             return;
         }
@@ -327,8 +327,9 @@ public class PlayerDisguise : NetworkBehaviour
         solid.excludeLayers = ~0;
     }
 
-    // Their skeleton with what's in its hands, and then their parts on it
-    private void CopyPlayer(PlayerDisguise other)
+    // Their skeleton with what's in its hands, and then their parts on it. It stands on its parent's pivot. Also used for clones.
+    // hidden: only a shadow
+    public static Animator CopyLook(PlayerDisguise other, Transform copy, bool hidden)
     {
         Transform skeleton = Instantiate(other.body.gameObject, copy).transform;
         skeleton.localPosition = Vector3.zero;
@@ -348,10 +349,8 @@ public class PlayerDisguise : NetworkBehaviour
                 skin.localBounds = r.localBounds;
             }
 
-        // Walks like us, holding what they hold
         Animator animator = Find(skeleton, other.body, other.bodyAnimator.transform).GetComponent<Animator>();
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        playerAnimator.Double = animator;
         foreach (HeldItem item in skeleton.GetComponentsInChildren<HeldItem>(true)) Hold(item.transform);
         foreach (GunView gun in skeleton.GetComponentsInChildren<GunView>(true)) Hold(gun.transform);
 
@@ -359,8 +358,9 @@ public class PlayerDisguise : NetworkBehaviour
         {
             r.enabled = true;
             r.forceRenderingOff = false;
-            r.shadowCastingMode = IsOwner ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;   // it would block our own view
+            r.shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;   // it would block our own view
         }
+        return animator;
 
         void Hold(Transform item)
         {

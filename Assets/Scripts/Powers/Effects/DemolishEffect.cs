@@ -28,6 +28,13 @@ public class DemolishEffect : PowerEffect
             return true;
         }
 
+        var clone = hit.GetComponentInParent<ClonedObject>();
+        if (clone != null)
+        {
+            clone.NetworkObject.Despawn();
+            return true;
+        }
+
         DestructibleMap map = DestructibleMap.Instance;
         if (map == null || !map.CanBreak(hit)) return false;
         map.ServerBreak(hit);

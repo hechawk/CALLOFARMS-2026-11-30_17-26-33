@@ -4,7 +4,7 @@ using UnityEngine;
 
 // Someone's dead body, and the zombie it becomes when a Zombie power raises it. Bodies only lie around while somebody in the match has that power.
 // The server walks it and bites; every client builds it from the dead player's parts and animates it.
-public class Zombie : NetworkBehaviour, IDamageable, ISizeChangeable
+public class Zombie : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     private enum State : byte { Body, Rising, Up, Fallen }
 
@@ -79,6 +79,23 @@ public class Zombie : NetworkBehaviour, IDamageable, ISizeChangeable
         if (OwnerClientId != by.OwnerClientId) NetworkObject.ChangeOwnership(by.OwnerClientId);   // so it goes away if they leave
         Strength = 1f;
         Enter(State.Rising);
+    }
+
+    public string CopyName => IsUp ? "zombie" : null;
+
+    public CopyRecipe ServerCopy()
+    {
+        ZombieRaiseEffect effect = settings;
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        Loadout look = parts.Value;
+        ulong was = who.Value;
+        float itsSize = size.Value;
+        return (by, ground, facing) =>
+        {
+            NetworkObject copy = Copies.Spawn(prefab, by, ground, facing, o => o.GetComponent<Zombie>().ServerSetUp(effect, look, was, itsSize, true));
+            copy.GetComponent<Zombie>().ServerRaise(by, effect);
+            return copy;
+        };
     }
 
     private void Enter(State next)

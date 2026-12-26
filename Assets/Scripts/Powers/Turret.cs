@@ -3,7 +3,7 @@ using UnityEngine;
 
 // A turret standing on the ground. The server picks targets and shoots; every client turns it by itself.
 // Its health and size belong to the player who put it there (PlayerTurret), so they stay with it when it's called back.
-public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
+public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     [Tooltip("Turns towards its target. Its barrels point along Z.")]
     [SerializeField] private Transform head;
@@ -24,6 +24,11 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     private readonly NetworkVariable<bool> returning = new();
     private readonly NetworkVariable<NetworkObjectReference> carrier = new();
     private readonly NetworkVariable<NetworkObjectReference> target = new();
+    private readonly NetworkVariable<float> turnSpeed = new();
+    private readonly NetworkVariable<byte> copyPercent = new();   // a copy has its own health. 0 = it isn't one.
+
+    private TurretPlaceEffect settings;   // server only
+    private float copyStrength;           // server only
 
     private PlayerTurret owner;     // on every client, once it's known
     private TurretGun gun;          // server only
@@ -42,22 +47,54 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
 
     // ---------------- Server ----------------
 
-    public void ServerSetUp(PlayerTurret player, TurretPlaceEffect settings, float startSize)
+    public void ServerSetUp(PlayerTurret player, TurretPlaceEffect effect, float startSize)
     {
-        gun = new TurretGun(settings, player.GetComponent<PlayerNetwork>());
+        settings = effect;
+        turnSpeed.Value = effect.turnSpeed;
+        gun = new TurretGun(effect, player.GetComponent<PlayerNetwork>());
         carrier.Value = player.NetworkObject;
         size.Value = startSize;
         owner = player;
     }
 
+    private bool IsCopy => copyPercent.Value > 0;
+    private float Worn => IsCopy ? 1f - copyPercent.Value / 100f : owner.Worn;
+
+    public string CopyName => returning.Value ? null : "turret";
+
+    public CopyRecipe ServerCopy()
+    {
+        TurretPlaceEffect effect = settings;
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Value;
+        return (by, ground, facing) => Copies.Spawn(prefab, by, ground, facing, o =>
+        {
+            var copy = o.GetComponent<Turret>();
+            copy.ServerSetUp(by.GetComponent<PlayerTurret>(), effect, was);
+            copy.copyStrength = 1f;
+            copy.copyPercent.Value = 100;
+        });
+    }
+
     public void ServerSetSize(float value) => size.Value = value;
     public void ServerReturn() => returning.Value = true;
 
-    public bool ServerTakeDamage(in DamageInfo info) => IsServer && !returning.Value && owner != null && owner.ServerDamagePlaced(this, info);
+    public bool ServerTakeDamage(in DamageInfo info)
+    {
+        if (!IsServer || !IsSpawned || returning.Value || owner == null) return false;
+        if (!IsCopy) return owner.ServerDamagePlaced(this, info);
+        if (info.amount <= 0 || info.attackerClientId == OwnerClientId || PlayerTeam.IsFriendly(info.attackerClientId, owner)) return false;
+        copyStrength -= info.amount / (settings.health * size.Value);
+        if (copyStrength <= 0f) NetworkObject.Despawn();
+        else copyPercent.Value = (byte)Mathf.Max(1, Mathf.CeilToInt(copyStrength * 100f));
+        return true;
+    }
 
     public void ServerChangeScale(in SizeInfo info)
     {
-        if (IsServer && owner != null) owner.ServerResize(info);
+        if (!IsServer || owner == null) return;
+        if (IsCopy) size.Value = info.Apply(size.Value);
+        else owner.ServerResize(info);
     }
 
     private void FixedUpdate()
@@ -72,7 +109,7 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
         if (target.Value.TryGet(out NetworkObject current) != found || (found && current != TargetObject))
             target.Value = found ? new NetworkObjectReference(TargetObject) : default;
         if (!found || Vector3.Angle(head.forward, gun.AimPoint - head.position) > FiringAngle) return;
-        if (gun.TryFire(owner.Settings.fireInterval)) ShotRpc(gun.Shoot(head.position, head.forward, size.Value, this));
+        if (gun.TryFire(settings.fireInterval)) ShotRpc(gun.Shoot(head.position, head.forward, size.Value, this));
     }
 
     private NetworkObject TargetObject => gun.Target.GetComponent<NetworkObject>();
@@ -93,14 +130,14 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     {
         if (!IsSpawned) return;
         if (owner == null && carrier.Value.TryGet(out NetworkObject player)) owner = player.GetComponent<PlayerTurret>();
-        if (owner == null || owner.Settings == null) return;
+        if (owner == null || (owner.Settings == null && !IsCopy)) return;
 
         shown.MoveTowards(size.Value);
         transform.localScale = Vector3.one * (shown.Shown * Mathf.Lerp(1f, 0.5f, returnedPart));
         if (returning.Value) { FlyBack(); return; }
 
         Turn();
-        bool smoking = 1f - owner.Worn < SmokeBelow;
+        bool smoking = 1f - Worn < SmokeBelow;
         if (smoking && !smoke.isEmitting) smoke.Play();
         else if (!smoking && smoke.isEmitting) smoke.Stop();
     }
@@ -108,7 +145,7 @@ public class Turret : NetworkBehaviour, IDamageable, ISizeChangeable
     private void Turn()
     {
         Vector3 towards;
-        float speed = owner.Settings.turnSpeed * tempo.Pace;
+        float speed = turnSpeed.Value * tempo.Pace;
         clock += Time.deltaTime * tempo.Pace;
         if (target.Value.TryGet(out NetworkObject enemy))
             towards = (IsServer && gun.Target != null ? gun.AimPoint : enemy.transform.position) - head.position;

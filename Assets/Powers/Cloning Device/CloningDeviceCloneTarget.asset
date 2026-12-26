@@ -20,8 +20,11 @@ MonoBehaviour:
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: fc50b8bded8613dceb7dc4f9a06dba08, type: 2}
   beamPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: aaecbfa9611c15eb193e608466635f05, type: 2}

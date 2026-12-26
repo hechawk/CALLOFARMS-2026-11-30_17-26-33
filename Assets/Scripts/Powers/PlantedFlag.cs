@@ -4,7 +4,7 @@ using UnityEngine;
 
 // A White Flag stuck in the ground. While it stands, the player who planted it and their allies can't be hurt near it.
 // Enemies can shoot it down.
-public class PlantedFlag : NetworkBehaviour, IDamageable, ISizeChangeable
+public class PlantedFlag : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     [Header("At normal size. A bigger flag has more of all but the time")]
     [Tooltip("Metres around it")]
@@ -50,6 +50,15 @@ public class PlantedFlag : NetworkBehaviour, IDamageable, ISizeChangeable
     {
         owner = player;
         size.Value = startSize;
+    }
+
+    public string CopyName => "white flag";
+
+    public CopyRecipe ServerCopy()
+    {
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Value;
+        return (by, ground, facing) => Copies.Spawn(prefab, by, ground, facing, o => o.GetComponent<PlantedFlag>().ServerSetUp(by.GetComponent<PlayerFlag>(), was));
     }
 
     public bool ServerTakeDamage(in DamageInfo info)

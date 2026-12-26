@@ -3,7 +3,7 @@ using UnityEngine;
 
 // The Hawkins hawk while it's out. The server flies it, looks for enemies and claws them; every client flaps its wings.
 // It circles over a spot and marks enemies for its owner and their allies. On command it dives at them, again and again.
-public class Hawk : NetworkBehaviour, IDamageable, ISizeChangeable
+public class Hawk : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     private enum State : byte { Circling, Climbing, Diving, Returning }
 
@@ -31,6 +31,7 @@ public class Hawk : NetworkBehaviour, IDamageable, ISizeChangeable
     private Vector3 direction;
     private Movement target;
     private float age, stateTime, nextLook;
+    private bool alone;                         // a copy: it attacks by itself and has no hand to go back to
     private int turning;                        // which way round it circles
 
     // 0 = dead, 1 = full
@@ -50,16 +51,33 @@ public class Hawk : NetworkBehaviour, IDamageable, ISizeChangeable
     // ---------------- Server ----------------
 
     // Before spawning it
-    public void ServerSetUp(PlayerHawk hawkOwner, float startSize, Vector3 spot)
+    public void ServerSetUp(PlayerHawk hawkOwner, float startSize, Vector3 spot) => SetUp(hawkOwner, hawkOwner.Settings, startSize, spot);
+
+    private void SetUp(PlayerHawk hawkOwner, HawkSpotEffect effect, float startSize, Vector3 spot)
     {
         player = hawkOwner;
-        settings = hawkOwner.Settings;
+        settings = effect;
         owner = hawkOwner.GetComponent<PlayerNetwork>();
         ownerHealth = hawkOwner.GetComponent<Health>();
         size.Value = startSize;
         centre = Ground(spot);
         direction = (transform.forward + Vector3.up).normalized;
         turning = Random.value < 0.5f ? -1 : 1;
+    }
+
+    public string CopyName => "hawk";
+
+    public CopyRecipe ServerCopy()
+    {
+        HawkSpotEffect effect = settings;
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Value;
+        return (by, ground, facing) => Copies.Spawn(prefab, by, ground + Vector3.up * 1.2f, facing, o =>
+        {
+            var copy = o.GetComponent<Hawk>();
+            copy.SetUp(by.GetComponent<PlayerHawk>(), effect, was, ground);
+            copy.alone = true;
+        });
     }
 
     // False if it was already on its way
@@ -113,8 +131,9 @@ public class Hawk : NetworkBehaviour, IDamageable, ISizeChangeable
         {
             nextLook = age + LookInterval;
             Spot();
+            if (alone && state.Value == State.Circling) ServerAttack(transform.position, Vector3.zero);
         }
-        if (state.Value != State.Returning && (ownerHealth.IsDead || (age >= settings.flightTime && state.Value != State.Diving))) Enter(State.Returning);
+        if (!alone && state.Value != State.Returning && (ownerHealth.IsDead || (age >= settings.flightTime && state.Value != State.Diving))) Enter(State.Returning);
 
         switch (state.Value)
         {

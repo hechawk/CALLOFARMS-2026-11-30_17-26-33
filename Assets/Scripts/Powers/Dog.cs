@@ -5,7 +5,7 @@ using UnityEngine;
 // The Dog Tracker's dog. The server walks it and bites; every client animates it and draws its leash.
 // It stays beside its owner until it's let loose, and then hunts enemies until it's whistled back.
 [DefaultExecutionOrder(1000)]   // after the camera and animations have moved the hand that holds the leash
-public class Dog : NetworkBehaviour, IDamageable, ISizeChangeable
+public class Dog : NetworkBehaviour, IDamageable, ISizeChangeable, ICopyable
 {
     [SerializeField] private Transform model;
     [SerializeField] private ParticleSystem debris;
@@ -63,15 +63,33 @@ public class Dog : NetworkBehaviour, IDamageable, ISizeChangeable
     // ---------------- Server ----------------
 
     // Before spawning it
-    public void ServerSetUp(PlayerDog dogOwner, float startSize)
+    public void ServerSetUp(PlayerDog dogOwner, float startSize) => SetUp(dogOwner, dogOwner.Settings, dogOwner.Slot / 2, startSize);
+
+    private void SetUp(PlayerDog dogOwner, DogUnleashEffect effect, int ownerSide, float startSize)
     {
         player = dogOwner;
-        settings = dogOwner.Settings;
-        side = dogOwner.Slot / 2;
+        settings = effect;
+        side = ownerSide;
         owner = dogOwner.GetComponent<PlayerNetwork>();
         leader.Value = dogOwner.NetworkObject;
         size.Value = startSize;
         walker = new Walker(transform);
+    }
+
+    public string CopyName => "dog";
+
+    // The copy is always loose, because nobody can whistle it back
+    public CopyRecipe ServerCopy()
+    {
+        DogUnleashEffect effect = settings;
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Value;
+        return (by, ground, facing) => Copies.Spawn(prefab, by, ground, facing, o =>
+        {
+            var copy = o.GetComponent<Dog>();
+            copy.SetUp(by.GetComponent<PlayerDog>(), effect, 1, was);
+            copy.loose.Value = true;
+        });
     }
 
     // False if nothing changes

@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 // Something Mr. Hammer built. It stands on its pivot, with the near side at the pivot and the rest in front of it.
-public class Building : NetworkBehaviour
+public class Building : NetworkBehaviour, ICopyable
 {
     // Oldest first
     public static readonly List<Building> All = new();
@@ -24,11 +24,20 @@ public class Building : NetworkBehaviour
 
     public Bounds Space => space;
 
+    public string CopyName => Copies.NiceName(name);
+
+    public CopyRecipe ServerCopy()
+    {
+        NetworkObject prefab = Copies.PrefabOf(NetworkObject);
+        float was = size.Current.Value;
+        return (by, ground, facing) => Copies.Solid(Copies.Spawn(prefab, by, ground, facing, o => o.GetComponent<SizeModifiable>().ServerStartAt(was)));
+    }
+
     // Part of the world to stand on and put things on, unlike players, projectiles and other placed things
     public static bool IsScenery(Collider collider)
     {
         var thing = collider.GetComponentInParent<NetworkObject>();
-        return thing == null || thing.TryGetComponent(out Building _);
+        return thing == null || thing.TryGetComponent(out Building _) || thing.TryGetComponent(out ClonedObject _);
     }
 
     public override void OnNetworkSpawn()
