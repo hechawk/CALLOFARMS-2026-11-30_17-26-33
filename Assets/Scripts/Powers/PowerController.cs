@@ -18,6 +18,7 @@ public class PowerController : MonoBehaviour
     Movement movement;
     PlayerDisarm disarm;
     PlayerDisguise disguise;
+    PlayerSmoke smoke;
     PlayerSpotter spotter;
     SizeModifiable size;
     PlayerNetwork net;
@@ -107,6 +108,7 @@ public class PowerController : MonoBehaviour
         movement = GetComponent<Movement>();
         disarm = GetComponent<PlayerDisarm>();
         disguise = GetComponent<PlayerDisguise>();
+        smoke = GetComponent<PlayerSmoke>();
         spotter = GetComponent<PlayerSpotter>();
         size = GetComponent<SizeModifiable>();
         controls = new InputSystem_Actions();
@@ -279,6 +281,7 @@ public class PowerController : MonoBehaviour
 
         // Anything else than another disguise gives them away
         if (!System.Array.Exists(power.effects, e => e is DisguiseEffect)) disguise.ServerReveal();
+        if (!System.Array.Exists(power.effects, e => e is PuffEffect or BlowSmokeEffect)) smoke.ServerReveal();
 
         if (power.trigger == TriggerMode.Charge)
         {
@@ -294,6 +297,7 @@ public class PowerController : MonoBehaviour
     void ReleaseCharge(Power power, InputPayload input)
     {
         float charge = Mathf.Clamp01((serverClock - chargeStart) / Mathf.Max(0.05f, power.chargeTime));
+        if (charge >= power.minCharge) smoke.ServerReveal();   // starting it did too, but that can be a while ago
         if (charge < power.minCharge || !Use(chargingSlot, power, input, charge)) CancelCharge();
         chargingSlot = -1;
     }
@@ -324,6 +328,7 @@ public class PowerController : MonoBehaviour
             shot = power.gunPrefab != null || power.beamPrefab != null
         };
         spotter.ServerImprove(ctx);
+        smoke.ServerImprove(ctx);
         power.ServerUse(ctx);
         if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
 

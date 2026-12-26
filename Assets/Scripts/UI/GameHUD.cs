@@ -98,6 +98,7 @@ public class GameHUD : MonoBehaviour
     private PlayerPaint paint;
     private PlayerWarp warp;
     private PlayerScanner scanner;
+    private PlayerSmoke smoke;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint, healTint, safeTint, warpTint;
@@ -174,6 +175,7 @@ public class GameHUD : MonoBehaviour
             UpdateAlly();
             UpdatePickUp();
             UpdateScanned();
+            UpdateSmoke();
             UpdateTempo();
             UpdateCooldowns();
             UpdateDeath();
@@ -316,6 +318,27 @@ public class GameHUD : MonoBehaviour
         if (scannedSign.activeSelf != show) scannedSign.SetActive(show);
     }
 
+    private GameObject smokeSign;
+    private TMP_Text smokeText;
+
+    // With a Cigarette: whether enemies can't see them, and whether the last puff still works
+    private void UpdateSmoke()
+    {
+        bool show = (smoke.IsHidden || smoke.IsSteady) && !health.IsDead;
+        if (smokeSign == null)
+        {
+            if (!show) return;
+            smokeSign = Instantiate(allySign, allySign.transform.parent);
+            smokeSign.name = "Smoke Sign";
+            ((RectTransform)smokeSign.transform).anchoredPosition += Vector2.down * 140f;   // below the one for being scanned
+            smokeText = smokeSign.GetComponentInChildren<TMP_Text>(true);
+        }
+        if (smokeSign.activeSelf != show) smokeSign.SetActive(show);
+        if (!show) return;
+        string text = !smoke.IsHidden ? "Steady aim" : smoke.IsSteady ? "Hidden, steady aim" : "Hidden";
+        if (smokeText.text != text) smokeText.text = text;
+    }
+
     private bool wasAllied;
     private float allyOverUntil;
 
@@ -397,6 +420,7 @@ public class GameHUD : MonoBehaviour
         paint = obj.GetComponent<PlayerPaint>();
         warp = obj.GetComponent<PlayerWarp>();
         scanner = obj.GetComponent<PlayerScanner>();
+        smoke = obj.GetComponent<PlayerSmoke>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 

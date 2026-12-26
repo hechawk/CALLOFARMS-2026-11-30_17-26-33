@@ -101,9 +101,9 @@ public class PlayerDisguise : NetworkBehaviour
         if (copy != null) Destroy(copy.gameObject);
     }
 
-    // Turrets and creatures fall for it: they leave objects alone, and whoever looks like their owner
+    // Turrets and creatures fall for it: they leave objects alone, and whoever looks like their owner. They don't see anyone hidden in smoke either.
     public static bool Fools(Movement player, PlayerNetwork creatureOwner) =>
-        player.TryGetComponent(out PlayerDisguise disguise) &&
+        PlayerSmoke.Hides(player) || player.TryGetComponent(out PlayerDisguise disguise) &&
         (disguise.IsObject || (disguise.IsPlayer && creatureOwner != null && disguise.CopiedPlayer == creatureOwner.OwnerClientId));
 
     // ---------------- Server ----------------

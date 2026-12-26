@@ -2544,6 +2544,7 @@ GameObject:
   - component: {fileID: 940073504648826321}
   - component: {fileID: 5207763690898236111}
   - component: {fileID: 3300131986669938064}
+  - component: {fileID: 6133917068619496805}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3451,6 +3452,23 @@ MonoBehaviour:
   wave: {fileID: 7426221969564780962, guid: b9e6aa143fa8cdd128680a00ebbbf8ab, type: 3}
   waveSpeed: 40
   noticeTime: 2
+--- !u!114 &6133917068619496805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e47d70529326b16ea770af30dff1ca8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSmoke
+  ShowTopMostFoldoutHeaderGroup: 1
+  breath: {fileID: 8891649643555968087, guid: b849e35286b2f1aabacd4324e1caa14e, type: 3}
+  revealTime: 1
+  breathDelay: 0.9
+  puffGlow: 5
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

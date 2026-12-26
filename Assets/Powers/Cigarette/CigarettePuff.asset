@@ -13,16 +13,18 @@ MonoBehaviour:
   m_Name: CigarettePuff
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 12
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 5088d1606e37ba4bd9e7dd54340ecae5, type: 2}
   beamPrefab: {fileID: 0}
+  friendlyBeamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  gunName: 
   itemLeavesHand: 0
   animations: {fileID: 11400000, guid: 1fa1335c64f1847989afaacbf024282b, type: 2}

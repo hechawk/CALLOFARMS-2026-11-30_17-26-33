@@ -33,6 +33,7 @@ public class PlayerGuns : MonoBehaviour
     private Movement movement;
     private Health health;
     private PlayerLook look;
+    private PlayerSmoke smoke;
 
     private readonly GunView[] bodyGuns = new GunView[2];
     private readonly GunView[] viewmodelGuns = new GunView[2];
@@ -54,6 +55,7 @@ public class PlayerGuns : MonoBehaviour
         movement = GetComponent<Movement>();
         health = GetComponent<Health>();
         look = GetComponent<PlayerLook>();
+        smoke = GetComponent<PlayerSmoke>();
         beams = GetComponent<PowerBeams>();
         net.ClientEventReceived += OnPlayerEvent;
         net.BulletsFired += OnBulletsFired;
@@ -163,7 +165,7 @@ public class PlayerGuns : MonoBehaviour
         else playerAnimator.PlayPower(slot, a => a.CrossFadeInFixedTime(GunFire, 0.02f, 1 + hand, 0f));
         bodyGuns[hand].Fire();
         if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Fire();
-        if (net.IsOwner) look.Kick(bodyGuns[hand].Kick * (playerAnimator.IsAiming(hand) ? AimedKick : 1f));
+        if (net.IsOwner) look.Kick(bodyGuns[hand].Kick * ((playerAnimator.IsAiming(hand) ? AimedKick : 1f) * smoke.KickShare));
         return true;
     }
 

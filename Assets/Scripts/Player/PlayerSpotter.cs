@@ -208,6 +208,7 @@ public class PlayerSpotter : NetworkBehaviour
         foreach (Movement other in PlayerMagnet.FindEnemies(ctx, look.range, 30f))
         {
             if (DuelArena.Separates(transform.position, other.transform.position)) continue;
+            if (PlayerSmoke.Hides(other)) continue;
             if (other.TryGetComponent(out PlayerDisguise disguise) && disguise.IsObject) continue;   // looks like a barrel, so it isn't noticed
 
             // Up close they fill more of the view

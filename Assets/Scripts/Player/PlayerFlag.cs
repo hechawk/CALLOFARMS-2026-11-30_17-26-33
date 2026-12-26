@@ -23,6 +23,7 @@ public class PlayerFlag : NetworkBehaviour
     private PlayerDisarm disarm;
     private PlayerDisguise disguise;
     private Tempo tempo;
+    private PlayerSmoke smoke;
 
     // Server only
     private FlagWaveEffect used;
@@ -56,6 +57,7 @@ public class PlayerFlag : NetworkBehaviour
         disarm = GetComponent<PlayerDisarm>();
         disguise = GetComponent<PlayerDisguise>();
         tempo = GetComponent<Tempo>();
+        smoke = GetComponent<PlayerSmoke>();
         net.ServerInputProcessed += OnServerInput;
     }
 
@@ -138,8 +140,8 @@ public class PlayerFlag : NetworkBehaviour
         shownWaved = waving.Value ? shownWaved + Time.deltaTime * tempo.Pace : 0f;
         if (settings != null && items.Ready && planted.Value != shownAway && items.SetAway(Slot / 2, planted.Value)) shownAway = planted.Value;
 
-        // Your own screen gets a colour instead, see GameHUD. It mustn't give away a disguise or someone underground.
-        ShowGlow(safe.Value && !health.IsDead && !disguise.IsOn && !movement.Transformed && !(NetworkObject.IsPlayerObject && IsOwner));
+        // Your own screen gets a colour instead, see GameHUD. It mustn't give away a disguise, or someone underground or in smoke.
+        ShowGlow(safe.Value && !health.IsDead && !disguise.IsOn && !smoke.IsHidden && !movement.Transformed && !(NetworkObject.IsPlayerObject && IsOwner));
         look?.Follow();
     }
 
