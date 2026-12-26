@@ -28,6 +28,8 @@ public class Power : ScriptableObject
     [Header("Looks")]
     [Tooltip("Optional ray drawn from the hand to wherever the power hit")]
     public PowerBeam beamPrefab;
+    [Tooltip("Optional other ray for when it helps someone, e.g. healing an ally")]
+    public PowerBeam friendlyBeamPrefab;
     [Tooltip("Optional gun held in the hand. Uses the gun animations instead of the cast.")]
     public GunView gunPrefab;
     [Tooltip("Shown when it can be picked up, for guns that a Gun-Gun shoots")]

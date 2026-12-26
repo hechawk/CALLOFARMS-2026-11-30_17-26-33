@@ -12,14 +12,16 @@ public class PowerBeams : MonoBehaviour
 
     private PlayerNetwork net;
     private PlayerLoadout loadout;
-    private readonly PowerBeam[] beams = new PowerBeam[4];   // one per power slot, reused
-    private readonly PowerBeam[] prefabs = new PowerBeam[4];
+    private PlayerGuns guns;
+    private readonly PowerBeam[] beams = new PowerBeam[8];   // one per power slot, and then the friendly ones; reused
+    private readonly PowerBeam[] prefabs = new PowerBeam[8];
     private readonly bool[] handGone = new bool[2];
 
     private void Awake()
     {
         net = GetComponent<PlayerNetwork>();
         loadout = GetComponent<PlayerLoadout>();
+        guns = GetComponent<PlayerGuns>();
         net.BeamFired += OnBeamFired;
     }
 
@@ -30,19 +32,24 @@ public class PowerBeams : MonoBehaviour
             if (b != null) Destroy(b.gameObject);
     }
 
-    private void OnBeamFired(int slot, Vector3 end)
+    private void OnBeamFired(int slot, Vector3 end, bool friendly)
     {
         int hand = slot / 2;
         Power power = PowerController.PowerAt(hand == 0 ? loadout.leftArm : loadout.rightArm, slot % 2);
         if (power == null || power.beamPrefab == null) return;
 
-        if (beams[slot] == null || prefabs[slot] != power.beamPrefab)
+        friendly &= power.friendlyBeamPrefab != null;
+        PowerBeam prefab = friendly ? power.friendlyBeamPrefab : power.beamPrefab;
+        int i = friendly ? slot + 4 : slot, other = friendly ? slot : slot + 4;
+        if (beams[other] != null) beams[other].gameObject.SetActive(false);   // the same ray, in another colour
+        if (beams[i] == null || prefabs[i] != prefab)
         {
-            if (beams[slot] != null) Destroy(beams[slot].gameObject);
-            beams[slot] = Instantiate(power.beamPrefab);
-            prefabs[slot] = power.beamPrefab;
+            if (beams[i] != null) Destroy(beams[i].gameObject);
+            beams[i] = Instantiate(prefab);
+            prefabs[i] = prefab;
         }
-        beams[slot].Fire(() => HandPosition(hand), end);
+        bool fromGun = power.gunPrefab != null && guns.Held(hand) != null;
+        beams[i].Fire(() => fromGun && guns.Held(hand) != null ? guns.MuzzlePosition(hand) : HandPosition(hand), end);
     }
 
     // Owner: while their camera is somewhere else they see their body's arms instead of the first person ones

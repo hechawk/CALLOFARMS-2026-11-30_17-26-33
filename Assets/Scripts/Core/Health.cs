@@ -30,6 +30,7 @@ public class Health : NetworkBehaviour, IDamageable {
     
     public int Max => max.Value;
     public bool IsDead => Current.Value <= 0;
+    public bool ServerIsHurt => !IsDead && exact < max.Value - 0.01f;   // server only
 
     // Server only. No player can hurt them while this is on, e.g. underground.
     public bool ServerProtected { get; set; }

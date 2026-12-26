@@ -57,6 +57,7 @@ public class PlayerGuns : MonoBehaviour
         beams = GetComponent<PowerBeams>();
         net.ClientEventReceived += OnPlayerEvent;
         net.BulletsFired += OnBulletsFired;
+        net.BeamFired += OnBeamFired;
         health.Changed += OnHealthChanged;
     }
 
@@ -64,6 +65,7 @@ public class PlayerGuns : MonoBehaviour
     {
         net.ClientEventReceived -= OnPlayerEvent;
         net.BulletsFired -= OnBulletsFired;
+        net.BeamFired -= OnBeamFired;
         foreach (var t in tracers)
             if (t.copy != null) Destroy(t.copy.gameObject);
         health.Changed -= OnHealthChanged;
@@ -203,6 +205,9 @@ public class PlayerGuns : MonoBehaviour
         if (viewmodelGuns[hand] != null) viewmodelGuns[hand].Reload(seconds);
     }
 
+    // Keeps a gun with a beam pointing at its target
+    private void OnBeamFired(int slot, Vector3 end, bool friendly) => firingUntil[slot / 2] = Time.time + FiringTime;
+
     private void OnBulletsFired(int slot, Vector3[] ends)
     {
         int hand = slot / 2;
@@ -211,7 +216,7 @@ public class PlayerGuns : MonoBehaviour
         foreach (Vector3 end in ends) NextTracer(gun.Tracer).Fire(() => MuzzlePosition(hand), end, transform.lossyScale.x);
     }
 
-    private Vector3 MuzzlePosition(int hand) => beams.SeesViewmodel && viewmodelGuns[hand] != null
+    public Vector3 MuzzlePosition(int hand) => beams.SeesViewmodel && viewmodelGuns[hand] != null
         ? beams.InView(viewmodelGuns[hand].Muzzle.position)
         : bodyGuns[hand].Muzzle.position;
 

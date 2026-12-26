@@ -12,16 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e27468b8cc2013ba199afef933cb6be0, type: 3}
   m_Name: HP-GunShoot
   m_EditorClassIdentifier: Assembly-CSharp::Power
-  trigger: 0
-  cooldown: 0.5
+  trigger: 1
+  cooldown: 0.1
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
-  beamPrefab: {fileID: 0}
-  gunPrefab: {fileID: 0}
+  effects:
+  - {fileID: 11400000, guid: 7fefa12a1305f3eee8e3f9512edd537e, type: 2}
+  beamPrefab: {fileID: 1021295766897969788, guid: 794970a1eff0e28a58b5d97fa98441e0, type: 3}
+  friendlyBeamPrefab: {fileID: 1021295766897969788, guid: 79015a8cce1ef30d380449d5896aec8b, type: 3}
+  gunPrefab: {fileID: 1414170765512874572, guid: 6ca366926b61aa72486b829cb255acb4, type: 3}
+  gunName: HP-Gun
+  itemLeavesHand: 0
   animations: {fileID: 0}

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6df9e45ac055f4da1b47835bd490a4, type: 3}
+  m_Name: HP-Gun
+  m_EditorClassIdentifier: Assembly-CSharp::BodyPart
+  id: 0
+  displayName: HP-Gun
+  bodyComponent: 3
+  icon: {fileID: 21300000, guid: b929a1f58cabe3b5da825c77ceefc6e3, type: 3}
+  viewPrefab: {fileID: 4941354337465808703, guid: ff3f1d3c26d6bffa8a61cc67c0c4b377, type: 3}
+  otherSidePrefab: {fileID: 3881684552154407698, guid: adb193c8535b85baf8a751a984710136, type: 3}
+  powers:
+  - {fileID: 11400000, guid: d865fa63f5835e414b16c602887a9ea5, type: 2}
+  - {fileID: 11400000, guid: d0bdf53a8df1855f4a59df74caa47a8e, type: 2}
+  twoHanded: 0
+  moveSpeed: 1
+  jumpHeight: 1
+  heldItem: {fileID: 0}

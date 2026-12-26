@@ -332,7 +332,7 @@ public class PowerController : MonoBehaviour
         if (!ctx.cooldownLater) nextUse[slot] = serverClock + cooldown;
         if (ctx.animateSlot >= 0) net.BroadcastEvent(PlayerEvent.ShotFired, new Vector3(ctx.animateSlot, 0f, 0f));   // plays the cast animation
         if (!ctx.cooldownLater && power.cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
-        if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point);   // the raycast moved point to what it hit
+        if (power.beamPrefab != null) net.BroadcastBeam(slot, ctx.point, ctx.friendlyBeam);   // the raycast moved point to what it hit
         if (power.gunPrefab != null && power.gunPrefab.Tracer != null)
         {
             if (ctx.bulletEnds.Count == 0) ctx.bulletEnds.Add(ctx.point);

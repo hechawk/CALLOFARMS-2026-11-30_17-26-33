@@ -17,7 +17,7 @@ public class PlayerNetwork : NetworkBehaviour
     public event Action<PlayerAction, int> ServerActionReceived; // server: validate and apply
     public event Action<PlayerEvent, Vector3> ClientEventReceived; // all clients: effects only
 
-    public event Action<int, Vector3> BeamFired;                  // all clients: power slot, end point
+    public event Action<int, Vector3, bool> BeamFired;            // all clients: power slot, end point, whether it helps who it hits
 
     public event Action<int, Vector3[]> BulletsFired;            // all clients: power slot, where each bullet ended
 
@@ -33,7 +33,7 @@ public class PlayerNetwork : NetworkBehaviour
     public void BroadcastEvent(PlayerEvent e, Vector3 pos) { if (IsServer) EventRpc(e, pos); }
 
     public void BroadcastBullets(int slot, Vector3[] ends) { if (IsServer) BulletsRpc((byte)slot, ends); }
-    public void BroadcastBeam(int slot, Vector3 end) { if (IsServer) BeamRpc((byte)slot, end); }
+    public void BroadcastBeam(int slot, Vector3 end, bool friendly = false) { if (IsServer) BeamRpc((byte)slot, end, friendly); }
 
     // Server only. The newest projectile this player threw; null once it has despawned.
     public Projectile LastProjectile { get; set; }
@@ -126,7 +126,7 @@ public class PlayerNetwork : NetworkBehaviour
 
     // Unreliable: held powers send this constantly, and a lost one is replaced straight away
     [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
-    void BeamRpc(byte slot, Vector3 end) => BeamFired?.Invoke(slot, end);
+    void BeamRpc(byte slot, Vector3 end, bool friendly) => BeamFired?.Invoke(slot, end, friendly);
 
     [Rpc(SendTo.ClientsAndHost, Delivery = RpcDelivery.Unreliable)]
     void BulletsRpc(byte slot, Vector3[] ends) => BulletsFired?.Invoke(slot, ends);

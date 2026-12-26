@@ -93,9 +93,10 @@ public class GameHUD : MonoBehaviour
     private PlayerSpotter spotter;
     private PlayerAds ads;
     private PlayerTeam team;
+    private PlayerHealer healer;
     private int lastToys = -1;
     private Tempo tempo;
-    private Image slowTint;
+    private Image slowTint, healTint;
     private bool playerBound;
     private bool ammoReady;      // true once the loadout has been applied, so we know which powers use ammo
 
@@ -353,6 +354,7 @@ public class GameHUD : MonoBehaviour
         spotter = obj.GetComponent<PlayerSpotter>();
         ads = obj.GetComponent<PlayerAds>();
         team = obj.GetComponent<PlayerTeam>();
+        healer = obj.GetComponent<PlayerHealer>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -628,20 +630,26 @@ public class GameHUD : MonoBehaviour
         if (tempo.Stopped)   // cooldowns wait too
             for (int i = 0; i < cooldownEnd.Length; i++) cooldownEnd[i] += Time.deltaTime;
 
-        if (slowTint == null)
+        ShowTint(ref slowTint, "Slow Tint", new Color(0.55f, 0.35f, 1f), tempo.Stopped ? 0.35f : 0.25f * (1f - tempo.Pace));
+        ShowTint(ref healTint, "Heal Tint", new Color(0.2f, 1f, 0.35f), healer.IsBeingHealed ? 0.14f : 0f);
+    }
+
+    private void ShowTint(ref Image tint, string label, Color color, float wanted)
+    {
+        if (tint == null)
         {
-            if (tempo.Pace >= 1f) return;
-            slowTint = new GameObject("Slow Tint", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            var rt = (RectTransform)slowTint.transform;
+            if (wanted <= 0f) return;
+            tint = new GameObject(label, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            var rt = (RectTransform)tint.transform;
             rt.SetParent(healthSlider != null ? healthSlider.GetComponentInParent<Canvas>().transform : transform, false);
             rt.SetAsFirstSibling();   // behind the rest of the HUD
             Stretch(rt);
-            slowTint.raycastTarget = false;
-            slowTint.color = Color.clear;
+            tint.raycastTarget = false;
+            tint.color = Color.clear;
         }
-        float strength = Mathf.MoveTowards(slowTint.color.a, tempo.Stopped ? 0.35f : 0.25f * (1f - tempo.Pace), Time.deltaTime * 2f);
-        slowTint.color = new Color(0.55f, 0.35f, 1f, strength);
-        slowTint.enabled = strength > 0f;
+        color.a = Mathf.MoveTowards(tint.color.a, wanted, Time.deltaTime * 2f);
+        tint.color = color;
+        tint.enabled = color.a > 0f;
     }
 
     private void UpdateCooldowns()
@@ -651,8 +659,8 @@ public class GameHUD : MonoBehaviour
             var fill = cooldownFill[i];
             if (fill == null) continue;
 
-            // Fills up as the shield, turret or dino wears down, or when the Toygun is empty
-            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : 0f;
+            // Fills up as the shield, turret or dino wears down or the HP-Gun gets hot, or when the Toygun is empty
+            float worn = toys.Slot == i && toys.Loaded == 0 ? 1f : shield != null && shield.Slot == i ? shield.Worn : turret != null && turret.Slot == i ? turret.Worn : dino != null && dino.Slot == i ? dino.Worn : healer.Slot == i ? healer.Heat : 0f;
             if (worn > 0f && Time.time >= cooldownEnd[i])
             {
                 fill.gameObject.SetActive(true);

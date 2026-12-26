@@ -17,6 +17,7 @@ public class PowerContext
     public float FarBonus(Vector3 hit) => Vector3.Distance(origin, hit) > farFrom ? farDamage : 1f;
     public bool shot;                // a bullet, laser or projectile, which a lightsaber can stop
     public float charge = 1f;        // 0 = barely charged, 1 = full; always 1 for powers that don't charge
+    public bool friendlyBeam;        // the ray helps who it hits, so it's shown as the power's friendlyBeamPrefab
     public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();
     public readonly List<Vector3> bulletEnds = new();   // where each bullet of a gun ended up, for the tracers

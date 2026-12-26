@@ -2538,6 +2538,7 @@ GameObject:
   - component: {fileID: 5248799103275638492}
   - component: {fileID: 5528884326840498484}
   - component: {fileID: 1340669372254031547}
+  - component: {fileID: 712421408359435256}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3322,6 +3323,20 @@ MonoBehaviour:
   puff: {fileID: 9040913552606340252, guid: 31658a31a82725fe39692273788d4277, type: 3}
   nameTag: {fileID: 4797388823503258320}
   tagHeight: 1.02
+--- !u!114 &712421408359435256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fa5e129b3db374ab853291739515801, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealer
+  ShowTopMostFoldoutHeaderGroup: 1
+  healLook: {fileID: 3605384767245640474, guid: da93e009a1bbf2d5fa9d0dc21e18d8f6, type: 3}
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0
