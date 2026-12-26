@@ -20,4 +20,5 @@ MonoBehaviour:
   otherSidePrefab: {fileID: 3653634472795903807, guid: fcb6f5199b4f6e626b9f91d8cc8e6b9a, type: 3}
   powers:
   - {fileID: 11400000, guid: b6a6b2981312961279e67c9d031faa85, type: 2}
+  - {fileID: 11400000, guid: 5ed912ea73d2ef38eaea3ca4dc38c570, type: 2}
   heldItem: {fileID: 0}

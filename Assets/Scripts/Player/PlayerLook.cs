@@ -51,6 +51,13 @@ public class PlayerLook : MonoBehaviour
         if (steered == fist) steered = null;
     }
 
+    // Owner: after being put somewhere else
+    public void LookTowards(float yaw)
+    {
+        Yaw = yaw;
+        Pitch = 0f;
+    }
+
     InputSystem_Actions controls;
 
     void Awake()

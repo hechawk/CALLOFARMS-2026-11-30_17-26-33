@@ -130,7 +130,7 @@ public class StretchFist : NetworkBehaviour, IDamageable
         if (!ownerMovement.CanAct) { LetGo(); ComeBack(); }
 
         // Someone who dies, leaves, goes underground or turns into a missile slips out of the hand
-        if (heldHealth is not null && (heldHealth == null || heldHealth.IsDead || held.Transformed)) LetGo();
+        if (heldHealth is not null && (heldHealth == null || heldHealth.IsDead || held.Transformed || held.Waiting)) LetGo();
 
         if (phase == Phase.Flying) Fly(step);
         else if (phase == Phase.Holding) Hold();
@@ -320,7 +320,7 @@ public class StretchFist : NetworkBehaviour, IDamageable
     {
         path.Clear();
         Vector3 spot = HoldSpot();
-        if (phaseTime > 2.5f || !held.ServerPull(this, spot, Mathf.Clamp(Vector3.Distance(held.transform.position, spot) * 8f, 2f, settings.dragSpeed * tempo.Pace))) { LetGo(); return; }
+        if (phaseTime > 2.5f || IsTooFar() || !held.ServerPull(this, spot, Mathf.Clamp(Vector3.Distance(held.transform.position, spot) * 8f, 2f, settings.dragSpeed * tempo.Pace))) { LetGo(); return; }
         FollowHeld();
         if (Vector3.Distance(held.transform.position, spot) > 0.5f) return;
         phase = Phase.Holding;

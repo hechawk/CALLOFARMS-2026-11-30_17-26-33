@@ -102,6 +102,11 @@ public class Health : NetworkBehaviour, IDamageable {
         return true;
     }
 
+    public void ServerHeal(float amount) {
+        if (!IsServer || IsDead) return;
+        SetHealth(Mathf.Min(max.Value, exact + amount));
+    }
+
     public void ServerResetHealth() {
         if (!IsServer) return;
         SetHealth(max.Value);

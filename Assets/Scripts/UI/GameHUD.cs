@@ -19,6 +19,11 @@ public class GameHUD : MonoBehaviour
     [Tooltip("Tells the player what they look like while disguised")]
     [SerializeField] private GameObject disguiseSign;
     [SerializeField] private TMP_Text disguiseText;
+    [Header("Duel")]
+    [SerializeField] private GameObject duelSign;
+    [SerializeField] private TMP_Text duelText;
+    [Tooltip("Counts down, and says who won")]
+    [SerializeField] private TMP_Text duelBigText;
 
     [Header("Powers: LeftPower1, LeftPower2, RightPower1, RightPower2 (in that order)")]
     [SerializeField] private Graphic[] powerSlots = new Graphic[4];
@@ -131,6 +136,7 @@ public class GameHUD : MonoBehaviour
 
             UpdatePowers();
             UpdateDisguise();
+            UpdateDuel();
             UpdateTempo();
             UpdateCooldowns();
             UpdateDeath();
@@ -214,6 +220,32 @@ public class GameHUD : MonoBehaviour
         if (disguiseSign.activeSelf != disguise.IsOn) disguiseSign.SetActive(disguise.IsOn);
         if (disguise.IsPlayer) disguiseText.text = $"You look like {NameOf(disguise.CopiedPlayer)}";
         else if (disguise.IsObject) disguiseText.text = "Disguised";
+    }
+
+    private float duelSeconds, moreTimeUntil;
+
+    private void UpdateDuel()
+    {
+        DuelArena arena = DuelArena.Instance;
+        DuelArena.Fighter me = default;
+        bool on = arena != null && arena.TryGetFighter(net.NetworkObject, out me);
+        if (duelSign.activeSelf != on)
+        {
+            duelSign.SetActive(on);
+            duelSeconds = float.MaxValue;
+            moreTimeUntil = 0f;
+        }
+
+        string big = "";
+        if (on)
+        {
+            float left = arena.SecondsLeft, wait = arena.SecondsUntilFree(me);
+            if (left > duelSeconds + 5f) moreTimeUntil = Time.time + 2.5f;   // two more joined
+            duelSeconds = left;
+            duelText.text = wait > 0f ? "Get ready" : $"Duel  {Mathf.Max(0, Mathf.CeilToInt(left))}" + (Time.time < moreTimeUntil ? "  <color=#FFD54A>more time!</color>" : "");
+            big = me.won ? "You win!" : wait > 0f ? Mathf.CeilToInt(wait).ToString() : wait > -0.8f ? "Fight!" : "";
+        }
+        if (duelBigText.text != big) duelBigText.text = big;
     }
 
     private void TryBindPlayer()

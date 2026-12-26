@@ -262,10 +262,16 @@ public class PowerController : MonoBehaviour
     // For a power that has just finished
     public void ServerStartCooldown(int slot)
     {
+        if (equipped[slot] != null) ServerStartCooldown(slot, equipped[slot].cooldown);
+    }
+
+    // seconds: at normal size
+    public void ServerStartCooldown(int slot, float seconds)
+    {
         if (!net.IsServer || equipped[slot] == null) return;
-        float cooldown = CooldownFor(equipped[slot].cooldown);
+        float cooldown = CooldownFor(seconds);
         nextUse[slot] = serverClock + cooldown;
-        if (equipped[slot].cooldown >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
+        if (seconds >= MinCooldownToShow) net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, cooldown, 0f));
     }
 
     // Shows on the HUD that this hand can't be used for a while. 0 = shows its real cooldowns again. PlayerDisarm does the blocking.

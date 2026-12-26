@@ -26,6 +26,7 @@ public class TeleportEffect : PowerEffect
         //     dist = Mathf.Max(0f, hit.distance - 0.05f);
 
         // movement.ServerTeleport(start + ctx.aim * dist);
+        if (DuelArena.Separates(ctx.net.transform.position, ctx.point)) { ctx.cancelled = true; return; }   // no way in or out of a duel
         if (TryFindRoom(cc, ctx.point, ctx.normal, out Vector3 position)) movement.ServerTeleport(position);
         else ctx.cancelled = true;
 

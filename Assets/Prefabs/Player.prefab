@@ -2531,6 +2531,7 @@ GameObject:
   - component: {fileID: 5586188659511158241}
   - component: {fileID: 5065208959478289179}
   - component: {fileID: 8470250561865473921}
+  - component: {fileID: 1117586948247482861}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3212,6 +3213,18 @@ MonoBehaviour:
   cameraTime: 0.2
   minPitch: -10
   maxPitch: 80
+--- !u!114 &1117586948247482861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c32352167bf535b4693159971cdde643, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDuel
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

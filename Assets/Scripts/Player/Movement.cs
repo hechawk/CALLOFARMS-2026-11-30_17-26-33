@@ -57,7 +57,10 @@ public class Movement : MonoBehaviour
     float floating;      // speed, 0 = not trapped
     public bool Trapped => floating > 0f;
 
-    public bool CanAct => !Transformed && !Trapped;
+    // Standing still until a duel starts: they can only look around. The server decides; the owner hears about it with their position.
+    public bool Waiting { get; private set; }
+
+    public bool CanAct => !Transformed && !Trapped && !Waiting;
 
     // Time is slowed or stopped for them. The server decides; the owner hears about it with their position.
     Tempo tempo;
@@ -157,6 +160,7 @@ public class Movement : MonoBehaviour
         puller = null;
         Missile = MissilePhase.None;
         floating = 0f;
+        Waiting = false;
         SetCrouched(false);
     }
 
@@ -278,6 +282,7 @@ public class Movement : MonoBehaviour
                 pace = pace,
                 missile = Missile,
                 floating = floating,
+                waiting = Waiting,
                 pulled = pulled,
                 pullPoint = pullPoint,
                 pullSpeed = pullSpeed
@@ -298,6 +303,7 @@ public class Movement : MonoBehaviour
         pace = state.pace;
         Missile = state.missile;
         floating = state.floating;
+        Waiting = state.waiting;
         pulled = state.pulled;
         pullPoint = state.pullPoint;
         pullSpeed = state.pullSpeed;
@@ -342,6 +348,16 @@ public class Movement : MonoBehaviour
         if (!net.IsServer) return;
         Missile = phase;
         MissileStopped = false;
+    }
+
+    public void ServerSetWaiting(bool waiting)
+    {
+        if (!net.IsServer) return;
+        Waiting = waiting;
+        if (!waiting) return;
+        dashTimeLeft = 0f;
+        pulled = false;
+        puller = null;
     }
 
     // 0 = let go
@@ -536,7 +552,7 @@ public class Movement : MonoBehaviour
     // False if something else is already pulling them.
     public bool ServerPull(Object by, Vector3 point, float speed)
     {
-        if (!net.IsServer || IsDead || Transformed || (puller != null && puller != by)) return false;
+        if (!net.IsServer || IsDead || Transformed || Waiting || (puller != null && puller != by)) return false;
         puller = by;
         pulled = true;
         pullPoint = point;
@@ -567,7 +583,7 @@ public class Movement : MonoBehaviour
     // Throws the player: up and away from an explosion, for example. They can steer against it in the air.
     public void ServerLaunch(Vector3 velocity)
     {
-        if (!net.IsServer || IsDead || Missile != MissilePhase.None || Trapped) return;
+        if (!net.IsServer || IsDead || Missile != MissilePhase.None || Trapped || Waiting) return;
         dashTimeLeft = 0f;
         verticalVelocity = velocity.y;
         horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
@@ -605,7 +621,7 @@ public class Movement : MonoBehaviour
             : slowed < 1f ? movementSpeed * slowed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
         speed *= pace;
-        Vector2 move = Vector2.ClampMagnitude(input.move, 1f);
+        Vector2 move = Waiting ? Vector2.zero : Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
 
         bool grounded = cc.isGrounded;
@@ -614,7 +630,7 @@ public class Movement : MonoBehaviour
         if (grounded)
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (input.buttons.Has(Buttons.Jump))
+            if (input.buttons.Has(Buttons.Jump) && !Waiting)
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
         }
 

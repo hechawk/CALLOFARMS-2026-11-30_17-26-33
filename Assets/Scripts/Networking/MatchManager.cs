@@ -174,7 +174,7 @@ public class MatchManager : NetworkBehaviour
         if (size != null) size.ServerResetScale();
 
         var movement = health.GetComponent<Movement>();
-        if (movement != null) movement.ServerTeleport(PickSpawn(clientId));
+        if (movement != null) movement.ServerTeleport(ServerPickSpawn(clientId));
 
         health.ServerResetHealth();
 
@@ -226,7 +226,7 @@ public class MatchManager : NetworkBehaviour
     // ------------------------------------------------------------------
 
     // Picks the spawn point furthest from any living player
-    private Vector3 PickSpawn(ulong forClient)
+    public Vector3 ServerPickSpawn(ulong forClient)
     {
         if (spawnPoints.Length == 0) return Vector3.zero;
 

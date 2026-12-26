@@ -69,6 +69,7 @@ public struct StatePayload : INetworkSerializable
     public float pace;             // how fast time goes for them, see Tempo
     public MissilePhase missile;
     public float floating;         // how fast a bubble carries them up, 0 = not in one
+    public bool waiting;           // for a duel to start
     public bool pulled;            // the rest is only sent while true
     public Vector3 pullPoint;
     public float pullSpeed;
@@ -85,6 +86,7 @@ public struct StatePayload : INetworkSerializable
         s.SerializeValue(ref pace);
         s.SerializeValue(ref missile);
         s.SerializeValue(ref floating);
+        s.SerializeValue(ref waiting);
         s.SerializeValue(ref pulled);
         if (!pulled) return;
         s.SerializeValue(ref pullPoint);
