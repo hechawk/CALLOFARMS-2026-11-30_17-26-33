@@ -2536,6 +2536,7 @@ GameObject:
   - component: {fileID: 3467191896354743094}
   - component: {fileID: 1641560334749463957}
   - component: {fileID: 5248799103275638492}
+  - component: {fileID: 5528884326840498484}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3288,6 +3289,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAds
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &5528884326840498484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f006782624b8eee73a0a80b7d4f9583f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSaber
+  ShowTopMostFoldoutHeaderGroup: 1
+  forceLook: {fileID: 3605384767245640474, guid: 68541437ee7749c64b9b244c873f9133, type: 3}
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

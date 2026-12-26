@@ -391,6 +391,14 @@ public class Movement : MonoBehaviour
         Grounded = false;
     }
 
+    // From the parts they wear. The server and the owner both do this.
+    float speedBoost = 1f, jumpBoost = 1f;
+    public void SetPassive(float speed, float jump)
+    {
+        speedBoost = speed;
+        jumpBoost = jump;
+    }
+
     // 1 = back to normal
     public void ServerSetSlowed(float multiplier)
     {
@@ -620,7 +628,7 @@ public class Movement : MonoBehaviour
         float speed = Crouched ? crouchSpeed
             : slowed < 1f ? movementSpeed * slowed
             : input.buttons.Has(Buttons.Sprint) ? movementSpeed * sprintModifier : movementSpeed;
-        speed *= pace;
+        speed *= pace * speedBoost;
         Vector2 move = Waiting ? Vector2.zero : Vector2.ClampMagnitude(input.move, 1f);
         Vector3 dir = transform.right * move.x + transform.forward * move.y;
 
@@ -631,7 +639,7 @@ public class Movement : MonoBehaviour
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
             if (input.buttons.Has(Buttons.Jump) && !Waiting)
-                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
+                verticalVelocity = Mathf.Sqrt(jumpHeight * jumpBoost * -2f * Physics.gravity.y);
         }
 
 

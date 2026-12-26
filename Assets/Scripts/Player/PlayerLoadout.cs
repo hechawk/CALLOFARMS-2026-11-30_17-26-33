@@ -44,6 +44,30 @@ public class PlayerLoadout : MonoBehaviour
         leftArm = library.Get(l.leftArm);
         rightArm = library.Get(l.rightArm);
         legs = library.Get(l.legs);
+
+        if (buildFromFieldsOnStart) return;   // the lobby keeps the real parts
+        if (TwoHanded)
+        {
+            BodyPart both = leftArm;
+            leftArm = both.Half(false);
+            rightArm = both.Half(true);
+        }
+        SetPassives();
+    }
+
+    public bool TwoHanded => leftArm != null && leftArm.twoHanded;
+
+    private void SetPassives()
+    {
+        if (!TryGetComponent(out Movement movement)) return;
+        float speed = 1f, jump = 1f;
+        foreach (BodyPart part in new[] { head, body, leftArm, TwoHanded ? null : rightArm, legs })
+        {
+            if (part == null) continue;
+            speed *= part.moveSpeed;
+            jump *= part.jumpHeight;
+        }
+        movement.SetPassive(speed, jump);
     }
 
     public void Apply(Loadout l, BodyPartLibrary library)

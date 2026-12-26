@@ -152,14 +152,14 @@ public class LobbyUI : MonoBehaviour
     // An arm goes on the side of the player it's held over. They face us, so their right is on the left of the screen.
     private BodyComponent SlotAt(BodyPart part, Vector2 screenPoint)
     {
-        if (!part.IsArm) return part.bodyComponent;
+        if (!part.IsArm || part.twoHanded) return part.bodyComponent;
         Transform player = character.transform;
         float middle = characterCamera.WorldToScreenPoint(player.position).x;
         float right = characterCamera.WorldToScreenPoint(player.position + player.right).x;
         return (screenPoint.x - middle) * (right - middle) > 0f ? BodyComponent.RightArm : BodyComponent.LeftArm;
     }
 
-    private string EquipHint(BodyPart part, Vector2 screenPoint) => SlotAt(part, screenPoint) switch
+    private string EquipHint(BodyPart part, Vector2 screenPoint) => part.IsArm && part.twoHanded ? "Both hands" : SlotAt(part, screenPoint) switch
     {
         BodyComponent.LeftArm => "Left hand",
         BodyComponent.RightArm => "Right hand",
@@ -171,7 +171,21 @@ public class LobbyUI : MonoBehaviour
         if (part.viewPrefab == null) return;
 
         BodyComponent slot = SlotAt(part, screenPoint);
-        if (part.IsArm)
+        BodyPart worn = lobbyLoadout.leftArm;
+        if (part.IsArm && part.twoHanded)
+        {
+            if (worn == null || !worn.twoHanded) { oldLeftArm = worn; oldRightArm = lobbyLoadout.rightArm; }
+            Wear(part, BodyComponent.LeftArm);
+            slot = BodyComponent.RightArm;
+        }
+        else if (part.IsArm && worn != null && worn.twoHanded)
+        {
+            // The other side gets back what it had before. Empty = a random one when the match starts.
+            bool toRight = slot == BodyComponent.RightArm;
+            BodyPart back = toRight ? oldLeftArm : oldRightArm;
+            Wear(back != part ? back : toRight ? oldRightArm : oldLeftArm, toRight ? BodyComponent.LeftArm : BodyComponent.RightArm);
+        }
+        else if (part.IsArm)
         {
             // Already on the other side? Then the two arms swap, because nobody can have the same one twice.
             bool toRight = slot == BodyComponent.RightArm;
@@ -184,6 +198,8 @@ public class LobbyUI : MonoBehaviour
         if (MatchmakingManager.Instance != null)
             MatchmakingManager.Instance.SubmitLoadout(lobbyLoadout.ToLoadout(library));
     }
+
+    private BodyPart oldLeftArm, oldRightArm;   // from before a two-handed arm
 
     private void Wear(BodyPart part, BodyComponent slot)
     {

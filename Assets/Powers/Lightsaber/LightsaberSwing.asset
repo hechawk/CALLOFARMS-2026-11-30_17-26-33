@@ -13,15 +13,17 @@ MonoBehaviour:
   m_Name: LightsaberSwing
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 0.6
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: ea8f3ceddbb63c0169a0719574bd3409, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
-  animations: {fileID: 0}
+  gunName: 
+  itemLeavesHand: 0
+  animations: {fileID: 11400000, guid: 97ccb1219543da51789afdb49d2d81e4, type: 2}

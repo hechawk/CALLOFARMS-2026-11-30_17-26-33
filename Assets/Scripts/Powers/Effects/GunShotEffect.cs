@@ -65,7 +65,8 @@ public class GunShotEffect : PowerEffect
                 amount = Mathf.Max(1, Mathf.RoundToInt(amount)),
                 attackerClientId = ctx.ownerClientId,
                 hitPoint = point,
-                from = ctx.from
+                from = ctx.from,
+                shot = true
             });
         if (hitSomeone) ctx.net.BroadcastEvent(PlayerEvent.Hit, ctx.point);
     }

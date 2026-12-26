@@ -13,9 +13,10 @@ public enum Buttons : byte
     Sprint = 1 << 1,
     LeftClick = 1 << 2,
     RightClick = 1 << 3,
-    LeftHandActive = 1 << 4,
+    LeftPower1 = 1 << 4,        // only two-handed arms have separate buttons for these: Q and E
     RightHandActive = 1 << 5,
-    Crouch = 1 << 6
+    Crouch = 1 << 6,
+    LeftPower2 = 1 << 7
 }
 
 // What other clients need to know to animate a player

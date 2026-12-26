@@ -94,7 +94,8 @@ public class TurretGun
             amount = Mathf.Max(1, Mathf.RoundToInt(damage * size)),
             attackerClientId = owner.OwnerClientId,
             hitPoint = hit.point,
-            from = from
+            from = from,
+            shot = true
         });
         if (hurt) owner.BroadcastEvent(PlayerEvent.Hit, hit.point);
         return hit.point;

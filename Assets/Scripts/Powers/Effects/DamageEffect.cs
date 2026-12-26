@@ -20,7 +20,8 @@ public class DamageEffect : PowerEffect
                 amount = amount > 0f ? Mathf.Max(1, Mathf.RoundToInt(amount * ctx.size * ctx.FarBonus(ctx.point))) : 0,
                 attackerClientId = ctx.ownerClientId,
                 hitPoint = ctx.point,
-                from = ctx.from
+                from = ctx.from,
+                shot = ctx.shot
             });
 
             // Hurting yourself shouldn't show a hit marker

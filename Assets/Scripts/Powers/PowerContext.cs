@@ -15,6 +15,7 @@ public class PowerContext
     public float farDamage = 1f;     // multiplies the damage of hits further away than farFrom, for a gun with a Scope on it
     public float farFrom;
     public float FarBonus(Vector3 hit) => Vector3.Distance(origin, hit) > farFrom ? farDamage : 1f;
+    public bool shot;                // a bullet, laser or projectile, which a lightsaber can stop
     public float charge = 1f;        // 0 = barely charged, 1 = full; always 1 for powers that don't charge
     public bool cancelled;           // an effect sets this to stop the rest; the use then costs no ammo or cooldown
     public readonly List<GameObject> targets = new();

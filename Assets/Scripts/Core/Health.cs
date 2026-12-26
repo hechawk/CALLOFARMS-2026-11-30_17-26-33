@@ -8,12 +8,14 @@ public class Health : NetworkBehaviour, IDamageable {
     [Tooltip("How much growing and shrinking changes health. 1 = twice the size has twice the health, 0 = not at all")]
     [SerializeField, Range(0f, 1f)] float sizeEffect = 1f;
     PlayerShield shield;   // optional
+    PlayerSaber saber;     // optional
 
     SizeModifiable size;   // optional
     float exact;           // server only: health without rounding, so changing size and back loses nothing
 
     void Awake() {
         shield = GetComponent<PlayerShield>();
+        saber = GetComponent<PlayerSaber>();
         size = GetComponent<SizeModifiable>();
         if (size != null) size.Changed += OnSizeChanged;
     }
@@ -92,6 +94,8 @@ public class Health : NetworkBehaviour, IDamageable {
         if (ServerBubble != null && info.attackerClientId != ulong.MaxValue) { ServerBubble.ServerPop(); return false; }
 
         if (shield != null && info.attackerClientId != ulong.MaxValue && shield.ServerAbsorb(info.from, info.amount)) return false;
+
+        if (saber != null && info.shot && info.attackerClientId != ulong.MaxValue && saber.ServerDeflects(info.from)) return false;
 
         // extra rules here : friendly fire and stuff, match setting maybe?
 

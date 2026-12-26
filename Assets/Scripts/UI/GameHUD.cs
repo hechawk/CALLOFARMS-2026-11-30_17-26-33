@@ -525,7 +525,9 @@ public class GameHUD : MonoBehaviour
     {
         if (powers == null) return;
 
-        int hand = powers.ActiveHand;
+        bool both = loadout != null && loadout.TwoHanded;
+        if (both && !keysShown) ShowKeys();
+        int hand = both ? 2 : powers.ActiveHand;
         if (hand == lastHand) return;
         lastHand = hand;
 
@@ -533,8 +535,32 @@ public class GameHUD : MonoBehaviour
         {
             if (powerSlots[i] == null) continue;
             var c = powerSlots[i].color;
-            c.a = (i / 2 == hand) ? 1f : inactiveAlpha;   // slots 0-1 = left hand, 2-3 = right hand
+            c.a = (both || i / 2 == hand) ? 1f : inactiveAlpha;   // slots 0-1 = left hand, 2-3 = right hand
             powerSlots[i].color = c;
+        }
+    }
+
+    // With a two-handed arm every power has its own button
+    private bool keysShown;
+
+    private void ShowKeys()
+    {
+        keysShown = true;
+        string[] keys = { "Q", "E", "LMB", "RMB" };
+        for (int i = 0; i < powerSlots.Length; i++)
+        {
+            if (powerSlots[i] == null) continue;
+            var label = new GameObject("Key", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            var rt = label.rectTransform;
+            rt.SetParent(powerSlots[i].transform, false);
+            rt.anchorMin = new Vector2(0.5f, 0f);
+            rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(120f, 34f);
+            label.text = keys[i];
+            label.fontSize = 26;
+            label.alignment = TextAlignmentOptions.Top;
+            label.raycastTarget = false;
         }
     }
 

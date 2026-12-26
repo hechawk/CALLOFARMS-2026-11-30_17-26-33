@@ -21,4 +21,9 @@ MonoBehaviour:
   powers:
   - {fileID: 11400000, guid: 2c60810d3283852e89b1746d83cd21ed, type: 2}
   - {fileID: 11400000, guid: 31e275dc114bfc6c7b23396bef0053d9, type: 2}
-  heldItem: {fileID: 0}
+  - {fileID: 11400000, guid: aa278cb613235411580b9fcaaf58fe7d, type: 2}
+  - {fileID: 11400000, guid: 77265db16cb72a482aef4453604a6b2e, type: 2}
+  twoHanded: 1
+  moveSpeed: 1.2
+  jumpHeight: 1.5
+  heldItem: {fileID: 1870747405166140190, guid: b05ac4cf933290087963bab70e02f708, type: 3}

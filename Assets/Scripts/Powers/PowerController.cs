@@ -25,6 +25,7 @@ public class PowerController : MonoBehaviour
 
     // Owner only
     readonly bool[] queued = new bool[2];   // 0 = left click, 1 = right click
+    readonly bool[] queuedLeft = new bool[2];   // Q and E, with a two-handed arm
     int activeHand;                         // 0 or 1, ALWAYS a hand index
 
     // Server only
@@ -38,6 +39,7 @@ public class PowerController : MonoBehaviour
     Buttons prev;
 
     static readonly Buttons[] ClickBit = { Buttons.LeftClick, Buttons.RightClick };
+    static readonly Buttons[] LeftPowerBit = { Buttons.LeftPower1, Buttons.LeftPower2 };
 
     public int ActiveHand => activeHand;
     public Vector3 EyePosition => eye.position;
@@ -170,8 +172,18 @@ public class PowerController : MonoBehaviour
         if (net.IsOwner) AimingHand = AimHand(activeHand, !PauseMenu.IsOpen && controls.Player.AttackRight.IsPressed());
         if (!net.IsOwner || PauseMenu.IsOpen) return;
 
-        if (controls.Player.EquipLeftHand.WasPressedThisFrame())  activeHand = 0;
-        if (controls.Player.EquipRightHand.WasPressedThisFrame()) activeHand = 1;
+        if (playerLoadout.TwoHanded)
+        {
+            // Nothing to switch to, so these are the left arm's powers
+            activeHand = 1;
+            if (controls.Player.EquipLeftHand.WasPressedThisFrame())  queuedLeft[0] = true;
+            if (controls.Player.EquipRightHand.WasPressedThisFrame()) queuedLeft[1] = true;
+        }
+        else
+        {
+            if (controls.Player.EquipLeftHand.WasPressedThisFrame())  activeHand = 0;
+            if (controls.Player.EquipRightHand.WasPressedThisFrame()) activeHand = 1;
+        }
 
         if (controls.Player.AttackLeft.WasPressedThisFrame())  { queued[0] = true; LeftClicked?.Invoke(); }
         if (controls.Player.AttackRight.WasPressedThisFrame()) queued[1] = true;
@@ -191,7 +203,12 @@ public class PowerController : MonoBehaviour
             .Set(Buttons.RightClick, right)
             .Set(Buttons.RightHandActive, activeHand == 1);   // NEW enum flag
 
-        queued[0] = queued[1] = false;
+        if (playerLoadout.TwoHanded)
+            input.buttons = input.buttons
+                .Set(Buttons.LeftPower1, !open && (queuedLeft[0] || controls.Player.EquipLeftHand.IsPressed()))
+                .Set(Buttons.LeftPower2, !open && (queuedLeft[1] || controls.Player.EquipRightHand.IsPressed()));
+
+        queued[0] = queued[1] = queuedLeft[0] = queuedLeft[1] = false;
     }
 
     void OnServerInput(InputPayload input)
@@ -224,6 +241,13 @@ public class PowerController : MonoBehaviour
             bool held = input.buttons.Has(ClickBit[button]);
             bool edge = held && !before.Has(ClickBit[button]);
             TryUse(Slot(hand, button), held, edge, input);
+        }
+
+        if (!playerLoadout.TwoHanded) return;
+        for (int button = 0; button < ButtonsPerHand; button++)
+        {
+            bool held = input.buttons.Has(LeftPowerBit[button]);
+            TryUse(Slot(0, button), held, held && !before.Has(LeftPowerBit[button]), input);
         }
     }
 
@@ -296,7 +320,8 @@ public class PowerController : MonoBehaviour
             hand = slot / ButtonsPerHand,
             slot = slot,
             animateSlot = slot,
-            size = gunSize[slot / ButtonsPerHand]
+            size = gunSize[slot / ButtonsPerHand],
+            shot = power.gunPrefab != null || power.beamPrefab != null
         };
         spotter.ServerImprove(ctx);
         power.ServerUse(ctx);

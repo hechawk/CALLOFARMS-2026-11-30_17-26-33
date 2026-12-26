@@ -138,6 +138,7 @@ public class FoundGun : NetworkBehaviour
         {
             net = thrower,
             ownerClientId = throwerId,
+            shot = true,
             origin = transform.position,
             point = hit.distance > 0f ? hit.point : transform.position,
             from = transform.position - way * 3f,

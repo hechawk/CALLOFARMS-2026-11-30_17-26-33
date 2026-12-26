@@ -193,6 +193,7 @@ public class Projectile : NetworkBehaviour
         {
             net = ownerNet,
             ownerClientId = ownerId,
+            shot = true,
             origin = transform.position,
             point = point,
             from = transform.position - velocity.normalized * 3f,   // it's touching them by now, so go by where it flew in from

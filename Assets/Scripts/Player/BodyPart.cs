@@ -13,9 +13,25 @@ public class BodyPart : ScriptableObject
     public GameObject viewPrefab;     // model, muzzle point, sounds; no networking on it
     [Tooltip("Arms only. The same model for the other side.")]
     public GameObject otherSidePrefab;
+    [Tooltip("Two for each arm: left click and right click. A two-handed arm has four: Q, E, left click and right click.")]
     public Power[] powers;
+    [Tooltip("Arms only. Takes up both sides. The left arm gets the first two powers, the right arm the other two and the held item.")]
+    public bool twoHanded;
+    [Header("Passive, for as long as it's worn. 1 = normal")]
+    [Min(0.1f)] public float moveSpeed = 1f;
+    [Min(0.1f)] public float jumpHeight = 1f;
+    [Header("Held")]
     [Tooltip("Arms only. Optional thing carried in the hand, like a knife. Not used if a power has a gun.")]
     public HeldItem heldItem;
+
+    // In a match every arm has two powers, so a two-handed one is split up
+    public BodyPart Half(bool right)
+    {
+        BodyPart half = Instantiate(this);
+        half.powers = new[] { PowerController.PowerAt(this, right ? 2 : 0), PowerController.PowerAt(this, right ? 3 : 1) };
+        if (!right) half.heldItem = null;
+        return half;
+    }
 
     public bool IsArm => bodyComponent is BodyComponent.LeftArm or BodyComponent.RightArm;
 
