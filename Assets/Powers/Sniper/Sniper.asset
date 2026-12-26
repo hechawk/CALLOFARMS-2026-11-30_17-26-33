@@ -24,5 +24,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1535c9178a223cbcda257fd6de90969c, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 3622659684806868504, guid: 716f07576d3d15a7d91bdc173cb8c338, type: 3}
+  gunName: Sniper
   itemLeavesHand: 0
   animations: {fileID: 0}

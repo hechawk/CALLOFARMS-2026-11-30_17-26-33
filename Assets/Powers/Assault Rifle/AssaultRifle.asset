@@ -24,5 +24,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d1cca1fe76337a549ad7f02ade77a2e1, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 4206947198609747883, guid: 5f8a4d753566709c6a012d3463724366, type: 3}
+  gunName: Assault Rifle
   itemLeavesHand: 0
   animations: {fileID: 0}

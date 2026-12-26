@@ -24,5 +24,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 349080518e76af7afb7a7ce96f091052, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 8122081003379708542, guid: a782eb42d8ec65b839640842a0d0f0f9, type: 3}
+  gunName: Machine Pistol
   itemLeavesHand: 0
   animations: {fileID: 0}

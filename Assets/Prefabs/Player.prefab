@@ -2533,6 +2533,7 @@ GameObject:
   - component: {fileID: 8470250561865473921}
   - component: {fileID: 1117586948247482861}
   - component: {fileID: 3963154166557751752}
+  - component: {fileID: 3467191896354743094}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -3239,6 +3240,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerScope
   raiseTime: 0.15
+--- !u!114 &3467191896354743094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a54387ade082907babe7db9310d2f97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFoundGuns
+  ShowTopMostFoldoutHeaderGroup: 1
+  settings: {fileID: 11400000, guid: a9baa92c27fc6d93c8818eaca3d77b5f, type: 2}
+  tapTime: 0.2
+  emptyTime: 0.35
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

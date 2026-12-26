@@ -39,6 +39,52 @@ public class PowerController : MonoBehaviour
     static readonly Buttons[] ClickBit = { Buttons.LeftClick, Buttons.RightClick };
 
     public int ActiveHand => activeHand;
+    public Vector3 EyePosition => eye.position;
+
+    // Server only: a gun that was picked up, instead of the arm's own powers. It has one magazine and can't be reloaded.
+    readonly bool[] foundGun = new bool[Hands];
+    readonly float[] gunSize = { 1f, 1f };      // compared to the player; its bullets hurt more or less
+    readonly float[] heldAt = new float[Hands];
+    readonly Power[] putAway = new Power[Slots];
+    readonly float[] putAwayUntil = new float[Slots];
+
+    public bool HoldsFoundGun(int hand) => foundGun[hand];
+    public bool ServerJustHeld(int hand) => serverClock <= heldAt[hand] + 0.001f;   // by the same click
+
+    public void ServerHoldGun(int hand, Power gun, int ammo, float size)
+    {
+        if (!net.IsServer || foundGun[hand]) return;
+        const float drawTime = 0.3f;
+        for (int b = 0; b < ButtonsPerHand; b++)
+        {
+            int slot = Slot(hand, b);
+            putAway[slot] = equipped[slot];
+            putAwayUntil[slot] = nextUse[slot];
+            equipped[slot] = b == 0 ? gun : null;
+            nextUse[slot] = serverClock + drawTime;
+            reloading[slot] = false;
+            net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, 0.01f, 0f));   // the HUD stops showing the old cooldown
+        }
+        foundGun[hand] = true;
+        gunSize[hand] = size;
+        heldAt[hand] = serverClock;
+        SetAmmo(Slot(hand, 0), ammo);
+    }
+
+    public void ServerPutGunAway(int hand)
+    {
+        if (!net.IsServer || !foundGun[hand]) return;
+        foundGun[hand] = false;
+        gunSize[hand] = 1f;
+        for (int b = 0; b < ButtonsPerHand; b++)
+        {
+            int slot = Slot(hand, b);
+            equipped[slot] = putAway[slot];
+            nextUse[slot] = Mathf.Max(putAwayUntil[slot], serverClock + 0.2f);
+            net.BroadcastEvent(PlayerEvent.PowerUsed, new Vector3(slot, Mathf.Max(0.01f, putAwayUntil[slot] - serverClock), 0f));
+        }
+        RefillHand(hand);
+    }
 
     // How long a cooldown is at the player's current size. Very short ones, like a gun's fire rate or a held beam, stay the same.
     // Also right on other clients.
@@ -245,7 +291,8 @@ public class PowerController : MonoBehaviour
             charge = charge,
             hand = slot / ButtonsPerHand,
             slot = slot,
-            animateSlot = slot
+            animateSlot = slot,
+            size = gunSize[slot / ButtonsPerHand]
         };
         power.ServerUse(ctx);
         if (ctx.cancelled) return false;   // nothing happened, so it costs nothing
@@ -305,7 +352,7 @@ public class PowerController : MonoBehaviour
     void StartReload(int slot)
     {
         var power = equipped[slot];
-        if (power == null || !power.usesAmmo || reloading[slot]) return;
+        if (power == null || !power.usesAmmo || reloading[slot] || foundGun[slot / ButtonsPerHand]) return;
         if (GetAmmo(slot) >= power.magazineSize) return;
         reloading[slot] = true;
         reloadEnd[slot] = serverClock + power.reloadTime;

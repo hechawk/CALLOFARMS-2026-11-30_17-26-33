@@ -30,6 +30,8 @@ public class Power : ScriptableObject
     public PowerBeam beamPrefab;
     [Tooltip("Optional gun held in the hand. Uses the gun animations instead of the cast.")]
     public GunView gunPrefab;
+    [Tooltip("Shown when it can be picked up, for guns that a Gun-Gun shoots")]
+    public string gunName;
 
     [Tooltip("For throwing the arm's held item: it disappears from the hand and comes back when the cooldown ends.")]
     public bool itemLeavesHand;

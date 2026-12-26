@@ -21,6 +21,9 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private TMP_Text disguiseText;
     [Tooltip("The inside of a scope, over the whole screen")]
     [SerializeField] private GameObject scopeView;
+    [Header("Gun-Gun")]
+    [SerializeField] private GameObject pickUpSign;
+    [SerializeField] private TMP_Text pickUpText;
     [Header("Duel")]
     [SerializeField] private GameObject duelSign;
     [SerializeField] private TMP_Text duelText;
@@ -67,6 +70,7 @@ public class GameHUD : MonoBehaviour
     private PlayerToys toys;
     private PlayerDisguise disguise;
     private PlayerScope scope;
+    private PlayerFoundGuns foundGuns;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
@@ -140,6 +144,7 @@ public class GameHUD : MonoBehaviour
             UpdatePowers();
             UpdateDisguise();
             UpdateDuel();
+            UpdatePickUp();
             UpdateTempo();
             UpdateCooldowns();
             UpdateDeath();
@@ -225,6 +230,13 @@ public class GameHUD : MonoBehaviour
         else if (disguise.IsObject) disguiseText.text = "Disguised";
     }
 
+    private void UpdatePickUp()
+    {
+        FoundGun gun = foundGuns.InReach();
+        if (pickUpSign.activeSelf != (gun != null)) pickUpSign.SetActive(gun != null);
+        if (gun != null) pickUpText.text = $"Right click: {gun.Gun.gunName}";
+    }
+
     private float duelSeconds, moreTimeUntil;
 
     private void UpdateDuel()
@@ -271,6 +283,7 @@ public class GameHUD : MonoBehaviour
         toys = obj.GetComponent<PlayerToys>();
         disguise = obj.GetComponent<PlayerDisguise>();
         scope = obj.GetComponent<PlayerScope>();
+        foundGuns = obj.GetComponent<PlayerFoundGuns>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
@@ -278,6 +291,7 @@ public class GameHUD : MonoBehaviour
         health.MaxChanged += RefreshHealth;
         net.ClientEventReceived += OnPlayerEvent;
         net.AmmoLeft.OnValueChanged += OnAmmoChanged;
+        foundGuns.Changed += RefreshAmmo;
         net.AmmoRight.OnValueChanged += OnAmmoChanged;
 
         playerBound = true;
@@ -307,6 +321,7 @@ public class GameHUD : MonoBehaviour
         {
             net.ClientEventReceived -= OnPlayerEvent;
             net.AmmoLeft.OnValueChanged -= OnAmmoChanged;
+            foundGuns.Changed -= RefreshAmmo;
             net.AmmoRight.OnValueChanged -= OnAmmoChanged;
         }
 

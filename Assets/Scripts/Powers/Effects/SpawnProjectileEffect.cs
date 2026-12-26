@@ -32,7 +32,7 @@ public class SpawnProjectileEffect : PowerEffect
     public static void Launch(ProjectileData projectile, PowerContext ctx, float speedMultiplier)
     {
         var obj = Instantiate(projectile.prefab, ctx.origin, Quaternion.LookRotation(ctx.aim));
-        if (projectile.thrownAtPlayerSize && obj.TryGetComponent(out SizeModifiable size)) size.ServerStartAt(ctx.UserSize);
+        if (projectile.thrownAtPlayerSize && obj.TryGetComponent(out SizeModifiable size)) size.ServerStartAt(ctx.UserSize * ctx.size);
         obj.Spawn();
         obj.GetComponent<Projectile>().ServerLaunch(projectile, ctx, speedMultiplier);   // copies what it needs from ctx
     }

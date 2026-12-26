@@ -105,6 +105,9 @@ public class PlayerMagnet : NetworkBehaviour
         foreach (Projectile projectile in Projectile.Flying)
             if (projectile.Thrower != NetworkObject && Vector3.Distance(projectile.transform.position, transform.position) <= attractRange)
                 projectile.ServerBendTowards(transform.position, attractStrength);
+        foreach (FoundGun gun in FoundGun.All)
+            if (Vector3.Distance(gun.transform.position, transform.position) <= attractRange)
+                gun.ServerBendTowards(transform.position, attractStrength);
     }
 
     private void PullPlayers()

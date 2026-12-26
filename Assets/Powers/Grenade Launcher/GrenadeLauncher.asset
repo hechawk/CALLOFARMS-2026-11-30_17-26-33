@@ -24,5 +24,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3a8850749b29eaac3bfbc9c9189f30ed, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 7413587778675883305, guid: 24fb72bbed390fd98a1a16e64cc55cee, type: 3}
+  gunName: Grenade Launcher
   itemLeavesHand: 0
   animations: {fileID: 0}

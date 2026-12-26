@@ -49,11 +49,11 @@ public class GunView : MonoBehaviour
     public GunAnimations Animations => animations;
 
     // hand: 0 = left, 1 = right. playerScale: the player's current size, so the gun grows and shrinks with them.
-    public void AttachTo(Transform handBone, int hand, float playerScale)
+    public void AttachTo(Transform handBone, int hand, float playerScale, float gunSize = 1f)
     {
         transform.SetParent(handBone, false);
         float boneScale = handBone.lossyScale.x / playerScale;   // the skeleton was imported at 100x
-        transform.localScale = Vector3.one / boneScale;
+        transform.localScale = Vector3.one * gunSize / boneScale;
         transform.localPosition = grip / boneScale;
         transform.localRotation = Quaternion.Euler(-90f, hand == 0 ? -90f : 90f, 0f);
     }

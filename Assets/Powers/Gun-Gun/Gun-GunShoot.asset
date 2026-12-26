@@ -13,15 +13,17 @@ MonoBehaviour:
   m_Name: Gun-GunShoot
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 5
   cost: 0
   chargeTime: 1
   minCharge: 0
   usesAmmo: 0
   magazineSize: 30
   reloadTime: 1.5
-  pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: a9baa92c27fc6d93c8818eaca3d77b5f, type: 2}
   beamPrefab: {fileID: 0}
-  gunPrefab: {fileID: 0}
+  gunPrefab: {fileID: 6048835867690682085, guid: 5e782f6ce95aadc87bb917c6b24f28fa, type: 3}
+  gunName: 
+  itemLeavesHand: 0
   animations: {fileID: 0}

@@ -40,6 +40,7 @@ public class PlayerGuns : MonoBehaviour
     private readonly float[] reloadUntil = new float[2];
     private readonly float[] firingUntil = new float[2];
     private readonly bool[] taken = new bool[2];
+    private readonly float[] gunSizes = { 1f, 1f };
     private bool ready;
     private PowerBeams beams;
     private readonly List<(BulletTracer prefab, BulletTracer copy)> tracers = new();   // reused
@@ -86,37 +87,52 @@ public class PlayerGuns : MonoBehaviour
     private void Equip()
     {
         ready = true;
-        for (int hand = 0; hand < 2; hand++)
+        for (int hand = 0; hand < 2; hand++) Equip(hand);
+    }
+
+    // The arm's gun changed. gunSize: compared to the player.
+    public void Swap(int hand, float gunSize)
+    {
+        gunSizes[hand] = gunSize;
+        if (!ready) return;
+        if (bodyGuns[hand] != null) Destroy(bodyGuns[hand].gameObject);
+        if (viewmodelGuns[hand] != null) Destroy(viewmodelGuns[hand].gameObject);
+        bodyGuns[hand] = viewmodelGuns[hand] = null;
+        hiddenUntil[hand] = reloadUntil[hand] = 0f;
+        Equip(hand);
+        if (taken[hand]) ShowGuns(hand, false);
+    }
+
+    private void Equip(int hand)
+    {
+        GunView prefab = PowerController.GunIn(ArmPart(hand));
+        if (prefab == null) return;
+
+        bodyGuns[hand] = Spawn(prefab, bodyHands[hand], hand);
+        if (net.IsOwner)
         {
-            GunView prefab = PowerController.GunIn(ArmPart(hand));
-            if (prefab == null) continue;
+            // Same rules as the arms: your own body only casts a shadow, the first person copy is only drawn by its camera
+            foreach (var r in bodyGuns[hand].GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            bodyGuns[hand].HideFlash();
 
-            bodyGuns[hand] = Spawn(prefab, bodyHands[hand], hand);
-            if (net.IsOwner)
+            viewmodelGuns[hand] = Spawn(prefab, viewmodelHands[hand], hand);
+            viewmodelGuns[hand].HideStock();
+            foreach (var r in viewmodelGuns[hand].GetComponentsInChildren<Renderer>(true))
             {
-                // Same rules as the arms: your own body only casts a shadow, the first person copy is only drawn by its camera
-                foreach (var r in bodyGuns[hand].GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
-                bodyGuns[hand].HideFlash();
-
-                viewmodelGuns[hand] = Spawn(prefab, viewmodelHands[hand], hand);
-                viewmodelGuns[hand].HideStock();
-                foreach (var r in viewmodelGuns[hand].GetComponentsInChildren<Renderer>(true))
-                {
-                    r.gameObject.layer = viewmodel.gameObject.layer;
-                    r.shadowCastingMode = ShadowCastingMode.Off;
-                    if (r is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
-                }
+                r.gameObject.layer = viewmodel.gameObject.layer;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                if (r is SkinnedMeshRenderer skinned) skinned.updateWhenOffscreen = true;
             }
-
-            ForEach(a => a.SetBool(HasGun[hand], true));
-            PlayArm(hand, GunDraw, 0f);
         }
+
+        ForEach(a => a.SetBool(HasGun[hand], true));
+        PlayArm(hand, GunDraw, 0f);
     }
 
     private GunView Spawn(GunView prefab, Transform handBone, int hand)
     {
         GunView gun = Instantiate(prefab);
-        gun.AttachTo(handBone, hand, transform.lossyScale.x);
+        gun.AttachTo(handBone, hand, transform.lossyScale.x, gunSizes[hand]);
         return gun;
     }
 
