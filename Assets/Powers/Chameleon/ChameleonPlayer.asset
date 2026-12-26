@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ChameleonPlayer
   m_EditorClassIdentifier: Assembly-CSharp::Power
   trigger: 0
-  cooldown: 0.5
+  cooldown: 15
   cost: 0
   chargeTime: 1
   minCharge: 0
@@ -21,7 +21,9 @@ MonoBehaviour:
   magazineSize: 30
   reloadTime: 1.5
   pellets: 1
-  effects: []
+  effects:
+  - {fileID: 11400000, guid: 694b1001c7c664415b190c0758d412fd, type: 2}
   beamPrefab: {fileID: 0}
   gunPrefab: {fileID: 0}
+  itemLeavesHand: 0
   animations: {fileID: 11400000, guid: b5953a4cdb35304d3b524168957260f5, type: 2}

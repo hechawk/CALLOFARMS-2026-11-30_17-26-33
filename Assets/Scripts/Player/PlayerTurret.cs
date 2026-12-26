@@ -53,6 +53,7 @@ public class PlayerTurret : NetworkBehaviour
         health = GetComponent<Health>();
         disarm = GetComponent<PlayerDisarm>();
         net.ServerInputProcessed += OnServerInput;
+        disguise = GetComponent<PlayerDisguise>();
     }
 
     public override void OnDestroy()
@@ -61,6 +62,8 @@ public class PlayerTurret : NetworkBehaviour
         if (tracer != null) Destroy(tracer.gameObject);
         base.OnDestroy();
     }
+
+    private PlayerDisguise disguise;
 
     private void FindTurret()
     {
@@ -148,7 +151,7 @@ public class PlayerTurret : NetworkBehaviour
     {
         if (movement.Stopped) return;
         gun.Advance(Time.fixedDeltaTime);
-        if (health.IsDead || !movement.CanAct || disarm.IsTaken(Slot / 2)) { gun.Forget(); return; }
+        if (health.IsDead || !movement.CanAct || disarm.IsTaken(Slot / 2) || disguise.IsOn) { gun.Forget(); return; }
         if (!gun.Track(eye.position, aim, Settings.carriedAngle, null) || !gun.TryFire(Settings.carriedInterval)) return;
         ShotRpc(gun.Shoot(eye.position, gun.AimPoint - eye.position, size.Value, null));
     }

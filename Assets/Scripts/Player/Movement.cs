@@ -75,6 +75,15 @@ public class Movement : MonoBehaviour
 
     float standHeight, standCenterY, standEyeY;
 
+    // Their normal body. A disguise can make it smaller for a while.
+    public float FullHeight { get; private set; }
+    public float FullRadius { get; private set; }
+    float fullCenterY;
+    bool canCrouch = true;
+    float CrouchedHeight => crouchHeight * standHeight / FullHeight;
+    public float FeetBelow => FullHeight * 0.5f - fullCenterY + cc.skinWidth;   // at normal size
+    public bool Pulled => pulled;
+
     struct Pending { public InputPayload input; public Vector3 predictedPos; }
     readonly List<Pending> pending = new();
 
@@ -86,8 +95,9 @@ public class Movement : MonoBehaviour
         cc = GetComponent<CharacterController>();
         netTransform = GetComponent<NetworkTransform>();
         controls = new InputSystem_Actions();
-        standHeight = cc.height;
-        standCenterY = cc.center.y;
+        standHeight = FullHeight = cc.height;
+        standCenterY = fullCenterY = cc.center.y;
+        FullRadius = cc.radius;
         standEyeY = eye.localPosition.y;
 
         net.Spawned += OnSpawned;
@@ -154,11 +164,64 @@ public class Movement : MonoBehaviour
     {
         if (Crouched == crouch) return;
         Crouched = crouch;
+        FitBody();
+    }
 
-        // Shrink from the top, so the feet stay where they are
-        float height = crouch ? crouchHeight : standHeight;
+    // Shrinks from the top, so the feet stay where they are
+    void FitBody()
+    {
+        float height = Crouched ? CrouchedHeight : standHeight;
         cc.height = height;
         cc.center = new Vector3(cc.center.x, standCenterY - (standHeight - height) * 0.5f, cc.center.z);
+    }
+
+    // The server and the owner both do this
+    public void SetShape(float height, float radius, bool canCrouch)
+    {
+        this.canCrouch = canCrouch;
+        if (!canCrouch) Crouched = false;
+        standHeight = height;
+        standCenterY = fullCenterY - (FullHeight - height) * 0.5f;
+        cc.radius = radius;
+        FitBody();
+    }
+
+    // After getting bigger: crouch under something low, and never stay inside a wall
+    public void ServerMakeRoom(Vector3 fallback)
+    {
+        if (!net.IsServer || IsDead || Transformed || Fits(standHeight)) return;
+        if (Fits(CrouchedHeight)) SetCrouched(true);
+        else ServerMoveToFreeSpot(fallback);
+    }
+
+    bool Fits(float height)
+    {
+        float scale = transform.lossyScale.y, radius = cc.radius * scale;
+        Vector3 bottom = transform.position + Vector3.down * (FeetOffset - (cc.skinWidth * scale + radius));
+        Vector3 top = bottom + Vector3.up * (height * scale - 2f * radius);
+        return !Physics.CheckCapsule(bottom, top, radius * 0.95f, Scenery, QueryTriggerInteraction.Ignore);
+    }
+
+    // Right here if there's room to stand, otherwise the nearest place that has it
+    public void ServerMoveToFreeSpot(Vector3 fallback)
+    {
+        const float MaxDistance = 8f;
+        Vector3 here = transform.position;
+        if (CanStandAt(here, out Vector3 spot))
+        {
+            if (Vector3.Distance(here, spot) > 0.02f) ServerTeleport(spot);
+            return;
+        }
+
+        for (float distance = 0.25f; distance <= MaxDistance; distance += 0.25f)
+            for (int angle = 0; angle < 360; angle += 15)
+                if (CanStandAt(here + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * distance, out spot))
+                {
+                    ServerTeleport(spot);
+                    return;
+                }
+
+        ServerTeleport(fallback);
     }
 
     // Is there space above to stand up? A cast ignores whatever it starts inside, including ourselves.
@@ -167,7 +230,7 @@ public class Movement : MonoBehaviour
         float scale = transform.lossyScale.y;
         float radius = cc.radius * 0.9f;
         Vector3 top = transform.position + Vector3.up * ((cc.center.y + cc.height * 0.5f - cc.radius) * scale);
-        return !Physics.SphereCast(top, radius * scale, Vector3.up, out _, (standHeight - crouchHeight + 0.05f) * scale,
+        return !Physics.SphereCast(top, radius * scale, Vector3.up, out _, (standHeight - CrouchedHeight + 0.05f) * scale,
                                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 
@@ -531,7 +594,7 @@ public class Movement : MonoBehaviour
 
         if (Burrowed) { SetCrouched(false); SimulateBurrow(input); return; }
 
-        if (input.buttons.Has(Buttons.Crouch) && CanAct) SetCrouched(true);
+        if (input.buttons.Has(Buttons.Crouch) && CanAct && canCrouch) SetCrouched(true);
         else if (Crouched && HasHeadroom()) SetCrouched(false);
 
         if (Missile != MissilePhase.None) { SimulateMissile(input); return; }

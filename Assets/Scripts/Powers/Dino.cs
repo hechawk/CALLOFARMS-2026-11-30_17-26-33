@@ -206,7 +206,7 @@ public class Dino : NetworkBehaviour, IDamageable, ISizeChangeable
     }
 
     private bool CanHunt(Movement player) =>
-        (owner == null || player.gameObject != owner.gameObject) && !player.Transformed && !player.GetComponent<Health>().IsDead &&
+        (owner == null || player.gameObject != owner.gameObject) && !player.Transformed && !player.GetComponent<Health>().IsDead && !PlayerDisguise.Fools(player, owner) &&
         Vector3.Distance(transform.position, player.transform.position) <= settings.huntRange;
 
     private bool CanBite(Movement player, float margin)

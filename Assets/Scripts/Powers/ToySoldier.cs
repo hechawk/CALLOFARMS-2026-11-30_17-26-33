@@ -261,7 +261,7 @@ public class ToySoldier : NetworkBehaviour, IDamageable, ISizeChangeable
     }
 
     private bool CanHunt(Movement player) =>
-        player.gameObject != owner.gameObject && !player.Transformed && !player.GetComponent<Health>().IsDead &&
+        player.gameObject != owner.gameObject && !player.Transformed && !player.GetComponent<Health>().IsDead && !PlayerDisguise.Fools(player, owner) &&
         Vector3.Distance(transform.position, player.transform.position) <= settings.huntRange;
 
     // Longer legs, but not that much faster

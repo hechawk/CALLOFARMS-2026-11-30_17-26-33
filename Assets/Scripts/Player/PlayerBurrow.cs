@@ -28,7 +28,6 @@ public class PlayerBurrow : MonoBehaviour
     [SerializeField] private float minPitch = 8f, maxPitch = 80f;
 
     private const float NoGroundTime = 0.2f;
-    private const float MaxExitDistance = 8f;
     private const float CameraRadius = 0.25f;
     private static readonly Collider[] overlaps = new Collider[16];
 
@@ -118,7 +117,7 @@ public class PlayerBurrow : MonoBehaviour
     private void ServerEnd(bool burstOut)
     {
         health.ServerProtected = false;
-        if (burstOut) MoveToExit();
+        if (burstOut) movement.ServerMoveToFreeSpot(startedAt);   // never inside a wall
         movement.ServerSetBurrowed(false);
         powers.ServerStartCooldown(slot);
         if (!burstOut) return;
@@ -126,27 +125,6 @@ public class PlayerBurrow : MonoBehaviour
         foreach (Movement other in FindObjectsByType<Movement>())
             if (other != movement && !other.Transformed) Knock(other);
         movement.ServerLaunch(Vector3.up * settings.hop);
-    }
-
-    // Up right here if there's room, otherwise at the nearest free spot: never inside a wall
-    private void MoveToExit()
-    {
-        Vector3 here = transform.position;
-        if (movement.CanStandAt(here, out Vector3 exit))
-        {
-            if (Vector3.Distance(here, exit) > 0.02f) movement.ServerTeleport(exit);
-            return;
-        }
-
-        for (float distance = 0.25f; distance <= MaxExitDistance; distance += 0.25f)
-            for (int angle = 0; angle < 360; angle += 15)
-                if (movement.CanStandAt(here + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * distance, out exit))
-                {
-                    movement.ServerTeleport(exit);
-                    return;
-                }
-
-        movement.ServerTeleport(startedAt);   // nowhere near, so back to where they went in
     }
 
     private void Knock(Movement other)

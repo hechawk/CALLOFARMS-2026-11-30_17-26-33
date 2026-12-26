@@ -136,6 +136,9 @@ public class PlayerAnimator : MonoBehaviour
         return (animator.IsInTransition(layer) ? animator.GetNextAnimatorStateInfo(layer) : animator.GetCurrentAnimatorStateInfo(layer));
     }
 
+    // Another body that walks along with this one, see PlayerDisguise
+    public Animator Double { get; set; }
+
     public float MoveAmount { get; private set; }   // 1 = walking, 2 = sprinting
 
     private void Awake()
@@ -185,6 +188,7 @@ public class PlayerAnimator : MonoBehaviour
         MoveAmount = speed > 0.01f ? amount : 0f;
         pose = CurrentPose();
         Drive(body, move, pose);
+        if (Double != null) Drive(Double, move, pose & ~(PoseFlags.AimLeft | PoseFlags.AimRight));
         if (net.IsOwner) Drive(viewmodel, move, pose);
 
         UpdateCharged(body, false, ref bodyChargedAt);

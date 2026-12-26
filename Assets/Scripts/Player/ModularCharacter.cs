@@ -8,6 +8,12 @@ public class ModularCharacter : MonoBehaviour
     readonly Dictionary<BodyComponent, GameObject> attached = new();
 
 
+    // What it's wearing
+    public IEnumerable<GameObject> Parts
+    {
+        get { foreach (GameObject part in attached.Values) if (part != null) yield return part; }
+    }
+
     void Awake()
     {
         foreach (var t in skeletonRoot.GetComponentsInChildren<Transform>())

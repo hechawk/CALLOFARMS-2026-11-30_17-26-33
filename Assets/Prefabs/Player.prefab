@@ -2530,6 +2530,7 @@ GameObject:
   - component: {fileID: 2205991935099710393}
   - component: {fileID: 5586188659511158241}
   - component: {fileID: 5065208959478289179}
+  - component: {fileID: 8470250561865473921}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -2688,6 +2689,10 @@ MonoBehaviour:
   sensitivity: 0.1
   minPitch: -85
   maxPitch: 85
+  followFrom: 4
+  followDistance: 3
+  followHeight: 0.7
+  followTime: 0.25
 --- !u!114 &8866308458323317314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3182,6 +3187,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerToys
   ShowTopMostFoldoutHeaderGroup: 1
+--- !u!114 &8470250561865473921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5037779135425932749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8110f0831a73ddb49a3f94acd33a3c23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDisguise
+  ShowTopMostFoldoutHeaderGroup: 1
+  props:
+  - {fileID: 2150868360509459931, guid: 176ba9c8379249c45830da30bf2ff168, type: 3}
+  - {fileID: 7728894387250456601, guid: 72b19c211b3e6308988c900aacfb893b, type: 3}
+  - {fileID: 5741351418229187281, guid: 9bd0f6034438dcff8a049e8e143675a6, type: 3}
+  puff: {fileID: 4533344369381687927, guid: c2230a485efbdc6da99886292e8f6af9, type: 3}
+  body: {fileID: 8797499217792883562}
+  bodyAnimator: {fileID: 5681610805563237450}
+  cam: {fileID: 78165311265730487}
+  cameraDistance: 3
+  cameraTime: 0.2
+  minPitch: -10
+  maxPitch: 80
 --- !u!1 &5173345208264032733
 GameObject:
   m_ObjectHideFlags: 0

@@ -72,6 +72,7 @@ public class PlayerDisarm : NetworkBehaviour
     public bool ServerTake(PlayerNetwork thief, int thiefHand, float seconds)
     {
         if (!IsServer || state.Value.hands != 0 || health.IsDead || movement.Transformed) return false;
+        GetComponent<PlayerDisguise>().ServerReveal();   // so it's their own things that are taken
 
         byte hands = 0;
         for (int hand = 0; hand < 2; hand++)

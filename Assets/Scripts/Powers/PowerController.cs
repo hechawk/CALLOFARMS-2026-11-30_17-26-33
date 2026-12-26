@@ -17,6 +17,7 @@ public class PowerController : MonoBehaviour
     Health health;
     Movement movement;
     PlayerDisarm disarm;
+    PlayerDisguise disguise;
     SizeModifiable size;
     PlayerNetwork net;
     InputSystem_Actions controls;
@@ -54,6 +55,7 @@ public class PowerController : MonoBehaviour
         health = GetComponent<Health>();
         movement = GetComponent<Movement>();
         disarm = GetComponent<PlayerDisarm>();
+        disguise = GetComponent<PlayerDisguise>();
         size = GetComponent<SizeModifiable>();
         controls = new InputSystem_Actions();
         playerLoadout = GetComponent<PlayerLoadout>();
@@ -200,6 +202,9 @@ public class PowerController : MonoBehaviour
             else if (edge) net.BroadcastEvent(PlayerEvent.DryFired, new Vector3(slot, 0f, 0f));
             return;
         }
+
+        // Anything else than another disguise gives them away
+        if (!System.Array.Exists(power.effects, e => e is DisguiseEffect)) disguise.ServerReveal();
 
         if (power.trigger == TriggerMode.Charge)
         {

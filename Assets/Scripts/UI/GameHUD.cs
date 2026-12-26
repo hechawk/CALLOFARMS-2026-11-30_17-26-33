@@ -16,6 +16,9 @@ public class GameHUD : MonoBehaviour
     [Header("Ammo")]
     [SerializeField] private TMP_Text ammoLeftText;
     [SerializeField] private TMP_Text ammoRightText;
+    [Tooltip("Tells the player what they look like while disguised")]
+    [SerializeField] private GameObject disguiseSign;
+    [SerializeField] private TMP_Text disguiseText;
 
     [Header("Powers: LeftPower1, LeftPower2, RightPower1, RightPower2 (in that order)")]
     [SerializeField] private Graphic[] powerSlots = new Graphic[4];
@@ -55,6 +58,7 @@ public class GameHUD : MonoBehaviour
     private PlayerTurret turret;
     private PlayerDino dino;
     private PlayerToys toys;
+    private PlayerDisguise disguise;
     private int lastToys = -1;
     private Tempo tempo;
     private Image slowTint;
@@ -126,6 +130,7 @@ public class GameHUD : MonoBehaviour
             }
 
             UpdatePowers();
+            UpdateDisguise();
             UpdateTempo();
             UpdateCooldowns();
             UpdateDeath();
@@ -203,6 +208,14 @@ public class GameHUD : MonoBehaviour
     // Binding
     // ------------------------------------------------------------------
 
+    private void UpdateDisguise()
+    {
+        if (disguiseSign == null) return;
+        if (disguiseSign.activeSelf != disguise.IsOn) disguiseSign.SetActive(disguise.IsOn);
+        if (disguise.IsPlayer) disguiseText.text = $"You look like {NameOf(disguise.CopiedPlayer)}";
+        else if (disguise.IsObject) disguiseText.text = "Disguised";
+    }
+
     private void TryBindPlayer()
     {
         var nm = NetworkManager.Singleton;
@@ -221,6 +234,7 @@ public class GameHUD : MonoBehaviour
         turret = obj.GetComponent<PlayerTurret>();
         dino = obj.GetComponent<PlayerDino>();
         toys = obj.GetComponent<PlayerToys>();
+        disguise = obj.GetComponent<PlayerDisguise>();
         tempo = obj.GetComponent<Tempo>();
         if (health == null || net == null) return;
 
